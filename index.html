@@ -182,6 +182,66 @@ h1,h2,h3,p{margin:0}
 .reset-confirm .rc-btns{display:flex; gap:8px; margin-top:12px}
 .hidden{display:none !important}
 
+/* ── 운전자 프로필 카드 · 모달 ───────────────── */
+.profile-card{display:flex; align-items:center; gap:12px; width:100%; min-height:66px; padding:10px 14px; margin-bottom:12px; border-radius:20px;
+  border:1.5px solid var(--line); background:var(--panel); text-align:left; cursor:pointer; transition:transform .08s, border-color .15s}
+.profile-card:active{transform:scale(.985)}
+.pf-avatar{flex:0 0 auto; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:24px; line-height:1; background:#231F10; border:1.5px solid rgba(255,210,63,.5)}
+.pf-avatar.big{width:64px; height:64px; font-size:34px}
+.profile-card .pf-txt{flex:1; min-width:0}
+.profile-card .pf-txt small{display:block; font-size:11.5px; color:var(--muted); line-height:1.2}
+.profile-card .pf-txt b{display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; font-size:16px; font-weight:700; margin-top:2px}
+.profile-card .pf-txt b > span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pf-title{font-size:11.5px; font-weight:600; color:var(--yellow); background:rgba(255,210,63,.13); border:1px solid rgba(255,210,63,.4);
+  border-radius:99px; padding:3px 8px; white-space:nowrap}
+.profile-card .pf-go{flex:0 0 auto; font-size:12.5px; color:var(--muted); white-space:nowrap}
+.modal{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:16px;
+  background:rgba(7,9,12,.74); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px)}
+.modal-card{width:100%; max-width:440px; max-height:calc(100dvh - 32px); overflow-y:auto; padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius:24px; border:1.5px solid #3C4452; background:linear-gradient(180deg,#232830,#171B21);
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.9); -webkit-overflow-scrolling:touch}
+.modal-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.modal-head h2{font-family:var(--fd); font-weight:400; font-size:24px; line-height:1.15}
+.modal-x{flex:0 0 auto; width:44px; height:44px; border-radius:14px; border:1.5px solid var(--line); background:var(--panel); color:var(--muted); font-size:16px; cursor:pointer}
+.modal-x:active{transform:scale(.95)}
+.pf-hero{display:flex; align-items:center; gap:14px; margin-top:14px; padding:12px 14px; border-radius:18px; background:var(--bg2); border:1px dashed var(--line)}
+.pf-hero-txt{min-width:0; flex:1}
+.pf-hero-txt b{display:block; font-size:18px; font-weight:750; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pf-hero-txt span{display:inline-block; margin-top:4px; font-size:12px; color:var(--yellow); font-weight:600}
+.pf-label{display:block; margin-top:16px; font-size:12.5px; font-weight:650; color:var(--muted)}
+.pf-nick-row{display:flex; gap:8px; margin-top:6px}
+.pf-input{flex:1; min-width:0; min-height:50px; padding:10px 14px; border-radius:14px; border:1.5px solid var(--line2); background:var(--panel2); color:var(--ink); font:inherit; font-size:16px}
+.pf-input:focus{outline:none; border-color:var(--yellow)}
+.pf-save{flex:0 0 auto; min-height:50px; padding:10px 18px}
+.pf-avatars{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:6px}
+.pf-av{display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; min-height:70px; padding:8px 4px; border-radius:15px;
+  border:1.5px solid var(--line); background:var(--panel); cursor:pointer; transition:transform .08s, border-color .12s, background .12s}
+.pf-av:active{transform:scale(.96)}
+.pf-av span{font-size:26px; line-height:1.1}
+.pf-av small{font-size:11px; color:var(--muted)}
+.pf-av.on{border-color:var(--yellow); background:linear-gradient(180deg,#2B2717,#1E1B14); box-shadow:inset 0 0 0 1px rgba(255,210,63,.3)}
+.pf-av.on small{color:#FFE07A}
+.pf-stats{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:6px}
+.pf-stat{padding:10px 12px; border-radius:14px; background:var(--panel); border:1px solid var(--line); min-width:0}
+.pf-stat small{display:block; font-size:11.5px; color:var(--muted); line-height:1.25}
+.pf-stat b{display:block; font:600 22px/1.2 var(--fn); color:var(--yellow); letter-spacing:.01em; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pf-stat.wide{grid-column:1 / -1}
+.pf-stat b.txt{font:700 16px/1.3 Pretendard,system-ui,sans-serif; color:var(--ink)}
+.pf-note{margin-top:10px; font-size:11.5px; color:var(--dim); line-height:1.4; word-break:keep-all}
+/* ── 모든 레벨 해금 ─────────────────────────── */
+.unlock-row{border-color:rgba(255,210,63,.35)}
+.unlock-pill{flex:0 0 auto; font:600 13px/1 var(--fn); letter-spacing:.03em; color:var(--muted); background:#232833; border:1.5px solid var(--line2);
+  border-radius:99px; padding:8px 12px; white-space:nowrap}
+.unlock-row.on{border-color:var(--yellow); background:linear-gradient(180deg,#2B2717,#1E1B14)}
+.unlock-row.on .unlock-pill{background:var(--yellow); border-color:#FFE88C; color:#1B1700}
+.confirm-card{max-width:400px; text-align:center}
+.confirm-card .warn-badge{display:inline-block; padding:5px 12px; border-radius:99px; font:600 13px/1 var(--fn); letter-spacing:.04em;
+  background:#3A3112; color:#FFE07A; border:1px solid rgba(255,210,63,.5)}
+.confirm-card h2{margin-top:10px; font-family:var(--fd); font-weight:400; font-size:24px; line-height:1.2}
+.confirm-text{margin-top:10px; font-size:14px; color:#C9D1DD; line-height:1.55; word-break:keep-all; text-align:left}
+.confirm-card .modal-actions{display:flex; gap:8px; margin-top:16px}
+
 /* ── 버튼 ─────────────────────────────────────── */
 .btn{min-height:50px; padding:12px 16px; border-radius:15px; border:1.5px solid var(--line2); background:var(--panel2); color:var(--ink);
   font-size:15.5px; font-weight:700; cursor:pointer; transition:transform .08s, filter .12s}
@@ -375,7 +435,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .res-actions{display:flex; flex-direction:column; gap:8px; margin-top:16px}
 .res-sub{font-size:12.5px; color:var(--muted); margin-top:6px}
 
-.page-tip{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,10px); z-index:80;
+.page-tip{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,10px); z-index:120;
   background:rgba(15,18,23,.96); border:1.5px solid var(--line2); color:#fff; padding:11px 16px; border-radius:22px; font-size:13px; font-weight:650;
   opacity:0; transition:opacity .18s, transform .18s; pointer-events:none; width:max-content; max-width:calc(100vw - 32px); text-align:center;
   white-space:normal; word-break:keep-all; line-height:1.4}
@@ -459,6 +519,11 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 <body>
 <section id="page-menu" class="page active">
   <div class="wrap">
+    <button class="profile-card" id="btnProfile" type="button" aria-label="운전자 프로필 열기">
+      <span class="pf-avatar" id="menuAvatar" aria-hidden="true">🚗</span>
+      <span class="pf-txt"><small>운전자 프로필</small><b><span id="menuNick">초보 드라이버</span><span class="pf-title" id="menuTitle">주차 새내기</span></b></span>
+      <span class="pf-go">프로필 ›</span>
+    </button>
     <header class="hero">
       <div class="hero-row">
         <div class="hero-txt">
@@ -511,7 +576,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   <div class="wrap">
     <div class="topbar">
       <button class="back" id="stagesBack" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tb-title"><h2>스테이지 모드</h2><p>100단계 · 클리어하면 다음 단계가 열려요</p></div>
+      <div class="tb-title"><h2>스테이지 모드</h2><p id="stagesSub">100단계 · 클리어하면 다음 단계가 열려요</p></div>
       <span class="tb-chip" id="stagesStars">★ 0 / 300</span>
     </div>
     <div class="chap-tabs" id="stageTabs" role="tablist" aria-label="스테이지 구간"></div>
@@ -572,6 +637,12 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
       <div class="tb-title"><h2>설정</h2><p>언제든 바꿀 수 있어요</p></div>
     </div>
     <div class="set-list">
+      <button class="set-row unlock-row" id="btnUnlockAll" type="button" aria-pressed="false">
+        <span class="txt"><b id="unlockRowTitle">모든 레벨 해금</b><small id="unlockRowSub">모든 단계를 한 번에 열어 자유롭게 연습할 수 있어요</small></span>
+        <span class="unlock-pill" id="unlockPill">잠금</span>
+      </button>
+    </div>
+    <div class="set-list" style="margin-top:8px">
       <button class="set-row" data-key="landscape" role="switch" aria-checked="false">
         <span class="txt"><b>가로 모드 고정</b><small>전체화면으로 켜고 화면을 가로 방향으로 고정해요</small></span>
         <span class="switch"></span>
@@ -599,7 +670,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
     </div>
     <button class="danger-btn" id="btnResetData">기록·설정 모두 지우기</button>
     <div id="resetConfirm" class="reset-confirm hidden">
-      <p>스테이지 클리어 기록, 별점, 최고 기록과 설정을 모두 지워요. 되돌릴 수 없어요.</p>
+      <p>스테이지 클리어 기록, 별점, 최고 기록, 누적 통계, 프로필과 설정을 모두 지워요. 되돌릴 수 없어요.</p>
       <div class="rc-btns">
         <button class="btn ghost" id="resetCancel" style="flex:1">취소</button>
         <button class="btn danger" id="resetOk" style="flex:1">지우기</button>
@@ -690,6 +761,47 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   <div id="overlay" class="overlay hidden"></div>
 </section>
 
+
+<!-- 운전자 프로필 -->
+<div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pfModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="pfModalTitle">운전자 프로필</h2>
+      <button class="modal-x" id="profileClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="pf-hero">
+      <span class="pf-avatar big" id="pfBigAvatar" aria-hidden="true">🚗</span>
+      <div class="pf-hero-txt">
+        <b id="pfHeroNick">초보 드라이버</b>
+        <span id="pfHeroTitle">주차 새내기</span>
+      </div>
+    </div>
+    <label class="pf-label" for="pfNickInput">닉네임</label>
+    <div class="pf-nick-row">
+      <input id="pfNickInput" class="pf-input" type="text" maxlength="12" placeholder="초보 드라이버" autocomplete="off" enterkeyhint="done">
+      <button class="btn primary pf-save" id="pfSaveBtn" type="button">저장</button>
+    </div>
+    <p class="pf-label">운전자 아이콘</p>
+    <div class="pf-avatars" id="pfAvatars" role="radiogroup" aria-label="운전자 아이콘 선택"></div>
+    <p class="pf-label">누적 주행 통계</p>
+    <div class="pf-stats" id="pfStats"></div>
+    <p class="pf-note">닉네임과 아이콘은 저장을 누르면 이 기기에 저장돼요. 설정에서 기록을 지우면 함께 초기화됩니다.</p>
+  </div>
+</div>
+
+<!-- 모든 레벨 해금 확인 -->
+<div id="unlockConfirm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+  <div class="modal-card confirm-card">
+    <span class="warn-badge">주의</span>
+    <h2 id="unlockTitle">모든 레벨 해금</h2>
+    <p class="confirm-text" id="unlockText">모든 100단계를 한 번에 해금할까요? 모든 스테이지를 자유롭게 선택해 연습할 수 있지만, 단계별 해금 도전의 재미가 줄어들 수 있어요. 기존 별점과 기록은 그대로 유지됩니다.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="unlockCancel" type="button" style="flex:1">취소</button>
+      <button class="btn primary" id="unlockOk" type="button" style="flex:1">모두 해금</button>
+    </div>
+  </div>
+</div>
+
 <div id="pageTip" class="page-tip" role="status"></div>
 
 <script>
@@ -734,7 +846,7 @@ function shade(hex, amt){
 }
 
 /* ───────────────────────── 저장 & 설정 ───────────────────────── */
-var settings = Object.assign({swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase', landscape:false}, loadJSON('pm_settings', {}));
+var settings = Object.assign({swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase', landscape:false, unlockAll:false}, loadJSON('pm_settings', {}));
 function saveSettings(){ storeJSON('pm_settings', settings); }
 
 /* 핸들 잠금 범위: 좌우 1바퀴 반(±540°, 락투락 3바퀴). 앞바퀴 최대 조향각과 맞물려 조향비 약 15.6~16:1 (실제 승용차 수준) */
@@ -754,7 +866,172 @@ function stageData(n){
   if(!d) return {cleared:false, stars:0, bestTime:null};
   return {cleared:!!d.cleared, stars: d.stars||0, bestTime: (typeof d.bestTime==='number'? d.bestTime : null)};
 }
-function isUnlocked(n){ return n===1 || stageData(n-1).cleared; }
+/* isUnlocked defined below with profile helpers */
+
+function isUnlocked(n){ return n===1 || !!settings.unlockAll || stageData(n-1).cleared; }
+
+/* ───────────────────────── 운전자 프로필 & 누적 통계 ───────────────────────── */
+var AVATARS = [
+  {id:'sedan',  icon:'🚗', label:'세단'},
+  {id:'suv',    icon:'🚙', label:'SUV'},
+  {id:'sport',  icon:'🏎️', label:'스포츠카'},
+  {id:'rookie', icon:'🏁', label:'루키'},
+  {id:'safety', icon:'🛡️', label:'안전운전'},
+  {id:'star',   icon:'⭐', label:'주차 달인'}
+];
+var PROFILE_DEFAULT = {nick:'초보 드라이버', avatar:'sedan'};
+function normalizeProfile(o){
+  var p = {nick: PROFILE_DEFAULT.nick, avatar: PROFILE_DEFAULT.avatar};
+  if(o && typeof o === 'object'){
+    if(typeof o.nick === 'string' && o.nick.trim()) p.nick = o.nick.trim().slice(0,12);
+    for(var i=0;i<AVATARS.length;i++){ if(AVATARS[i].id === o.avatar){ p.avatar = o.avatar; break; } }
+  }
+  return p;
+}
+var profile = normalizeProfile(loadJSON('pm_profile', null));
+var draftAvatar = profile.avatar;
+function saveProfile(){ storeJSON('pm_profile', profile); }
+function avatarOf(id){
+  for(var i=0;i<AVATARS.length;i++){ if(AVATARS[i].id === id) return AVATARS[i]; }
+  return AVATARS[0];
+}
+function defaultStats(){ return {attempts:0, successes:0, clean:0, bestTime:null, vehicles:{light:0, sedan:0, suv:0}}; }
+function normalizeStats(o){
+  var s = defaultStats();
+  if(!o || typeof o !== 'object') return s;
+  s.attempts = Math.max(0, parseInt(o.attempts, 10) || 0);
+  s.successes = Math.max(0, parseInt(o.successes, 10) || 0);
+  s.clean = Math.max(0, parseInt(o.clean, 10) || 0);
+  if(typeof o.bestTime === 'number' && isFinite(o.bestTime) && o.bestTime > 0) s.bestTime = o.bestTime;
+  if(o.vehicles && typeof o.vehicles === 'object'){
+    ['light','sedan','suv'].forEach(function(id){ s.vehicles[id] = Math.max(0, parseInt(o.vehicles[id], 10) || 0); });
+  }
+  return s;
+}
+var stats = normalizeStats(loadJSON('pm_stats', null));
+function saveStats(){ storeJSON('pm_stats', stats); }
+function recordAttempt(){
+  stats.attempts++;
+  if(VEHICLES[vehicleId]) stats.vehicles[vehicleId] = (stats.vehicles[vehicleId] || 0) + 1;
+  saveStats();
+}
+function recordSuccess(t, perfect){
+  stats.successes++;
+  if(perfect) stats.clean++;
+  var tt = Math.round(t * 10) / 10;
+  if(tt > 0 && (stats.bestTime == null || tt < stats.bestTime)) stats.bestTime = tt;
+  saveStats();
+}
+function titleFor(cleared){
+  if(cleared >= 100) return '전설의 주차 달인';
+  if(cleared >= 60) return '주차 달인';
+  if(cleared >= 30) return '주차 고수';
+  if(cleared >= 10) return '주차 연습생';
+  if(cleared >= 1) return '주차 입문자';
+  return '주차 새내기';
+}
+function stageTotals(){
+  var cleared = 0, stars = 0, T = STAGES.length;
+  for(var i=1;i<=T;i++){ var d = stageData(i); if(d.cleared) cleared++; stars += d.stars || 0; }
+  return {cleared:cleared, stars:stars, total:T};
+}
+function preferredVehicleId(){
+  var best = null, bestN = 0;
+  ['light','sedan','suv'].forEach(function(id){
+    var n = stats.vehicles[id] || 0;
+    if(n > bestN){ bestN = n; best = id; }
+  });
+  return best || vehicleId;
+}
+function syncMenuProfile(cleared){
+  var av = avatarOf(profile.avatar);
+  var a = $('#menuAvatar'); if(a) a.textContent = av.icon;
+  var n = $('#menuNick'); if(n) n.textContent = profile.nick;
+  var t = $('#menuTitle'); if(t) t.textContent = titleFor(cleared);
+}
+function syncProfileHero(){
+  var el = $('#pfHeroNick');
+  if(el) el.textContent = $('#pfNickInput').value.trim() || profile.nick;
+  var t = $('#pfHeroTitle');
+  if(t) t.textContent = titleFor(stageTotals().cleared);
+  var big = $('#pfBigAvatar');
+  if(big) big.textContent = avatarOf(draftAvatar).icon;
+}
+function renderProfileModal(){
+  if(!$('#profileModal')) return;
+  var tot = stageTotals(), prefId = preferredVehicleId();
+  syncProfileHero();
+  var avHtml = '';
+  AVATARS.forEach(function(a){
+    avHtml += '<button class="pf-av' + (a.id === draftAvatar ? ' on' : '') + '" type="button" role="radio" aria-checked="' + (a.id === draftAvatar ? 'true' : 'false') + '" data-avatar="' + a.id + '" aria-label="' + a.label + '">' +
+      '<span aria-hidden="true">' + a.icon + '</span><small>' + a.label + '</small></button>';
+  });
+  $('#pfAvatars').innerHTML = avHtml;
+  var prefName = VEHICLES[prefId] ? VEHICLES[prefId].name : '-';
+  var prefCount = stats.vehicles[prefId] || 0;
+  var items = [
+    ['클리어 단계', tot.cleared + ' / ' + tot.total],
+    ['획득 별', '★ ' + tot.stars + ' / ' + (tot.total * 3)],
+    ['총 주차 시도', stats.attempts + '회'],
+    ['주차 성공', stats.successes + '회'],
+    ['무접촉 성공', stats.clean + '회'],
+    ['최단 클리어 기록', stats.bestTime == null ? '-' : fmtTime(stats.bestTime)]
+  ];
+  var statsHtml = '';
+  items.forEach(function(it){ statsHtml += '<div class="pf-stat"><small>' + it[0] + '</small><b>' + it[1] + '</b></div>'; });
+  statsHtml += '<div class="pf-stat wide"><small>선호 차종</small><b class="txt">' + prefName + (prefCount > 0 ? ' · ' + prefCount + '회' : '') + '</b></div>';
+  $('#pfStats').innerHTML = statsHtml;
+}
+function openProfile(){
+  draftAvatar = profile.avatar;
+  $('#pfNickInput').value = profile.nick;
+  renderProfileModal();
+  $('#profileModal').classList.remove('hidden');
+  try{ $('#profileModal').scrollTop = 0; }catch(e){}
+}
+function closeProfile(){ $('#profileModal').classList.add('hidden'); }
+function saveProfileFromModal(){
+  var v = $('#pfNickInput').value.trim().replace(/\s+/g, ' ');
+  if(!v) v = PROFILE_DEFAULT.nick;
+  profile.nick = v.slice(0, 12);
+  profile.avatar = draftAvatar;
+  saveProfile();
+  $('#pfNickInput').value = profile.nick;
+  renderProfileModal();
+  renderMenu();
+  showPageTip('프로필을 저장했어요');
+}
+function syncUnlockUI(){
+  var row = $('#btnUnlockAll');
+  if(!row) return;
+  var on = !!settings.unlockAll;
+  row.classList.toggle('on', on);
+  row.setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('#unlockRowTitle').textContent = on ? '모든 레벨 해금됨' : '모든 레벨 해금';
+  $('#unlockRowSub').textContent = on ? '100단계 모두 열려 있어요 · 누르면 해제할 수 있어요' : '모든 단계를 한 번에 열어 자유롭게 연습할 수 있어요';
+  $('#unlockPill').textContent = on ? '해금됨' : '잠금';
+}
+var unlockChoice = 'unlock';
+function openUnlockConfirm(willUnlock){
+  unlockChoice = willUnlock ? 'unlock' : 'lock';
+  $('#unlockTitle').textContent = willUnlock ? '모든 레벨 해금' : '모든 레벨 해금 해제';
+  $('#unlockText').textContent = willUnlock
+    ? '모든 100단계를 한 번에 해금할까요? 모든 스테이지를 자유롭게 선택해 연습할 수 있지만, 단계별 해금 도전의 재미가 줄어들 수 있어요. 기존 별점과 기록은 그대로 유지됩니다.'
+    : '모든 레벨 해금을 해제할까요? 클리어하지 않은 단계는 다시 잠기며, 기존 별점과 기록은 그대로 유지됩니다.';
+  $('#unlockOk').textContent = willUnlock ? '모두 해금' : '해제';
+  $('#unlockOk').classList.toggle('primary', willUnlock);
+  $('#unlockOk').classList.toggle('danger', !willUnlock);
+  $('#unlockConfirm').classList.remove('hidden');
+}
+function applyUnlockChoice(){
+  settings.unlockAll = (unlockChoice === 'unlock');
+  saveSettings();
+  $('#unlockConfirm').classList.add('hidden');
+  renderSettings();
+  renderStages();
+  renderMenu();
+  showPageTip(settings.unlockAll ? '모든 100단계를 해금했어요' : '모든 레벨 해금을 해제했어요');
+}
 
 var FREE_DEF = {type:'reverse', width:'normal', cars:'on'};
 var freeSel = Object.assign({}, FREE_DEF, loadJSON('pm_free', {}));
@@ -1772,9 +2049,10 @@ function renderMenu(){
       '<b>'+v.name+'</b><small>전장 '+(Math.round(v.l*100)/100)+'m · 회전 '+turnR(v).toFixed(1)+'m</small></button>';
   });
   list.innerHTML = html;
-  var stars = 0;
-  for(var i=1;i<=STAGES.length;i++) stars += stageData(i).stars || 0;
+  var stars = 0, cleared = 0;
+  for(var i=1;i<=STAGES.length;i++){ var sd = stageData(i); stars += sd.stars || 0; if(sd.cleared) cleared++; }
   $('#menuStars').textContent = '★ ' + stars + ' / ' + (STAGES.length*3);
+  syncMenuProfile(cleared);
 }
 var STAGE_CHAPTERS = [{from:1,to:20},{from:21,to:40},{from:41,to:60},{from:61,to:80},{from:81,to:100}];
 var stageChapter = -1;   // -1이면 현재 도전 단계가 있는 구간을 자동으로 연다
@@ -1824,6 +2102,8 @@ function renderStages(){
   var grand = 0;
   for(i=0;i<T;i++) grand += stageData(STAGES[i].id).stars || 0;
   $('#stagesStars').textContent = '★ ' + grand + ' / ' + MAXS;
+  var stagesSub = $('#stagesSub');
+  if(stagesSub) stagesSub.textContent = settings.unlockAll ? '100단계 · 모든 단계가 해금됐어요' : '100단계 · 클리어하면 다음 단계가 열려요';
   var nx = nextStageNum(), nxSt = STAGES[nx-1], allClear = true;
   for(i=1;i<=T;i++){ if(!stageData(i).cleared){ allClear = false; break; } }
   var btn = $('#stageNextBtn');
@@ -1849,7 +2129,7 @@ function renderFree(){
   $('#freeDesc').textContent = FREE_DESC[freeSel.type] || '';
   renderSwitches();
 }
-function renderSettings(){ renderSwitches(); }
+function renderSettings(){ renderSwitches(); syncUnlockUI(); }
 function renderSwitches(){
   $$('.set-row[data-key]').forEach(function(row){
     var key = row.dataset.key, on = !!settings[key];
@@ -2020,6 +2300,7 @@ function beginGame(stage, mode, num){
 }
 function resetRun(){
   var st = G.stage;
+  recordAttempt();
   G.runId++;
   G.car = {x:st.start.x, y:st.start.y, h:st.start.h, v:0, gear:'P', delta:0, brakeOn:false};
   G.time = 0; G.started = false; G.contacts = 0; G.contactCooldown = 0;
@@ -2369,6 +2650,7 @@ function clearStage(){
   var alignOK = G.parkAlign >= 0.6;
   var stars = 1 + (perfect ? 1 : 0) + ((perfect && timeOK && alignOK) ? 1 : 0);
   var runId = G.runId;
+  recordSuccess(G.time, perfect);
   var best = null;
   if(G.mode === 'stage'){
     var key = 'pm_stage_' + G.stageNum;
@@ -3173,6 +3455,31 @@ $('#freeBack').addEventListener('click', function(){ showScreen('menu'); });
 $('#btnSettings').addEventListener('click', function(){ showScreen('settings'); });
 $('#setBack').addEventListener('click', function(){ showScreen('menu'); });
 
+/* ── 운전자 프로필 · 모든 레벨 해금 이벤트 ───────────────────────── */
+$('#btnProfile').addEventListener('click', function(){ ensureAudio(); openProfile(); });
+$('#profileClose').addEventListener('click', closeProfile);
+$('#profileModal').addEventListener('click', function(e){ if(e.target === this) closeProfile(); });
+$('#pfAvatars').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.pf-av') : null;
+  if(!b) return;
+  draftAvatar = b.dataset.avatar;
+  renderProfileModal();
+  ensureAudio();
+  tone(640, .05, .03, 'sine', 0);
+});
+$('#pfNickInput').addEventListener('input', syncProfileHero);
+$('#pfSaveBtn').addEventListener('click', saveProfileFromModal);
+$('#pfNickInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); saveProfileFromModal(); } });
+$('#btnUnlockAll').addEventListener('click', function(){ ensureAudio(); openUnlockConfirm(!settings.unlockAll); });
+$('#unlockCancel').addEventListener('click', function(){ $('#unlockConfirm').classList.add('hidden'); });
+$('#unlockConfirm').addEventListener('click', function(e){ if(e.target === this) this.classList.add('hidden'); });
+$('#unlockOk').addEventListener('click', applyUnlockChoice);
+window.addEventListener('keydown', function(e){
+  if(e.key !== 'Escape') return;
+  if(!$('#profileModal').classList.contains('hidden')) closeProfile();
+  if(!$('#unlockConfirm').classList.contains('hidden')) $('#unlockConfirm').classList.add('hidden');
+});
+
 $('#vehicleList').addEventListener('click', function(e){
   var b = e.target.closest ? e.target.closest('.vcard') : null;
   if(!b) return;
@@ -3231,11 +3538,16 @@ $('#resetOk').addEventListener('click', function(){
     for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && k.indexOf('pm_') === 0) keys.push(k); }
     keys.forEach(function(k){ del(k); });
   }catch(e){}
-  settings = {swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase', landscape:false};
+  settings = {swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase', landscape:false, unlockAll:false};
   try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
   landscapeOwnFS = false;
   vehicleId = 'sedan';
   freeSel = Object.assign({}, FREE_DEF);
+  profile = {nick: PROFILE_DEFAULT.nick, avatar: PROFILE_DEFAULT.avatar};
+  draftAvatar = profile.avatar;
+  stats = defaultStats();
+  $('#profileModal').classList.add('hidden');
+  $('#unlockConfirm').classList.add('hidden');
   applySwap(); applyCam();
   renderMenu(); renderStages(); renderFree(); renderSettings();
   showPageTip('기록과 설정을 지웠어요');
