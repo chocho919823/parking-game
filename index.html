@@ -104,9 +104,9 @@ h1,h2,h3,p{margin:0}
 .mode-btn .mt small{display:block; font-size:12px; margin-top:2px; opacity:.82; font-weight:500}
 .mode-btn.primary .mt small{color:#4A3B00; opacity:1}
 .mode-btn .go{flex:0 0 auto; opacity:.7}
-.menu-foot{margin-top:18px; display:flex; justify-content:center; gap:14px; font-size:12px; color:var(--dim)}
+.menu-foot{margin-top:18px; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px 14px; font-size:12px; color:var(--dim)}
 .foot-btn{appearance:none; -webkit-appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--muted);
-  border-radius:999px; padding:8px 14px; font-size:12px; line-height:1.2; min-height:36px; cursor:pointer; font-family:inherit}
+  border-radius:999px; padding:10px 15px; font-size:12.5px; line-height:1.2; min-height:44px; cursor:pointer; font-family:inherit}
 .foot-btn:active{transform:scale(.96)}
 .foot-btn.hidden{display:none}
 .foot-btn[aria-pressed="true"]{border-color:var(--yellow); color:var(--yellow)}
@@ -221,6 +221,12 @@ h1,h2,h3,p{margin:0}
 .hud-btn.chip b{font:700 13px/1 var(--fn); color:var(--dim); letter-spacing:.04em}
 .hud-btn.chip.on{border-color:rgba(255,210,63,.55); color:#FFE07A}
 .hud-btn.chip.on b{color:var(--yellow)}
+@media (max-width:480px){
+  .hud{gap:5px}
+  .hud-timer{min-width:62px; padding:0 7px; font-size:22px}
+  .hud-btn.chip{padding:0 8px; font-size:11px; gap:0}
+  .hud-btn.chip b{display:none}
+}
 
 .banner{position:absolute; left:50%; top:calc(var(--mirror-h, 104px) + 12px); transform:translate(-50%,-6px); z-index:4;
   max-width:calc(100% - 24px); padding:8px 14px; border-radius:99px; background:rgba(10,12,15,.9); border:1.5px solid var(--line2);
@@ -230,9 +236,10 @@ h1,h2,h3,p{margin:0}
 .banner.warn{background:#3A3112; border-color:var(--yellow); color:#FFE07A}
 .banner.bad{background:#3B1517; border-color:#FF8A8D; color:#FFC2C4}
 
-.toast{position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) scale(.94); z-index:7; padding:12px 18px; border-radius:16px;
+.toast{position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) scale(.94); z-index:70; padding:12px 18px; border-radius:16px;
   font-size:15px; font-weight:800; background:rgba(12,14,18,.92); border:1.5px solid var(--line2); color:#fff; max-width:calc(100% - 30px);
-  text-align:center; opacity:0; pointer-events:none; transition:opacity .15s, transform .15s; white-space:nowrap}
+  width:max-content; text-align:center; opacity:0; pointer-events:none; transition:opacity .15s, transform .15s;
+  white-space:normal; word-break:keep-all; line-height:1.4}
 .toast.show{opacity:1; transform:translate(-50%,-50%) scale(1)}
 .toast.bad{background:rgba(120,22,26,.94); border-color:#FF8A8D}
 .toast.good{background:rgba(16,96,52,.94); border-color:#7DF0AE}
@@ -369,8 +376,9 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .res-sub{font-size:12.5px; color:var(--muted); margin-top:6px}
 
 .page-tip{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,10px); z-index:80;
-  background:rgba(15,18,23,.96); border:1.5px solid var(--line2); color:#fff; padding:10px 16px; border-radius:99px; font-size:13px; font-weight:650;
-  opacity:0; transition:opacity .18s, transform .18s; pointer-events:none; max-width:calc(100vw - 32px); text-align:center; white-space:nowrap}
+  background:rgba(15,18,23,.96); border:1.5px solid var(--line2); color:#fff; padding:11px 16px; border-radius:22px; font-size:13px; font-weight:650;
+  opacity:0; transition:opacity .18s, transform .18s; pointer-events:none; width:max-content; max-width:calc(100vw - 32px); text-align:center;
+  white-space:normal; word-break:keep-all; line-height:1.4}
 .page-tip.show{opacity:1; transform:translate(-50%,0)}
 
 /* ── 넓은 화면 ────────────────────────────────── */
@@ -399,11 +407,25 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   .gear-knob{width:46px; height:40px}
   .speedo b{font-size:30px}
   .ctrl-main{gap:18px; left:calc(14px + env(safe-area-inset-left)); right:calc(14px + env(safe-area-inset-right))}
-  .wheel-box{width:clamp(140px,min(26.5vw,42vh,calc(100vh - 432px)),322px)}
+  .wheel-box{width:clamp(120px,min(26.5vw,42vh,calc(100dvh - 456px)),322px)}
   .pedal.brake{width:104px; height:76px}
   .pedal.accel{width:84px; height:clamp(140px,22vh,188px)}
   .steer-read b{font-size:15px}
   .steer-read span{font-size:11.5px}
+}
+/* 태블릿 가로에서 브라우저 주소창이 떠 화면 높이가 낮을 때(약 521~620px): 기어 박스를 줄이고 핸들 크기를 높이에 맞춰 제한해 겹침을 막는다 */
+@media (min-width:900px) and (max-height:620px){
+  .ctrl-panel{top:calc(62px + env(safe-area-inset-top))}
+  .gears{height:170px}
+  .gear-let{font-size:20px}
+  .gear-rail{flex:0 0 34px; width:34px}
+  .gear-rail::before{width:16px}
+  .gear-knob{width:36px; height:32px}
+  .wheel-box{width:clamp(120px,min(26.5vw,42vh,calc(100dvh - 408px)),322px)}
+}
+/* 900px 미만 화면(폰·작은 태블릿)에서 높이가 521px 이상일 때: 핸들 최대 크기를 "화면 높이 - 기어 박스 아래 여유"로 제한 */
+@media (max-width:899px){
+  .wheel-box{width:clamp(100px,min(56vw,34vh,calc(100dvh - 425px)),244px)}
 }
 @media (max-height:520px){
   .gears{height:170px}
@@ -414,8 +436,8 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   .pedal{font-size:10.5px}
   .hint{font-size:12px; padding:8px 12px}
   .wheel-box{width:clamp(120px,min(42vw,36vh),190px)}
-  .ctrl-main{padding-left:96px}
-  .ctrl-main.swap{padding-left:0; padding-right:96px}
+  .ctrl-main{padding-left:108px}
+  .ctrl-main.swap{padding-left:0; padding-right:108px}
 }
 @media (min-width:900px) and (max-height:520px){
   .ctrl-main{padding-left:116px}
@@ -481,7 +503,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
         <span class="mt"><b>설정</b><small>핸들·페달 좌우, 가이드, 효과음</small></span>
       </button>
     </section>
-    <div class="menu-foot"><span>기록은 이 기기에 자동 저장</span><button type="button" id="btnFullscreen" class="foot-btn hidden" aria-pressed="false">전체화면으로 보기</button></div>
+    <div class="menu-foot"><span>기록은 이 기기에 자동 저장</span><button type="button" id="btnLandscape" class="foot-btn" aria-pressed="false">가로 모드 고정</button><button type="button" id="btnFullscreen" class="foot-btn hidden" aria-pressed="false">전체화면으로 보기</button></div>
   </div>
 </section>
 
@@ -550,6 +572,10 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
       <div class="tb-title"><h2>설정</h2><p>언제든 바꿀 수 있어요</p></div>
     </div>
     <div class="set-list">
+      <button class="set-row" data-key="landscape" role="switch" aria-checked="false">
+        <span class="txt"><b>가로 모드 고정</b><small>전체화면으로 켜고 화면을 가로 방향으로 고정해요</small></span>
+        <span class="switch"></span>
+      </button>
       <button class="set-row" data-key="swap" role="switch" aria-checked="false">
         <span class="txt"><b>핸들·페달 좌우 바꾸기</b><small>핸들을 오른쪽에, 페달을 왼쪽에 놓아요</small></span>
         <span class="switch"></span>
@@ -594,6 +620,9 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
       <button id="btnGuide" class="hud-btn chip" aria-pressed="true">가이드 <b>ON</b></button>
       <button id="btnCam" class="hud-btn icon" aria-label="시점 바꾸기" title="시점 바꾸기">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.2-1.7A1.5 1.5 0 0 1 9.1 4.6h5.8a1.5 1.5 0 0 1 1.2.7L17.3 7h2.2A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.9" r="3.3"/></svg>
+      </button>
+      <button id="btnLandscapeHud" class="hud-btn icon" aria-label="가로 모드 고정" aria-pressed="false" title="가로 모드 고정">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3.5" width="9" height="17" rx="2"/><path d="M12.5 17.3h.01"/><path d="M20.6 9.7A9 9 0 0 0 5 5.4L3 7.4"/><path d="M3 3.6v3.8h3.8"/></svg>
       </button>
     </div>
     <div id="banner" class="banner"></div>
@@ -705,7 +734,7 @@ function shade(hex, amt){
 }
 
 /* ───────────────────────── 저장 & 설정 ───────────────────────── */
-var settings = Object.assign({swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase'}, loadJSON('pm_settings', {}));
+var settings = Object.assign({swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase', landscape:false}, loadJSON('pm_settings', {}));
 function saveSettings(){ storeJSON('pm_settings', settings); }
 
 /* 핸들 잠금 범위: 좌우 1바퀴 반(±540°, 락투락 3바퀴). 앞바퀴 최대 조향각과 맞물려 조향비 약 15.6~16:1 (실제 승용차 수준) */
@@ -1710,10 +1739,10 @@ function stopGame(){
 }
 
 var pageTipTimer = 0;
-function showPageTip(msg){
+function showPageTip(msg, ms){
   var el = $('#pageTip'); el.textContent = msg; el.classList.add('show');
   clearTimeout(pageTipTimer);
-  pageTipTimer = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+  pageTipTimer = setTimeout(function(){ el.classList.remove('show'); }, ms || 2000);
 }
 
 /* ───────────────────────── 메뉴 렌더 ───────────────────────── */
@@ -1828,6 +1857,7 @@ function renderSwitches(){
     row.setAttribute('aria-checked', on ? 'true' : 'false');
   });
   $('#resetConfirm').classList.add('hidden');
+  syncLandscapeUI();
 }
 function applySwap(){
   var sw = !!settings.swap;
@@ -1845,6 +1875,111 @@ function applyCam(){
   b.setAttribute('aria-pressed', G.camMode === 'chase' ? 'true' : 'false');
   b.title = G.camMode === 'chase' ? '탑뷰로 보기' : '추적 시점으로 보기';
 }
+/* ───────────────────────── 가로 모드 고정 ───────────────────────── */
+var LANDSCAPE_FALLBACK_MSG = '이 화면에서는 기기를 가로로 돌리면 자동으로 가로 모드로 전환돼요';
+var landscapeSeq = 0;        // 늦게 끝난 이전 요청이 최신 상태를 덮어쓰지 않도록 하는 순번
+var landscapeOwnFS = false;  // 이 토글이 직접 켠 전체화면인지 (끌 때 함께 되돌리기 위해)
+function notifyGameOrPage(msg, type, ms){
+  if(G.active) showToast(msg, type || '', ms || 2400);
+  else showPageTip(msg, ms || 2400);
+}
+function syncLandscapeUI(){
+  var on = !!settings.landscape;
+  var lb = $('#btnLandscape');
+  if(lb) lb.setAttribute('aria-pressed', on ? 'true' : 'false');
+  var hb = $('#btnLandscapeHud');
+  if(hb){
+    hb.classList.toggle('on', on);
+    hb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    hb.setAttribute('aria-label', on ? '가로 모드 고정 해제' : '가로 모드 고정');
+    hb.title = on ? '가로 모드 고정 해제' : '가로 모드 고정';
+  }
+  var pb = overlayEl ? overlayEl.querySelector('[data-act="landscape"]') : null;
+  if(pb) pb.textContent = on ? '가로 모드 고정 해제' : '가로 모드 고정';
+  $$('.set-row[data-key="landscape"]').forEach(function(row){
+    row.classList.toggle('on', on);
+    row.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+}
+function landscapeFallback(notify){
+  landscapeOwnFS = false;
+  settings.landscape = false;
+  saveSettings();
+  syncLandscapeUI();
+  if(notify !== false) notifyGameOrPage(LANDSCAPE_FALLBACK_MSG, '', 3200);
+}
+function setLandscape(on, notify){
+  var seq = ++landscapeSeq;
+  on = !!on;
+  if(!on && landscapeOwnFS){
+    // 이 토글이 켠 전체화면이면 함께 되돌린다 (원래 전체화면이었면 건드리지 않음)
+    try{
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if(ex){ var q = ex.call(document); if(q && q.catch) q.catch(function(){}); }
+    }catch(e){}
+    landscapeOwnFS = false;
+  }
+  settings.landscape = on;
+  saveSettings();
+  syncLandscapeUI();
+  if(!on){
+    try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+    if(notify) notifyGameOrPage('가로 모드 고정을 껐어요', 'good', 1600);
+    return;
+  }
+  var so = window.screen && screen.orientation;
+  if(!so || typeof so.lock !== 'function'){ landscapeFallback(notify); return; }
+  var fail = function(){
+    if(seq !== landscapeSeq) return;
+    if(landscapeOwnFS){
+      try{
+        var ex2 = document.exitFullscreen || document.webkitExitFullscreen;
+        if(ex2){ var q2 = ex2.call(document); if(q2 && q2.catch) q2.catch(function(){}); }
+      }catch(e){}
+      landscapeOwnFS = false;
+    }
+    landscapeFallback(notify);
+  };
+  var lock = function(){
+    if(seq !== landscapeSeq) return;
+    try{
+      var p = so.lock('landscape');
+      if(p && typeof p.then === 'function'){
+        p.then(function(){
+          if(seq !== landscapeSeq) return;
+          if(notify) notifyGameOrPage('가로 모드로 고정했어요', 'good', 1600);
+        }, fail);
+      } else if(notify){
+        notifyGameOrPage('가로 모드로 고정했어요', 'good', 1600);
+      }
+    }catch(e){ fail(); }
+  };
+  try{
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if(!fsEl){
+      var de = document.documentElement;
+      var req = de.requestFullscreen || de.webkitRequestFullscreen;
+      if(req){
+        var r = req.call(de);
+        if(r && typeof r.then === 'function'){
+          r.then(function(){ if(seq !== landscapeSeq){ try{ var ex3 = document.exitFullscreen || document.webkitExitFullscreen; if(ex3) ex3.call(document); }catch(e){} return; } landscapeOwnFS = true; lock(); }, function(){ lock(); });
+          return;
+        }
+        landscapeOwnFS = true;
+      }
+    }
+    lock();
+  }catch(e){ lock(); }
+}
+/* 저장된 "가로 모드 고정"이 켜져 있으면 다음 첫 터치에서 조용히 다시 고정을 시도한다 (브라우저가 사용자 동작을 요구하므로) */
+function armLandscapeRestore(e){
+  if(!settings.landscape) return;
+  var t = e && e.target;
+  if(t && t.closest && t.closest('#btnLandscape, #btnLandscapeHud, .set-row[data-key="landscape"], [data-act="landscape"]')) return;
+  document.removeEventListener('pointerdown', armLandscapeRestore, true);
+  if(settings.landscape) setLandscape(true, false);
+}
+document.addEventListener('pointerdown', armLandscapeRestore, true);
 function updateGuideBtn(){
   var b = $('#btnGuide');
   b.classList.toggle('on', !!settings.guide);
@@ -2308,6 +2443,7 @@ function showPauseOverlay(){
     '<p class="res-p">' + (G.mode === 'stage' ? '스테이지 ' + G.stageNum + ' · ' + G.stage.name : '자유 연습') + '</p>' +
     '<div class="res-actions">' +
       '<button class="btn primary" data-act="resume">계속하기</button>' +
+      '<button class="btn" data-act="landscape">' + (settings.landscape ? '가로 모드 고정 해제' : '가로 모드 고정') + '</button>' +
       '<button class="btn" data-act="retry">처음부터</button>' +
       '<button class="btn ghost" data-act="quit">' + (G.mode === 'stage' ? '스테이지 목록' : '메인으로') + '</button>' +
     '</div></div>');
@@ -2316,6 +2452,7 @@ overlayEl.addEventListener('click', function(e){
   var b = e.target.closest ? e.target.closest('[data-act]') : null;
   if(!b) return;
   var act = b.dataset.act;
+  if(act === 'landscape'){ setLandscape(!settings.landscape, true); return; }
   hideOverlay();
   if(act === 'next'){ startStage(G.stageNum + 1); }
   else if(act === 'retry'){ resetRun(); }
@@ -2849,6 +2986,31 @@ function mirrorLayout(){
   var gap = 8;
   var totalW = rearW + (sideW + gap)*2;
   var x0 = Math.round((W - totalW)/2);
+  // 세로 화면처럼 기어 패널이 거울 줄과 같은 높이에 있을 때는 패널을 피해 거울을 비켜 두고, 자리가 모자라면 비율을 줄인다
+  var panel = document.querySelector('.ctrl-panel');
+  if(panel){
+    var pr = panel.getBoundingClientRect();
+    if(pr.width > 0 && pr.right > 0){
+      var pad = 8;
+      if((pr.left + pr.right)/2 < W/2){
+        if(x0 < pr.right + pad) x0 = Math.round(pr.right + pad);
+      } else {
+        if(x0 + totalW > pr.left - pad) x0 = Math.round(pr.left - pad - totalW);
+      }
+      if(x0 < pad || x0 + totalW > W - pad){
+        var avail = (x0 < pad) ? (pr.left - pad - pad) : (W - pad - pr.right - pad);
+        avail = Math.max(120, Math.min(avail, W - pad*2));
+        var k = Math.max(0.6, avail / totalW);
+        rearW = Math.max(90, Math.floor(rearW * k));
+        rearH = Math.round(rearW * 0.30);
+        sideW = Math.max(32, Math.floor(sideW * k));
+        sideH = Math.round(rearH * 0.72);
+        totalW = rearW + (sideW + gap)*2;
+        if(x0 < pad) x0 = pad;
+        else if(x0 + totalW > W - pad) x0 = Math.round(W - pad - totalW);
+      }
+    }
+  }
   var hud = document.querySelector('.hud');
   var topY = Math.round((hud ? hud.getBoundingClientRect().bottom : 56) + 5);
   try{
@@ -2946,6 +3108,7 @@ function updateBannerDom(){
     G._ban = key;
     bannerEl.textContent = msg;
     bannerEl.className = 'banner' + (msg ? ' show ' + cls : '');
+    if(msg && hintEl.classList.contains('show')){ hintEl.classList.remove('show'); G.hintUntil = 0; }
   }
 }
 function updateDom(now, dt){
@@ -3046,6 +3209,7 @@ $('#freeCars').addEventListener('click', function(e){
 $$('.set-row[data-key]').forEach(function(row){
   row.addEventListener('click', function(){
     var key = row.dataset.key;
+    if(key === 'landscape'){ ensureAudio(); setLandscape(!settings.landscape, true); return; }
     settings[key] = !settings[key];
     saveSettings();
     renderSwitches();
@@ -3055,6 +3219,8 @@ $$('.set-row[data-key]').forEach(function(row){
     if(key === 'sound' && settings.sound){ tone(720, .06, .04, 'sine', 0); }
   });
 });
+$('#btnLandscape').addEventListener('click', function(){ ensureAudio(); setLandscape(!settings.landscape, true); });
+$('#btnLandscapeHud').addEventListener('click', function(){ ensureAudio(); setLandscape(!settings.landscape, true); });
 $('#btnFreeStart').addEventListener('click', function(){ ensureAudio(); startFree(); });
 
 $('#btnResetData').addEventListener('click', function(){ $('#resetConfirm').classList.remove('hidden'); });
@@ -3065,7 +3231,9 @@ $('#resetOk').addEventListener('click', function(){
     for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && k.indexOf('pm_') === 0) keys.push(k); }
     keys.forEach(function(k){ del(k); });
   }catch(e){}
-  settings = {swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase'};
+  settings = {swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase', landscape:false};
+  try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+  landscapeOwnFS = false;
   vehicleId = 'sedan';
   freeSel = Object.assign({}, FREE_DEF);
   applySwap(); applyCam();
