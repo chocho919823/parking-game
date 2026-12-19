@@ -424,6 +424,27 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .pedal.pressed{transform:translateY(4px) scale(.98); filter:brightness(1.2)}
 .pedal.brake.pressed,.pedal.accel.pressed{box-shadow:inset 0 4px 12px rgba(0,0,0,.6), 0 3px 8px -4px rgba(0,0,0,.7)}
 
+
+/* ── 1인칭 서라운드 뷰(SVM) 미니 모니터 ───────────── */
+.svm{position:absolute; z-index:5; pointer-events:none; display:flex; flex-direction:column; overflow:clip;
+  border-radius:14px; border:1.5px solid rgba(120,190,255,.34);
+  background:linear-gradient(180deg,#0C121B 0%,#070A0F 100%);
+  box-shadow:0 14px 30px -12px rgba(0,0,0,.95), inset 0 0 0 1px rgba(255,255,255,.05); backdrop-filter:blur(3px)}
+.svm.hidden{display:none}
+.svm-head{flex:0 0 auto; height:30px; display:flex; align-items:center; justify-content:space-between; gap:4px;
+  padding:0 3px 0 8px; background:rgba(8,13,20,.94); border-bottom:1px solid rgba(120,180,240,.16); min-width:0}
+.svm-ttl{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; font:700 9px/1 var(--fn); letter-spacing:.07em; color:#8FC7FF; white-space:nowrap; text-shadow:0 0 8px rgba(90,170,255,.45)}
+.svm-tog{flex:0 0 auto; pointer-events:auto; height:24px; min-width:40px; padding:0 7px; border-radius:8px; cursor:pointer;
+  border:1px solid rgba(110,230,170,.55); background:rgba(18,78,48,.82); color:#B9FFD6; font:700 10px/1 var(--fn); letter-spacing:.04em}
+.svm-tog:active{transform:scale(.94)}
+.svm.off{background:transparent; border-color:transparent; box-shadow:none; overflow:clip; border-radius:0}
+.svm.off .svm-head{background:transparent; border-bottom:none; padding:0; justify-content:flex-end; height:30px}
+.svm.off .svm-ttl{display:none}
+.svm.off .svm-body{display:none}
+.svm.off .svm-tog{border-color:rgba(255,255,255,.22); background:rgba(13,15,19,.82); color:#D3DAE4; height:30px; padding:0 10px; border-radius:11px; font-size:10.5px}
+.svm-body{position:relative; flex:1 1 auto; width:100%}
+#svmCv{display:block; width:100%; height:100%}
+
 /* ── 결과/일시정지 오버레이 ───────────────────── */
 .overlay{position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:18px;
   background:rgba(7,9,12,.72); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px)}
@@ -671,6 +692,10 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
         <span class="txt"><b>룸미러·사이드미러</b><small>차 뒤와 좌우 뒤쪽을 작은 화면으로 비춰요</small></span>
         <span class="switch"></span>
       </button>
+      <button class="set-row" data-key="surroundView" role="switch" aria-checked="true">
+        <span class="txt"><b>1인칭 서라운드 뷰</b><small>1인칭 시점에서 내 차 주변 360°를 작은 모니터로 보여줘요</small></span>
+        <span class="switch"></span>
+      </button>
       <button class="set-row" data-key="sound" role="switch" aria-checked="true">
         <span class="txt"><b>근접 경고음</b><small>장애물에 가까워지면 삐 소리로 알려줘요</small></span>
         <span class="switch"></span>
@@ -694,6 +719,10 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 <section id="game" aria-hidden="true">
   <div id="stageWrap">
     <canvas id="cv"></canvas>
+    <div id="svm" class="svm hidden" aria-hidden="true">
+      <div class="svm-head"><span class="svm-ttl">360° SURROUND</span><button id="btnSvm" class="svm-tog" type="button" aria-pressed="true" aria-label="1인칭 서라운드 뷰 끄기">ON</button></div>
+      <div class="svm-body"><canvas id="svmCv"></canvas></div>
+    </div>
     <div class="hud">
       <button id="btnBack" class="hud-btn icon" aria-label="일시정지 및 뒤로">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
@@ -870,12 +899,23 @@ function slotBase(slot){ return slot === '1' ? 'pm_' : 'pm_p' + slot + '_'; }
 function slotKey(base, slot){ return slotBase(slot || activeSlot) + base; }
 function slotLabel(slot){ return '프로필 ' + (slot || activeSlot); }
 function defaultNick(slot){ return '드라이버 ' + (slot || activeSlot); }
-function defaultSettings(){ return {swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, cam:'chase', landscape:false, unlockAll:false}; }
+function defaultSettings(){ return {swap:false, guide:true, sound:true, autoCenter:true, mirrors:true, camMode:'follow', surroundView:true, landscape:false, unlockAll:false}; }
 
 /* ───────────────────────── 저장 & 설정 ───────────────────────── */
-var settings = Object.assign(defaultSettings(), loadJSON(slotKey('settings'), {}));
+function normalizeSettings(o){
+  o = o || {};
+  var s = Object.assign(defaultSettings(), o);
+  var cm = o.camMode;
+  if(cm === 'chase') cm = 'follow';
+  if(['follow','top','cockpit'].indexOf(cm) < 0) cm = (o.cam === 'top') ? 'top' : 'follow';
+  s.camMode = cm;
+  delete s.cam;
+  s.surroundView = s.surroundView !== false;
+  return s;
+}
+var settings = normalizeSettings(loadJSON(slotKey('settings'), {}));
 function saveSettings(){ storeJSON(slotKey('settings'), settings); }
-function slotSettings(slot){ return Object.assign(defaultSettings(), loadJSON(slotBase(slot) + 'settings', {})); }
+function slotSettings(slot){ return normalizeSettings(loadJSON(slotBase(slot) + 'settings', {})); }
 
 /* 핸들 잠금 범위: 좌우 1바퀴 반(±540°, 락투락 3바퀴). 앞바퀴 최대 조향각과 맞물려 조향비 약 15.6~16:1 (실제 승용차 수준) */
 var WHEEL_LOCK_DEG = 540;
@@ -2036,7 +2076,7 @@ var G = {
   brakeInput:0, accelInput:0, wheelDeg:0, wheelPointer:null, wheelLastAng:0, wheelCenter:null, wheelDragDist:0, wheelTapT:0,
   keys:{}, parked:false, parkFeedback:'none', parkAlign:0,
   sensors:{front:Infinity, rear:Infinity, left:Infinity, right:Infinity},
-  cam:{x:0,y:0}, camAng:0, camMode:'chase', mirrorOn:true, shake:0, flash:0, lastTs:0, raf:0, runId:0, lastTap:0,
+  cam:{x:0,y:0}, camAng:0, camMode:'follow', mirrorOn:true, shake:0, flash:0, lastTs:0, raf:0, runId:0, lastTap:0,
   canvas:null, ctx:null, bg:null, cssW:0, cssH:0, dpr:1, ppu:26,
   hintUntil:0, toastUntil:0, _domAcc:0
 };
@@ -2096,6 +2136,7 @@ function stopGame(){
   $$('.pedal.pressed').forEach(function(p){ p.classList.remove('pressed'); });
   wheelEl.classList.remove('dragging');
   if(gearDrag){ gearDrag = null; gearRailEl.classList.remove('dragging'); }
+  if(typeof applySvmVisibility === 'function') applySvmVisibility();
 }
 
 var pageTipTimer = 0;
@@ -2230,13 +2271,18 @@ function applySwap(){
   updateGuideBtn();
 }
 function applyCam(){
-  G.camMode = settings.cam === 'top' ? 'top' : 'chase';
+  var cm = settings.camMode;
+  G.camMode = (cm === 'top' || cm === 'cockpit') ? cm : 'follow';
   G.mirrorOn = !!settings.mirrors;
   if(!G.mirrorOn) document.documentElement.style.setProperty('--mirror-h', '56px');
   var b = $('#btnCam');
-  b.classList.toggle('on', G.camMode === 'chase');
-  b.setAttribute('aria-pressed', G.camMode === 'chase' ? 'true' : 'false');
-  b.title = G.camMode === 'chase' ? '탑뷰로 보기' : '추적 시점으로 보기';
+  var curTxt = G.camMode === 'follow' ? '추적' : (G.camMode === 'top' ? '탑뷰' : '1인칭 운전석');
+  var nextTxt = G.camMode === 'follow' ? '탑뷰' : (G.camMode === 'top' ? '1인칭 운전석' : '추적');
+  b.classList.toggle('on', G.camMode === 'cockpit');
+  b.setAttribute('aria-pressed', G.camMode === 'cockpit' ? 'true' : 'false');
+  b.title = '시점: ' + curTxt + ' (누르면 ' + nextTxt + ')';
+  b.setAttribute('aria-label', '시점 바꾸기: 현재 ' + curTxt + ' 시점');
+  applySvmVisibility();
 }
 /* ───────────────────────── 가로 모드 고정 ───────────────────────── */
 var LANDSCAPE_FALLBACK_MSG = '이 화면에서는 기기를 가로로 돌리면 자동으로 가로 모드로 전환돼요';
@@ -2850,11 +2896,13 @@ function resizeGame(snap){
   G.ppu = clamp(Math.min(G.cssW, G.cssH) / 15, 17, 46);
   buildBackground();
   updateCamera(1, !!snap);
+  if(G.camMode === 'cockpit' && typeof layoutSurround === 'function') layoutSurround();
 }
 var CAM_TILT = 0.74, CAM_ANCHOR_Y = 0.56;
 function updateCamera(dt, snap){
   if(!G.stage || !G.car) return;
-  if(G.camMode === 'chase'){ updateChaseCamera(dt, snap); return; }
+  if(G.camMode === 'cockpit') return;
+  if(G.camMode === 'follow'){ updateChaseCamera(dt, snap); return; }
   var st = G.stage, car = G.car, slot = st.slot, v = VEHICLES[vehicleId];
   // 목표 칸과 가까운 옆 차, 그리고 내 차를 모두 담는 영역을 기준으로 시선과 줌을 정한다
   var shx = Math.abs(Math.cos(slot.h))*slot.l/2 + Math.abs(Math.sin(slot.h))*slot.w/2;
@@ -3341,6 +3389,755 @@ function drawOwnCar(c, now){
     c.beginPath(); c.ellipse(car.x, car.y, v.l*0.6, v.w*0.9, car.h, 0, TAU); c.fill(); c.restore();
   }
 }
+/* ───────────────────────── 1인칭 운전석 시점 (순수 Canvas 3D 원근 투영) ───────────────────────── */
+var CK = { W:0, H:0, focal:600, cx:0, cy:0, horizon:0, near:0.14, ex:0, ey:0, ez:1.22,
+  ch:1, sh:0, cp:1, sp:0, indoor:false, wallH:2.3 };
+
+function ckStageIndoor(st){
+  var zs = st.zones || [];
+  for(var i=0;i<zs.length;i++){ if(zs[i].style === 'garage') return true; }
+  return false;
+}
+function ckCarPoint(f, s, z){
+  var car = G.car, ch = Math.cos(car.h), sh = Math.sin(car.h);
+  return {x: car.x + ch*f + sh*s, y: car.y + sh*f - ch*s, z: z};
+}
+function ckCarProj(f, s, z){
+  var p = ckCarPoint(f, s, z);
+  return ckP(p.x, p.y, p.z);
+}
+function ckSetup(){
+  var W = G.cssW, H = G.cssH, car = G.car, v = VEHICLES[vehicleId];
+  var h = car.h, ch = Math.cos(h), sh = Math.sin(h);
+  CK.W = W; CK.H = H; CK.ch = ch; CK.sh = sh;
+  /* 운전석 눈 위치: 차 중심에서 왼쪽(운전석)으로 약간, 앞쪽으로 아주 조금, 눈높이 1.22m */
+  var offL = v.w * 0.235, offF = v.l * 0.04;
+  CK.ex = car.x + ch*offF + sh*offL;
+  CK.ey = car.y + sh*offF - ch*offL;
+  CK.ez = 1.22;
+  var pitch = rad(7.0);
+  CK.sp = Math.sin(pitch); CK.cp = Math.cos(pitch);
+  var fV = (H/2) / Math.tan(rad(32));
+  var fH = (W/2) / Math.tan(rad(36));
+  var focal = Math.min(fV, fH);
+  /* 세로로 긴 폰 화면에서 시야가 지나치게 좁아지지 않도록 최소 초점 거리를 둔다 */
+  if(focal < W * 0.9) focal = W * 0.9;
+  CK.focal = focal;
+  CK.cx = W/2; CK.cy = H/2;
+  CK.horizon = H/2 - focal * Math.tan(pitch);
+  CK.indoor = ckStageIndoor(G.stage);
+  CK.wallH = CK.indoor ? 2.75 : 2.35;
+}
+function ckCam(wx, wy, wz){
+  var dx = wx - CK.ex, dy = wy - CK.ey, dz = wz - CK.ez;
+  var along = dx*CK.ch + dy*CK.sh;
+  var fwd = along * CK.cp - dz * CK.sp;
+  var rgt = -dx*CK.sh + dy*CK.ch;
+  var up  = along * CK.sp + dz * CK.cp;
+  return {x:rgt, y:up, z:fwd};
+}
+function ckProjPt(p){ return {x: CK.cx + p.x / p.z * CK.focal, y: CK.cy - p.y / p.z * CK.focal, z: p.z}; }
+function ckP(wx, wy, wz){
+  var c = ckCam(wx, wy, wz);
+  if(c.z < CK.near) return null;
+  return ckProjPt(c);
+}
+function ckClipPoly(pts){
+  var out = [], n = pts.length, NEAR = CK.near;
+  for(var i=0;i<n;i++){
+    var a = pts[i], b = pts[(i+1)%n];
+    var ain = a.z >= NEAR, bin = b.z >= NEAR;
+    if(ain) out.push(a);
+    if(ain !== bin){
+      var t = (NEAR - a.z) / (b.z - a.z);
+      out.push({x: a.x + (b.x - a.x)*t, y: a.y + (b.y - a.y)*t, z: NEAR});
+    }
+  }
+  return out.length >= 3 ? out : null;
+}
+function ckPathWorld(c, pts){
+  var cam = [], i;
+  for(i=0;i<pts.length;i++) cam.push(ckCam(pts[i].x, pts[i].y, pts[i].z));
+  var cl = ckClipPoly(cam);
+  if(!cl) return false;
+  c.beginPath();
+  for(i=0;i<cl.length;i++){
+    var p = ckProjPt(cl[i]);
+    if(i === 0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y);
+  }
+  c.closePath();
+  return true;
+}
+function ckFillPoly(c, pts, fill, stroke, lw){
+  if(!ckPathWorld(c, pts)) return false;
+  if(fill){ c.fillStyle = fill; c.fill(); }
+  if(stroke){ c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); }
+  return true;
+}
+function ckGroundBar(c, ax, ay, bx, by, width, color, alpha){
+  var dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy);
+  if(L < 1e-4) return;
+  var nx = -dy/L * width/2, ny = dx/L * width/2;
+  var pts = [{x:ax+nx, y:ay+ny, z:0}, {x:bx+nx, y:by+ny, z:0}, {x:bx-nx, y:by-ny, z:0}, {x:ax-nx, y:ay-ny, z:0}];
+  c.save();
+  if(alpha != null) c.globalAlpha = alpha;
+  ckFillPoly(c, pts, color, null);
+  c.restore();
+}
+function ckGroundEllipse(c, x, y, rx, ry, ang, color){
+  var pts = [], N = 12, cs = Math.cos(ang), sn = Math.sin(ang);
+  for(var i=0;i<N;i++){
+    var a = i/N*TAU, lx = Math.cos(a)*rx, ly = Math.sin(a)*ry;
+    pts.push({x: x + cs*lx - sn*ly, y: y + sn*lx + cs*ly, z: 0});
+  }
+  ckFillPoly(c, pts, color, null);
+}
+function ckGroundText(c, x, y, ch, sh, txt, size, color){
+  var ux = ch, uy = sh, vx = -sh, vy = ch, scale = 8;
+  var p0 = ckP(x, y, 0.01);
+  var pU = ckP(x + ux/scale, y + uy/scale, 0.01);
+  var pV = ckP(x + vx/scale, y + vy/scale, 0.01);
+  if(!p0 || !pU || !pV) return;
+  if(p0.z < 0.9) return;
+  c.save();
+  c.transform(pV.x - p0.x, pV.y - p0.y, p0.x - pU.x, p0.y - pU.y, p0.x, p0.y);
+  c.font = '700 ' + (size * scale) + 'px "Barlow Condensed", sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = color;
+  c.fillText(txt, 0, size * scale * 0.04);
+  c.restore();
+}
+function ckDashedRect(c, x, y, w, h, dash, gap, lw, color){
+  var edges = [[x,y,x+w,y],[x+w,y,x+w,y+h],[x+w,y+h,x,y+h],[x,y+h,x,y]];
+  for(var i=0;i<4;i++){
+    var e = edges[i], dx = e[2]-e[0], dy = e[3]-e[1], L = Math.hypot(dx, dy), k;
+    for(k=0; k*(dash+gap) < L; k++){
+      var s0 = k*(dash+gap), s1 = Math.min(L, s0+dash);
+      ckGroundBar(c, e[0]+dx*s0/L, e[1]+dy*s0/L, e[0]+dx*s1/L, e[1]+dy*s1/L, lw, color, 1);
+    }
+  }
+}
+
+/* 하늘 · 지하 천장 */
+function ckDrawSky(c){
+  var W = CK.W, H = CK.H, hz = CK.horizon;
+  c.save();
+  if(CK.indoor){
+    var g = c.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, '#0C1015'); g.addColorStop(0.55, '#1A2028'); g.addColorStop(1, '#2E3641');
+    c.fillStyle = g; c.fillRect(0, 0, W, Math.max(0, hz + 2));
+    ckCeilingLights(c);
+  } else {
+    var g2 = c.createLinearGradient(0, 0, 0, Math.max(1, hz));
+    g2.addColorStop(0, '#0A1630'); g2.addColorStop(0.55, '#24406B'); g2.addColorStop(1, '#8FA9CB');
+    c.fillStyle = g2; c.fillRect(0, 0, W, Math.max(0, hz + 2));
+    /* 먼 도시 실루엣 */
+    var rng = mulberry32(7331), x = -30, base = Math.max(0, hz) + 1;
+    c.fillStyle = '#1B2838';
+    while(x < W + 30){
+      var bw = 18 + rng()*46, bh = 8 + rng()*46;
+      c.fillRect(x, base - bh, bw, bh);
+      x += bw + 4 + rng()*16;
+    }
+    /* 지평선 노을 기운 */
+    var gl = c.createLinearGradient(0, Math.max(0, hz - 70), 0, base);
+    gl.addColorStop(0, 'rgba(255,170,110,0)'); gl.addColorStop(1, 'rgba(255,170,110,.22)');
+    c.fillStyle = gl; c.fillRect(0, Math.max(0, hz - 70), W, 70);
+  }
+  c.restore();
+}
+function ckCeilingLights(c){
+  var st = G.stage, rowStep = 4.6, colStep = 1.7, i, j;
+  var y0 = Math.floor((CK.ey - 22)/rowStep)*rowStep;
+  var x0 = Math.floor((CK.ex - 28)/colStep)*colStep;
+  for(j=0;j<11;j++){
+    var ly = y0 + j*rowStep + 2.3;
+    if(ly < 0.7 || ly > st.H - 0.7) continue;
+    for(i=0;i<34;i++){
+      var lx = x0 + i*colStep;
+      if(lx < 0.7 || lx > st.W - 1.7) continue;
+      var dist = Math.hypot(lx + 0.5 - CK.ex, ly - CK.ey);
+      if(dist > 30) continue;
+      var a = ckP(lx - 0.55, ly - 0.11, 2.84), b = ckP(lx + 0.55, ly - 0.11, 2.84);
+      var d = ckP(lx + 0.55, ly + 0.11, 2.84), e = ckP(lx - 0.55, ly + 0.11, 2.84);
+      if(!a || !b || !d || !e) continue;
+      var maxX = Math.max(a.x,b.x,d.x,e.x), minX = Math.min(a.x,b.x,d.x,e.x);
+      var maxY = Math.max(a.y,b.y,d.y,e.y), minY = Math.min(a.y,b.y,d.y,e.y);
+      if(maxX < -12 || minX > CK.W + 12 || maxY < -12 || minY > CK.H + 12) continue;
+      var al = clamp(1 - dist/36, 0.3, 1);
+      c.save();
+      c.globalAlpha = al;
+      c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.lineTo(d.x,d.y); c.lineTo(e.x,e.y); c.closePath();
+      c.fillStyle = 'rgba(180,215,255,0.22)'; c.fill();
+      var c1 = ckP(lx - 0.46, ly - 0.06, 2.84), c2 = ckP(lx + 0.46, ly - 0.06, 2.84);
+      var c3 = ckP(lx + 0.46, ly + 0.06, 2.84), c4 = ckP(lx - 0.46, ly + 0.06, 2.84);
+      if(c1 && c2 && c3 && c4){
+        c.beginPath(); c.moveTo(c1.x,c1.y); c.lineTo(c2.x,c2.y); c.lineTo(c3.x,c3.y); c.lineTo(c4.x,c4.y); c.closePath();
+        c.fillStyle = 'rgba(245,250,255,.95)'; c.fill();
+      }
+      c.restore();
+    }
+  }
+}
+
+/* 바닥 · 차선 · 목표 칸 · 궤적 */
+function ckRect3(x0, y0, x1, y1){ return [{x:x0,y:y0,z:0},{x:x1,y:y0,z:0},{x:x1,y:y1,z:0},{x:x0,y:y1,z:0}]; }
+function ckDrawGround(c, now){
+  var W = CK.W, H = CK.H, hz = CK.horizon, st = G.stage, i;
+  var gy = Math.max(0, Math.min(H, hz));
+  c.save();
+  var g = c.createLinearGradient(0, hz, 0, H);
+  g.addColorStop(0, CK.indoor ? '#1B2027' : '#262B33');
+  g.addColorStop(0.35, CK.indoor ? '#242A31' : '#2A2F36');
+  g.addColorStop(1, '#20242A');
+  c.fillStyle = g; c.fillRect(0, gy, W, H - gy);
+  /* 지평선 안개 */
+  var fh = Math.max(18, (H - hz) * 0.16);
+  var fg = c.createLinearGradient(0, hz, 0, hz + fh);
+  if(CK.indoor){ fg.addColorStop(0, 'rgba(30,36,44,.96)'); fg.addColorStop(1, 'rgba(36,41,48,0)'); }
+  else { fg.addColorStop(0, 'rgba(128,148,172,.9)'); fg.addColorStop(1, 'rgba(50,55,62,0)'); }
+  c.fillStyle = fg; c.fillRect(0, gy, W, fh);
+  /* 스테이지 바깥 여유 공간과 안쪽 아스팔트 */
+  var B = 0.44;
+  ckFillPoly(c, ckRect3(-25, -25, st.W + 25, st.H + 25), CK.indoor ? '#191D23' : '#22262C', null);
+  ckFillPoly(c, ckRect3(0, 0, st.W, st.H), CK.indoor ? '#2A2F37' : '#30353D', null);
+  /* 구역(잔디 · 인도 · 지하 바닥) */
+  for(i=0;i<(st.zones||[]).length;i++){
+    var z = st.zones[i];
+    if(z.style === 'garage') continue;
+    var col = z.style === 'grass' ? '#233A2A' : (z.style === 'sidewalk' ? '#3E444D' : '#2B2F36');
+    ckFillPoly(c, ckRect3(z.x - z.w/2, z.y - z.h/2, z.x + z.w/2, z.y + z.h/2), col, null);
+    if(z.style === 'sidewalk'){
+      for(var tx = z.x - z.w/2 + 1.0; tx < z.x + z.w/2; tx += 1.0)
+        ckGroundBar(c, tx, z.y - z.h/2, tx, z.y + z.h/2, 0.03, 'rgba(255,255,255,.08)', 1);
+      for(var ty = z.y - z.h/2 + 1.0; ty < z.y + z.h/2; ty += 1.0)
+        ckGroundBar(c, z.x - z.w/2, ty, z.x + z.w/2, ty, 0.03, 'rgba(255,255,255,.08)', 1);
+    }
+  }
+  /* 경계 밴드 */
+  var bandCol = CK.indoor ? '#343A42' : '#3B4149';
+  ckFillPoly(c, ckRect3(0, 0, st.W, B), bandCol, null);
+  ckFillPoly(c, ckRect3(0, st.H - B, st.W, st.H), bandCol, null);
+  ckFillPoly(c, ckRect3(0, B, B, st.H - B), bandCol, null);
+  ckFillPoly(c, ckRect3(st.W - B, B, st.W, st.H - B), bandCol, null);
+  var d0 = B + 0.10;
+  ckDashedRect(c, d0, d0, st.W - 2*d0, st.H - 2*d0, 0.7, 0.7, 0.07, 'rgba(255,210,63,.42)');
+  /* 바닥 표시 */
+  for(i=0;i<(st.decals||[]).length;i++) ckDrawDecal3D(c, st.decals[i]);
+  /* 흰 주차선 */
+  for(i=0;i<(st.marks||[]).length;i++) ckDrawMark3D(c, st.marks[i]);
+  /* 목표 주차칸 */
+  ckDrawSlot3D(c, now);
+  /* 그림자 */
+  ckDrawShadows(c);
+  /* 예상 궤적 가이드 */
+  ckDrawGuide3D(c);
+  c.restore();
+}
+function ckDrawMark3D(c, s){
+  var ch = Math.cos(s.h), sh = Math.sin(s.h), hl = s.l/2, hw = s.w/2;
+  function Q(f, sd){ return {x: s.x + ch*f + sh*sd, y: s.y + sh*f - ch*sd}; }
+  var cs = [Q(hl,hw), Q(hl,-hw), Q(-hl,-hw), Q(-hl,hw)];
+  ckFillPoly(c, [{x:cs[0].x,y:cs[0].y,z:0},{x:cs[1].x,y:cs[1].y,z:0},{x:cs[2].x,y:cs[2].y,z:0},{x:cs[3].x,y:cs[3].y,z:0}], 'rgba(221,227,234,.035)', null);
+  for(var i=0;i<4;i++) ckGroundBar(c, cs[i].x, cs[i].y, cs[(i+1)%4].x, cs[(i+1)%4].y, 0.10, '#DDE3EA', 0.78);
+}
+function ckDrawDecal3D(c, d){
+  if(d.type === 'dash'){
+    var dx = d.x2 - d.x1, dy = d.y2 - d.y1, L = Math.hypot(dx, dy), k;
+    for(k=0; k*1.6 < L; k++){
+      var s0 = k*1.6, s1 = Math.min(L, s0 + 0.85);
+      ckGroundBar(c, d.x1 + dx*s0/L, d.y1 + dy*s0/L, d.x1 + dx*s1/L, d.y1 + dy*s1/L, 0.12, 'rgba(240,244,248,.42)', 1);
+    }
+  } else if(d.type === 'arrow'){
+    var rot = d.rot || 0, cs = Math.cos(rot), sn = Math.sin(rot);
+    var shape = [[0.9,0],[0.15,-0.5],[0.15,-0.2],[-0.9,-0.2],[-0.9,0.2],[0.15,0.2],[0.15,0.5]];
+    var pts = [];
+    for(var i=0;i<shape.length;i++){
+      var lx = shape[i][0], ly = shape[i][1];
+      pts.push({x: d.x + lx*cs - ly*sn, y: d.y + lx*sn + ly*cs, z: 0});
+    }
+    ckFillPoly(c, pts, 'rgba(240,244,248,.34)', null);
+  }
+}
+function ckDrawSlot3D(c, now){
+  var s = G.stage.slot;
+  if(!s) return;
+  var ready = G.parked && G.state !== 'fail';
+  var pulse = 0.5 + 0.5*Math.sin(now*5);
+  var ch = Math.cos(s.h), sh = Math.sin(s.h), hl = s.l/2, hw = s.w/2;
+  function Q(f, sd){ return {x: s.x + ch*f + sh*sd, y: s.y + sh*f - ch*sd}; }
+  var cs = [Q(hl,hw), Q(hl,-hw), Q(-hl,-hw), Q(-hl,hw)];
+  ckFillPoly(c, [{x:cs[0].x,y:cs[0].y,z:0},{x:cs[1].x,y:cs[1].y,z:0},{x:cs[2].x,y:cs[2].y,z:0},{x:cs[3].x,y:cs[3].y,z:0}],
+    ready ? 'rgba(53,217,125,' + (0.22 + 0.10*pulse).toFixed(3) + ')' : 'rgba(255,210,63,0.12)', null);
+  var col = ready ? '#3BE58A' : '#FFD23F';
+  for(var i=0;i<4;i++) ckGroundBar(c, cs[i].x, cs[i].y, cs[(i+1)%4].x, cs[(i+1)%4].y, 0.14, col, 0.95);
+  /* 코너 브래킷 */
+  var bl = Math.min(0.8, hl*0.4, hw*0.75);
+  var corners = [[hl,hw,-1,-1],[hl,-hw,-1,1],[-hl,-hw,1,1],[-hl,hw,1,-1]];
+  for(var k=0;k<4;k++){
+    var cc = corners[k], A = Q(cc[0], cc[1]), B = Q(cc[0] + cc[2]*bl, cc[1]), C = Q(cc[0], cc[1] + cc[3]*bl);
+    ckGroundBar(c, A.x, A.y, B.x, B.y, 0.24, col, 1);
+    ckGroundBar(c, A.x, A.y, C.x, C.y, 0.24, col, 1);
+  }
+  ckGroundText(c, s.x, s.y, ch, sh, 'P', s.w*0.6, ready ? 'rgba(200,255,225,.95)' : 'rgba(255,210,63,.85)');
+}
+function ckDrawShadows(c){
+  var st = G.stage, i;
+  for(i=0;i<(st.cars||[]).length;i++){
+    var car = st.cars[i];
+    ckGroundEllipse(c, car.x, car.y, car.l/2 + 0.22, car.w/2 + 0.22, car.h, 'rgba(0,0,0,.36)');
+  }
+  for(i=0;i<(st.obstacles||[]).length;i++){
+    var o = st.obstacles[i];
+    if(o.r || o.kind === 'pillar') ckGroundEllipse(c, o.x + 0.1, o.y + 0.1, (o.r || 0.32) + 0.12, (o.r || 0.32) + 0.12, 0, 'rgba(0,0,0,.34)');
+  }
+  var cones = ckCones(st);
+  for(i=0;i<cones.length;i++) ckGroundEllipse(c, cones[i][0] + 0.04, cones[i][1] + 0.05, 0.2, 0.2, 0, 'rgba(0,0,0,.3)');
+}
+function ckDrawGuide3D(c){
+  if(!settings.guide) return;
+  var car = G.car;
+  if(!car || (car.gear !== 'D' && car.gear !== 'R')) return;
+  var v = VEHICLES[vehicleId];
+  var dir = car.gear === 'D' ? 1 : -1;
+  var delta = car.delta || 0;
+  var endX = dir > 0 ? v.l/2 : -v.l/2;
+  var hw = v.w/2 - 0.05;
+  /* 1인칭에서는 보닛 앞 근거리 지면이 가려지므로, 궤적을 12m 앞까지 길게 투영한다 */
+  var total = 12.0, ds = 0.32, steps = Math.round(total/ds);
+  var L = [], R = [], x = car.x, y = car.y, h = car.h, i;
+  for(i=0;i<=steps;i++){
+    var s = i*ds, cs = Math.cos(h), sn = Math.sin(h);
+    var ex = x + cs*endX, ey = y + sn*endX;
+    L.push({x: ex + sn*hw, y: ey - cs*hw, s: s});
+    R.push({x: ex - sn*hw, y: ey + cs*hw, s: s});
+    x += cs*dir*ds; y += sn*dir*ds;
+    h += (dir*ds / v.wb) * Math.tan(delta);
+  }
+  for(i=0;i<steps;i++){
+    ckGroundBar(c, L[i].x, L[i].y, L[i+1].x, L[i+1].y, 0.15, guideColor(L[i].s), 0.92);
+    ckGroundBar(c, R[i].x, R[i].y, R[i+1].x, R[i+1].y, 0.15, guideColor(R[i].s), 0.92);
+    if(i % 4 === 3 || i === steps-1)
+      ckGroundBar(c, L[i+1].x, L[i+1].y, R[i+1].x, R[i+1].y, 0.09, guideColor(L[i].s), 0.55);
+  }
+}
+
+/* 입체 장애물 · 주차 차량 */
+function ckCones(st){
+  return [[0.21,0.21],[st.W-0.21,0.21],[0.21,st.H-0.21],[st.W-0.21,st.H-0.21],[0.21,st.H/2],[st.W-0.21,st.H/2]];
+}
+function ckBox3D(c, cx, cy, ang, l, w, z0, z1, cols, offF, offS){
+  var ch = Math.cos(ang), sh = Math.sin(ang);
+  var ox = cx + ch*(offF || 0) + sh*(offS || 0), oy = cy + sh*(offF || 0) - ch*(offS || 0);
+  function P(f, s, z){ return {x: ox + ch*f + sh*s, y: oy + sh*f - ch*s, z: z}; }
+  var hl = l/2, hw = w/2, ex = CK.ex, ey = CK.ey, ez = CK.ez;
+  var faces = [
+    {n:[0,0,1], c:[ox, oy, (z0+z1)/2], pts:[P(hl,hw,z1),P(hl,-hw,z1),P(-hl,-hw,z1),P(-hl,hw,z1)], col:cols.top},
+    {n:[ch,sh,0], c:[ox+ch*hl, oy+sh*hl, (z0+z1)/2], pts:[P(hl,hw,z0),P(hl,-hw,z0),P(hl,-hw,z1),P(hl,hw,z1)], col:cols.front},
+    {n:[-ch,-sh,0], c:[ox-ch*hl, oy-sh*hl, (z0+z1)/2], pts:[P(-hl,hw,z0),P(-hl,-hw,z0),P(-hl,-hw,z1),P(-hl,hw,z1)], col:cols.rear},
+    {n:[sh,-ch,0], c:[ox+sh*hw, oy-ch*hw, (z0+z1)/2], pts:[P(hl,hw,z0),P(-hl,hw,z0),P(-hl,hw,z1),P(hl,hw,z1)], col:cols.side},
+    {n:[-sh,ch,0], c:[ox-sh*hw, oy+ch*hw, (z0+z1)/2], pts:[P(hl,-hw,z0),P(-hl,-hw,z0),P(-hl,-hw,z1),P(hl,-hw,z1)], col:cols.side2}
+  ];
+  for(var i=0;i<faces.length;i++){
+    var F = faces[i];
+    if((ex - F.c[0])*F.n[0] + (ey - F.c[1])*F.n[1] + (ez - F.c[2])*F.n[2] <= 0) continue;
+    ckFillPoly(c, F.pts, F.col, 'rgba(0,0,0,.26)', 1);
+  }
+}
+function ckDrawObstacle3D(c, o){
+  if(o.r || o.kind === 'pillar'){ ckDrawPillar3D(c, o); return; }
+  var z1, cols;
+  if(o.kind === 'curb'){
+    z1 = 0.22;
+    cols = {top:'#B4BBC4', front:'#8E959E', rear:'#7A818A', side:'#8A919A', side2:'#7E858E'};
+  } else if(o.kind === 'wall'){
+    z1 = CK.wallH;
+    cols = {top:'#575E68', front:'#4B525C', rear:'#363C44', side:'#434A54', side2:'#3B414A'};
+  } else {
+    z1 = CK.wallH;
+    cols = {top:'#4E555F', front:'#444B55', rear:'#333941', side:'#3E444D', side2:'#383E46'};
+  }
+  ckBox3D(c, o.x, o.y, 0, o.w, o.h, 0, z1, cols, 0, 0);
+}
+function ckDrawPillar3D(c, o){
+  var x = o.x, y = o.y, r = o.r || 0.32, hgt = CK.indoor ? 2.75 : 1.12;
+  var N = 14, i;
+  for(i=0;i<N;i++){
+    var a0 = i/N*TAU, a1 = (i+1)/N*TAU, am = (a0+a1)/2;
+    if((CK.ex - x)*Math.cos(am) + (CK.ey - y)*Math.sin(am) <= 0) continue;
+    var p0 = {x: x + Math.cos(a0)*r, y: y + Math.sin(a0)*r};
+    var p1 = {x: x + Math.cos(a1)*r, y: y + Math.sin(a1)*r};
+    ckFillPoly(c, [{x:p0.x,y:p0.y,z:0},{x:p1.x,y:p1.y,z:0},{x:p1.x,y:p1.y,z:hgt},{x:p0.x,y:p0.y,z:hgt}],
+      (i % 2 === 0) ? '#E9B824' : '#1B1D22', null);
+  }
+  if(CK.ez > hgt){
+    var top = [];
+    for(i=0;i<N;i++){ var a = i/N*TAU; top.push({x: x + Math.cos(a)*r, y: y + Math.sin(a)*r, z: hgt}); }
+    ckFillPoly(c, top, '#C9A11B', 'rgba(0,0,0,.35)', 1);
+  }
+}
+function ckDrawCone(c, x, y){
+  var r = 0.17, hgt = 0.52;
+  var dx = x - CK.ex, dy = y - CK.ey, dl = Math.hypot(dx, dy) || 1;
+  var px = -dy/dl, py = dx/dl;
+  var apex = ckP(x, y, hgt), a = ckP(x + px*r, y + py*r, 0), b = ckP(x - px*r, y - py*r, 0);
+  if(!apex || !a || !b) return;
+  c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.lineTo(apex.x, apex.y); c.closePath();
+  c.fillStyle = '#F26A1B'; c.fill();
+  var t0 = 0.40, t1 = 0.62;
+  var l0 = ckP(x + px*r*(1-t0), y + py*r*(1-t0), hgt*t0), r0 = ckP(x - px*r*(1-t0), y - py*r*(1-t0), hgt*t0);
+  var l1 = ckP(x + px*r*(1-t1), y + py*r*(1-t1), hgt*t1), r1 = ckP(x - px*r*(1-t1), y - py*r*(1-t1), hgt*t1);
+  if(l0 && r0 && l1 && r1){
+    c.beginPath(); c.moveTo(l0.x,l0.y); c.lineTo(r0.x,r0.y); c.lineTo(r1.x,r1.y); c.lineTo(l1.x,l1.y); c.closePath();
+    c.fillStyle = '#F2F4F6'; c.fill();
+  }
+  c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+}
+function ckCarQuad(c, car, f, s0, s1, z0, z1, col){
+  var ch = Math.cos(car.h), sh = Math.sin(car.h);
+  function P(s, z){ return {x: car.x + ch*f + sh*s, y: car.y + sh*f - ch*s, z: z}; }
+  ckFillPoly(c, [P(s0, z0), P(s1, z0), P(s1, z1), P(s0, z1)], col, null);
+}
+function ckDrawCar3D(c, car){
+  var col = car.color || '#8E98A5', l = car.l, w = car.w;
+  var ch = Math.cos(car.h), sh = Math.sin(car.h), hl = l/2, hw = w/2;
+  /* 차체 */
+  ckBox3D(c, car.x, car.y, car.h, l, w, 0.15, 0.84, {
+    top: shade(col, 0.09), front: shade(col, 0.02), rear: shade(col, -0.20), side: shade(col, -0.06), side2: shade(col, -0.13)
+  }, 0, 0);
+  /* 캐빈(유리 · 지붕) */
+  ckBox3D(c, car.x, car.y, car.h, l*0.52, w*0.80, 0.84, 1.40, {
+    top: shade(col, 0.04), front: '#22364C', rear: '#16222F', side: '#1A2B3D', side2: '#162534'
+  }, -l*0.06, 0);
+  /* 헤드라이트 · 테일라이트 */
+  if((CK.ex - (car.x + ch*hl))*ch + (CK.ey - (car.y + sh*hl))*sh > 0){
+    ckCarQuad(c, car, hl + 0.012, hw - 0.62, hw - 0.30, 0.56, 0.70, '#FFF4C9');
+    ckCarQuad(c, car, hl + 0.012, -hw + 0.30, -hw + 0.62, 0.56, 0.70, '#FFF4C9');
+  }
+  if((CK.ex - (car.x - ch*hl))*(-ch) + (CK.ey - (car.y - sh*hl))*(-sh) > 0){
+    ckCarQuad(c, car, -hl - 0.012, hw - 0.62, hw - 0.30, 0.60, 0.74, '#B3262A');
+    ckCarQuad(c, car, -hl - 0.012, -hw + 0.30, -hw + 0.62, 0.60, 0.74, '#B3262A');
+  }
+}
+function ckDrawObjects(c, now){
+  var st = G.stage, list = [], i;
+  for(i=0;i<(st.cars||[]).length;i++){ var car = st.cars[i]; list.push({t:'car', car:car, x:car.x, y:car.y}); }
+  for(i=0;i<(st.obstacles||[]).length;i++){ var o = st.obstacles[i]; list.push({t:'ob', o:o, x:o.x, y:o.y}); }
+  var cones = ckCones(st);
+  for(i=0;i<cones.length;i++) list.push({t:'cone', x:cones[i][0], y:cones[i][1]});
+  var ex = CK.ex, ey = CK.ey;
+  for(i=0;i<list.length;i++){ var dx = list[i].x - ex, dy = list[i].y - ey; list[i].d = dx*dx + dy*dy; }
+  list.sort(function(a, b){ return b.d - a.d; });
+  for(i=0;i<list.length;i++){
+    var it = list[i];
+    if(it.t === 'car') ckDrawCar3D(c, it.car);
+    else if(it.t === 'cone') ckDrawCone(c, it.x, it.y);
+    else ckDrawObstacle3D(c, it.o);
+  }
+}
+
+/* 내 차 보닛 · 실내 프레임 */
+function ckDrawHood(c){
+  var v = VEHICLES[vehicleId];
+  var cowlF = v.l * 0.27, frontF = v.l * 0.5;
+  var hwC = v.w * 0.452, hwF = v.w * 0.432;
+  var zC = 0.97, zF = 0.88;
+  var N = 10, M = 18, i, t;
+  var pts = [];
+  for(i=0;i<=N;i++){
+    t = i/N;
+    pts.push(ckCarPoint(cowlF + (frontF - 0.16 - cowlF)*t, hwC + (hwF - hwC)*t, zC + (zF - zC)*t));
+  }
+  for(i=1;i<M;i++){
+    var a = Math.PI*i/M, s = hwF * Math.cos(a);
+    pts.push(ckCarPoint(frontF - 0.16*Math.pow(Math.abs(s)/hwF, 2), s, zF));
+  }
+  for(i=N;i>=0;i--){
+    t = i/N;
+    pts.push(ckCarPoint(cowlF + (frontF - 0.16 - cowlF)*t, -(hwC + (hwF - hwC)*t), zC + (zF - zC)*t));
+  }
+  var pc = ckCarProj(cowlF, 0, zC), pf = ckCarProj(frontF, 0, zF);
+  c.save();
+  if(ckPathWorld(c, pts)){
+    var y0 = pc ? pc.y : CK.H * 0.7, y1 = pf ? pf.y : CK.H * 0.55;
+    var g = c.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, shade(v.color, 0.30));
+    g.addColorStop(0.22, shade(v.color, 0.08));
+    g.addColorStop(0.62, v.color);
+    g.addColorStop(1, shade(v.color, -0.24));
+    c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.42)'; c.lineWidth = 1.5; c.stroke();
+  }
+  /* 보닛 크리스(융기선) */
+  c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1.2;
+  for(var side = -1; side <= 1; side += 2){
+    var a0 = ckCarProj(cowlF + 0.06, side*hwC*0.66, zC + 0.004);
+    var a1 = ckCarProj(frontF - 0.34, side*hwF*0.64, zF + 0.012);
+    if(a0 && a1){ c.beginPath(); c.moveTo(a0.x, a0.y); c.lineTo(a1.x, a1.y); c.stroke(); }
+  }
+  /* 중앙 하이라이트 */
+  var h0 = ckCarProj(cowlF + 0.08, 0, zC + 0.004), h1 = ckCarProj(frontF - 0.22, 0, zF + 0.02);
+  if(h0 && h1){
+    var hg = c.createLinearGradient(0, h0.y, 0, h1.y);
+    hg.addColorStop(0, 'rgba(255,255,255,.20)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.strokeStyle = hg; c.lineWidth = Math.max(2, v.w * 12); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(h0.x, h0.y); c.lineTo(h1.x, h1.y); c.stroke();
+  }
+  /* 와이퍼 블레이드 */
+  c.strokeStyle = 'rgba(10,12,15,.85)'; c.lineWidth = 2.4; c.lineCap = 'round';
+  for(var wsd = -1; wsd <= 1; wsd += 2){
+    var w0 = ckCarProj(cowlF + 0.025, wsd*0.10, zC + 0.02);
+    var w1 = ckCarProj(cowlF + 0.085, wsd*hwC*0.74, zC + 0.012);
+    if(w0 && w1){ c.beginPath(); c.moveTo(w0.x, w0.y); c.lineTo(w1.x, w1.y); c.stroke(); }
+  }
+  c.restore();
+}
+function ckDrawCockpitFrame(c){
+  var W = CK.W, H = CK.H, v = VEHICLES[vehicleId];
+  var cowlF = v.l * 0.27, hwC = v.w * 0.452, zC = 0.97;
+  var topY = Math.max(42, H * 0.062);
+  var pC = ckCarProj(cowlF, 0, zC), pL = ckCarProj(cowlF, hwC, zC), pR = ckCarProj(cowlF, -hwC, zC);
+  var cowlY = pC ? clamp(pC.y, H * 0.36, H * 0.86) : H * 0.68;
+  var lx = pL ? clamp(pL.x, W * 0.04, W * 0.60) : W * 0.30;
+  var rx = pR ? clamp(pR.x, W * 0.40, W * 0.965) : W * 0.90;
+  var topL = {x: W * 0.115, y: topY}, topR = {x: W * 0.885, y: topY};
+
+  /* 상단 헤드라이너 */
+  c.save();
+  var gh = c.createLinearGradient(0, 0, 0, topY + 16);
+  gh.addColorStop(0, '#06080B'); gh.addColorStop(0.7, '#11151B'); gh.addColorStop(1, '#1B2029');
+  c.fillStyle = gh;
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, topY + 4);
+  c.quadraticCurveTo(W * 0.5, topY + 22, 0, topY + 4); c.closePath(); c.fill();
+  c.restore();
+
+  /* 좌우 A필러 */
+  function pillar(left){
+    var tx = left ? topL.x : topR.x;
+    var bx = left ? lx : rx;
+    c.save();
+    var g = c.createLinearGradient(left ? 0 : W, 0, left ? bx : bx, cowlY);
+    g.addColorStop(0, '#080A0E'); g.addColorStop(0.55, '#151A21'); g.addColorStop(1, '#0C0F14');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(left ? -2 : W + 2, topY - 6);
+    c.lineTo(tx, topY);
+    c.quadraticCurveTo((tx + bx)/2 + (left ? 12 : -12), (topY + cowlY)/2, bx, cowlY + 8);
+    c.lineTo(left ? -2 : W + 2, cowlY + 30);
+    c.closePath(); c.fill();
+    /* 안쪽 하이라이트 */
+    c.strokeStyle = 'rgba(190,210,235,.18)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(tx, topY);
+    c.quadraticCurveTo((tx + bx)/2 + (left ? 12 : -12), (topY + cowlY)/2, bx, cowlY + 8);
+    c.stroke();
+    c.restore();
+  }
+  pillar(true); pillar(false);
+
+  /* 대시보드 상단 */
+  c.save();
+  var gd = c.createLinearGradient(0, cowlY - 14, 0, H);
+  gd.addColorStop(0, '#2A303A'); gd.addColorStop(0.10, '#1A1F27'); gd.addColorStop(0.45, '#0F1319'); gd.addColorStop(1, '#05070A');
+  c.fillStyle = gd;
+  c.beginPath();
+  c.moveTo(-2, cowlY - 2);
+  c.quadraticCurveTo(W * 0.5, cowlY - 24, W + 2, cowlY - 2);
+  c.lineTo(W + 2, H + 2); c.lineTo(-2, H + 2); c.closePath(); c.fill();
+  /* 앞유리 반사 하이라이트 */
+  c.strokeStyle = 'rgba(185,210,240,.24)'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, cowlY - 2); c.quadraticCurveTo(W * 0.5, cowlY - 24, W, cowlY - 2); c.stroke();
+  var dashH = H - cowlY;
+  if(dashH > 80){
+    /* 대시보드 패널 라인 */
+    c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(0, cowlY + dashH * 0.30); c.quadraticCurveTo(W * 0.5, cowlY + dashH * 0.20, W, cowlY + dashH * 0.30); c.stroke();
+    /* 계기판 혹 (운전석 쪽) */
+    var bx = W * 0.21, by = cowlY + dashH * 0.36, bw = Math.min(W * 0.36, 320), bh = dashH * 0.34;
+    var bg2 = c.createLinearGradient(0, by - bh/2, 0, by + bh/2);
+    bg2.addColorStop(0, '#262C36'); bg2.addColorStop(0.5, '#12161C'); bg2.addColorStop(1, '#090B0F');
+    c.fillStyle = bg2;
+    roundRectPath(c, bx - bw/2, by - bh/2, bw, bh, Math.min(bh * 0.42, 26)); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.09)'; c.lineWidth = 1.4; c.stroke();
+    /* 센터 디스플레이 (은은한 앰비언트) */
+    var sw = Math.min(W * 0.22, 250), sh = dashH * 0.42;
+    var sx = W * 0.56 - sw/2, sy = cowlY + dashH * 0.20;
+    var sg = c.createLinearGradient(sx, sy, sx, sy + sh);
+    sg.addColorStop(0, '#0E1824'); sg.addColorStop(1, '#070C12');
+    c.fillStyle = sg;
+    roundRectPath(c, sx, sy, sw, sh, 9); c.fill();
+    c.strokeStyle = 'rgba(120,190,255,.20)'; c.lineWidth = 1.4; c.stroke();
+    c.strokeStyle = 'rgba(110,200,255,.28)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(sx + sw * 0.12, sy + sh * 0.36); c.lineTo(sx + sw * 0.88, sy + sh * 0.36); c.stroke();
+    c.beginPath(); c.moveTo(sx + sw * 0.12, sy + sh * 0.58); c.lineTo(sx + sw * 0.62, sy + sh * 0.58); c.stroke();
+  }
+  c.restore();
+}
+function renderCockpit(now, shx, shy){
+  var W = G.cssW, H = G.cssH, c = ctx;
+  ckSetup();
+  c.save();
+  c.translate(shx || 0, shy || 0);
+  ckDrawSky(c);
+  ckDrawGround(c, now);
+  ckDrawObjects(c, now);
+  ckDrawHood(c);
+  ckDrawCockpitFrame(c);
+  c.restore();
+  drawMirrors(now);
+  /* 비네트 */
+  var vg = c.createRadialGradient(W/2, H/2, Math.min(W, H) * 0.44, W/2, H/2, Math.max(W, H) * 0.82);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.34)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  if(G.flash > 0){
+    c.save(); c.globalAlpha = G.flash * 0.32; c.fillStyle = '#FF3B30'; c.fillRect(0, 0, W, H); c.restore();
+  }
+  drawSvm(now);
+}
+
+/* ───────────────────────── 1인칭 서라운드 뷰(SVM) 미니 모니터 ───────────────────────── */
+var svmEl = $('#svm'), svmCv = $('#svmCv'), svmCtx = svmCv ? svmCv.getContext('2d') : null, btnSvmEl = $('#btnSvm');
+var SVM = { size:0, dpr:1, x:0, y:0 };
+function svmActive(){ return !!(G.active && G.camMode === 'cockpit' && settings.surroundView); }
+function applySvmVisibility(){
+  if(!svmEl) return;
+  var cockpit = !!(G.active && G.camMode === 'cockpit');
+  if(!cockpit){ svmEl.classList.add('hidden'); return; }
+  svmEl.classList.remove('hidden');
+  svmEl.classList.toggle('off', !settings.surroundView);
+  try{ svmEl.scrollLeft = 0; svmEl.scrollTop = 0; }catch(e){}
+  if(btnSvmEl){
+    btnSvmEl.textContent = settings.surroundView ? 'ON' : '360°';
+    btnSvmEl.setAttribute('aria-pressed', settings.surroundView ? 'true' : 'false');
+    btnSvmEl.setAttribute('aria-label', settings.surroundView ? '1인칭 서라운드 뷰 끄기' : '1인칭 서라운드 뷰 켜기');
+    btnSvmEl.title = settings.surroundView ? '서라운드 뷰 끄기' : '서라운드 뷰 켜기';
+  }
+  layoutSurround();
+}
+function ckRectOf(sel){
+  var el = document.querySelector(sel);
+  if(!el) return null;
+  var r = el.getBoundingClientRect();
+  if(r.width <= 0 || r.height <= 0) return null;
+  return {x:r.left, y:r.top, w:r.width, h:r.height, r:r.right, b:r.bottom};
+}
+function ckRectOverlap(a, b, m){
+  m = m || 0;
+  return !(a.r <= b.x - m || b.r <= a.x - m || a.b <= b.y - m || b.b <= a.y - m);
+}
+function layoutSurround(){
+  if(!svmEl || !G.active || G.camMode !== 'cockpit') return;
+  var W = G.cssW, H = G.cssH;
+  if(!W || !H) return;
+  var L = mirrorLayout();
+  var gap = 4, pad = 8, HEAD = 30;
+  var mirrorR = {x:L.x0, y:L.topY, w:L.rearW + (L.sideW + L.gap)*2, h:L.rearH};
+  mirrorR.r = mirrorR.x + mirrorR.w; mirrorR.b = mirrorR.y + mirrorR.h;
+  var controls = [ckRectOf('.ctrl-panel'), ckRectOf('.wheel-box'), ckRectOf('.pedals')].filter(Boolean);
+  var blocks = [mirrorR].concat(controls);
+  var hudR = ckRectOf('.hud'); if(hudR) blocks.push(hudR);
+  var hintR = null, hintEl = document.querySelector('.hint.show');
+  if(hintEl){
+    var hr = hintEl.getBoundingClientRect();
+    if(hr.width > 0 && hr.height > 0){ hintR = {x:hr.left, y:hr.top, w:hr.width, h:hr.height, r:hr.right, b:hr.bottom}; blocks.push(hintR); }
+  }
+  var banR = null, banEl = document.querySelector('.banner.show');
+  if(banEl){
+    var br = banEl.getBoundingClientRect();
+    if(br.width > 0 && br.height > 0){ banR = {x:br.left, y:br.top, w:br.width, h:br.height, r:br.right, b:br.bottom}; blocks.push(banR); }
+  }
+  var ped = ckRectOf('.pedals'), pan = ckRectOf('.ctrl-panel');
+  var baseSize = (W > H) ? clamp(Math.min(W * 0.22, H * 0.34), 112, 212) : clamp(Math.min(W * 0.44, H * 0.30), 126, 212);
+  var chosen = null;
+  for(var attempt=0; attempt<4 && !chosen; attempt++){
+    var size = Math.round(baseSize * (1 - attempt * 0.12));
+    var hh = size + HEAD;
+    var topY0 = mirrorR.y + mirrorR.h + pad;
+    var topY1 = (hintR ? Math.max(topY0, hintR.b + pad) : topY0);
+    if(banR) topY1 = Math.max(topY1, banR.b + pad);
+    var cands = [];
+    cands.push({x: W - pad - size, y: topY0});
+    cands.push({x: pad, y: topY0});
+    if(ped){ cands.push({x: ped.x - pad - size, y: topY0}); cands.push({x: ped.r + pad, y: topY0}); }
+    if(topY1 > topY0 + 1){
+      cands.push({x: W - pad - size, y: topY1});
+      if(ped) cands.push({x: ped.x - pad - size, y: topY1});
+      cands.push({x: pad, y: topY1});
+    }
+    if(pan) cands.push({x: (pan.x > W/2 ? pad : W - pad - size), y: pan.b + pad});
+    cands.push({x: W - pad - size, y: H - pad - hh});
+    cands.push({x: pad, y: H - pad - hh});
+    cands.push({x: W/2 - size/2, y: topY0});
+    for(var i=0;i<cands.length;i++){
+      var cd = cands[i];
+      if(cd.x < pad - 0.5 || cd.y < pad - 0.5 || cd.x + size > W - pad + 0.5 || cd.y + hh > H - pad + 0.5) continue;
+      var box = {x:cd.x, y:cd.y, w:size, h:hh, r:cd.x + size, b:cd.y + hh};
+      var hit = false;
+      for(var j=0;j<blocks.length;j++){ if(ckRectOverlap(box, blocks[j], gap)){ hit = true; break; } }
+      if(!hit){ chosen = {x: cd.x, y: cd.y, size: size}; break; }
+    }
+  }
+  if(!chosen){ var fs = Math.round(baseSize * 0.7); chosen = {x: W - pad - fs, y: mirrorR.y + mirrorR.h + pad, size: fs}; }
+  SVM.x = chosen.x; SVM.y = chosen.y; SVM.size = chosen.size;
+  SVM.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  svmEl.style.left = Math.round(chosen.x) + 'px';
+  svmEl.style.top = Math.round(chosen.y) + 'px';
+  svmEl.style.width = chosen.size + 'px';
+  try{ svmEl.scrollLeft = 0; svmEl.scrollTop = 0; }catch(e){}
+  var body = svmEl.querySelector('.svm-body');
+  if(body) body.style.height = chosen.size + 'px';
+  if(svmCv){
+    var px = Math.round(chosen.size * SVM.dpr);
+    if(svmCv.width !== px){ svmCv.width = px; svmCv.height = px; }
+  }
+}
+function drawSvm(now){
+  if(!svmActive() || !svmCtx || !G.stage || !G.car || !G.bg) return;
+  var s = SVM.size;
+  if(!s) return;
+  var c = svmCtx, dpr = SVM.dpr, car = G.car;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, s, s);
+  c.save();
+  c.beginPath(); roundRectPath(c, 0, 0, s, s, 6); c.clip();
+  var bgGrad = c.createRadialGradient(s/2, s/2, s*0.1, s/2, s/2, s*0.72);
+  bgGrad.addColorStop(0, '#161C24'); bgGrad.addColorStop(1, '#06090D');
+  c.fillStyle = bgGrad; c.fillRect(0, 0, s, s);
+  var ppu = s / 12;
+  c.save();
+  c.translate(s/2, s/2);
+  c.rotate(-(car.h + Math.PI/2));
+  c.scale(ppu, ppu);
+  c.translate(-car.x, -car.y);
+  if(G.bg) c.drawImage(G.bg, 0, 0, G.stage.W, G.stage.H);
+  drawSlotDynamic(c, now);
+  drawGuide(c);
+  drawOwnCar(c, now);
+  c.restore();
+  /* 바깥 링 · 눈금 */
+  c.strokeStyle = 'rgba(140,200,255,.15)'; c.lineWidth = 1;
+  c.setLineDash([3, 4]);
+  c.beginPath(); c.arc(s/2, s/2, s/2 - 5, 0, TAU); c.stroke();
+  c.setLineDash([]);
+  /* 전방 표식 (화면 위 = 내 차 앞쪽) */
+  c.fillStyle = 'rgba(140,205,255,.8)';
+  c.beginPath(); c.moveTo(s/2, 4); c.lineTo(s/2 - 4.5, 11); c.lineTo(s/2 + 4.5, 11); c.closePath(); c.fill();
+  /* 후방 표식 */
+  c.fillStyle = 'rgba(255,150,90,.7)';
+  c.fillRect(s/2 - 7, s - 6, 14, 2);
+  c.font = '700 9px "Barlow Condensed", sans-serif';
+  c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillStyle = 'rgba(180,215,250,.72)';
+  c.fillText('12m', 6, 4);
+  /* 비네트 */
+  var vg = c.createRadialGradient(s/2, s/2, s*0.34, s/2, s/2, s*0.62);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  c.fillStyle = vg; c.fillRect(0, 0, s, s);
+  c.restore();
+  roundRectPath(c, 0.75, 0.75, s - 1.5, s - 1.5, 6);
+  c.strokeStyle = 'rgba(120,190,255,.25)'; c.lineWidth = 1.5; c.stroke();
+}
+
 /* ───────────────────────── 룸미러 · 사이드미러 ───────────────────────── */
 function mirrorLayout(){
   var W = G.cssW;
@@ -3378,9 +4175,12 @@ function mirrorLayout(){
   }
   var hud = document.querySelector('.hud');
   var topY = Math.round((hud ? hud.getBoundingClientRect().bottom : 56) + 5);
+  var mirrorW = rearW + (sideW + gap)*2;
   try{
     document.documentElement.style.setProperty('--mirror-top', topY + 'px');
     document.documentElement.style.setProperty('--mirror-h', (topY + rearH) + 'px');
+    document.documentElement.style.setProperty('--mirror-left', x0 + 'px');
+    document.documentElement.style.setProperty('--mirror-w', mirrorW + 'px');
   }catch(e){}
   return {x0:x0, topY:topY, rearW:rearW, rearH:rearH, sideW:sideW, sideH:sideH, gap:gap};
 }
@@ -3424,6 +4224,16 @@ function drawMirrors(now){
   // 룸미러: 차 뒤 4.3m
   drawMirrorPane(L.x0 + L.sideW + L.gap, L.topY, L.rearW, L.rearH, L.rearW/15,
     ang, car.x + bx*4.3, car.y + by*4.3, Math.min(L.rearH*0.42, 20), now);
+  if(G.camMode === 'cockpit' && car.gear === 'R'){
+    var rmx = L.x0 + L.sideW + L.gap, rmy = L.topY;
+    ctx.save();
+    roundRectPath(ctx, rmx + 5, rmy + 5, 52, 18, 9);
+    ctx.fillStyle = 'rgba(255,96,64,.9)'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 10px Pretendard, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('R 후방', rmx + 31, rmy + 14.5);
+    ctx.restore();
+  }
 }
 
 function render(now){
@@ -3438,7 +4248,8 @@ function render(now){
     G.shake = Math.max(0, G.shake - 0.07);
   }
   if(G.flash > 0) G.flash = Math.max(0, G.flash - 0.06);
-  var chase = G.camMode === 'chase';
+  if(G.camMode === 'cockpit'){ renderCockpit(now, shx, shy); return; }
+  var chase = G.camMode === 'follow';
   ctx.save();
   worldTransform(ctx, W/2 + shx, (chase ? H*CAM_ANCHOR_Y : H/2) + shy, chase ? -(G.camAng + Math.PI/2) : 0, ppu, chase ? CAM_TILT : 1);
   ctx.fillStyle = '#20242A';
@@ -3658,11 +4469,23 @@ $('#btnGuide').addEventListener('click', function(){
 });
 $('#btnCam').addEventListener('click', function(){
   if(!G.active) return;
-  settings.cam = (G.camMode === 'chase') ? 'top' : 'chase';
+  var order = ['follow', 'top', 'cockpit'];
+  var ci = order.indexOf(G.camMode);
+  if(ci < 0) ci = 0;
+  settings.camMode = order[(ci + 1) % order.length];
   saveSettings();
   applyCam();
   updateCamera(1, true);
-  showToast(settings.cam === 'chase' ? '추적 시점' : '탑뷰 시점', 'good', 900);
+  showToast(settings.camMode === 'follow' ? '추적 시점' : (settings.camMode === 'top' ? '탑뷰 시점' : '1인칭 운전석 시점'), 'good', 900);
+});
+$('#btnSvm').addEventListener('click', function(){
+  if(!G.active || G.camMode !== 'cockpit') return;
+  settings.surroundView = !settings.surroundView;
+  saveSettings();
+  renderSwitches();
+  applySvmVisibility();
+  ensureAudio();
+  showToast(settings.surroundView ? '서라운드 뷰 ON' : '서라운드 뷰 OFF', 'good', 900);
 });
 $('#btnBack').addEventListener('click', function(){
   if(G.state === 'playing'){ G.state = 'paused'; showPauseOverlay(); }
