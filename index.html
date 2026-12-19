@@ -137,6 +137,19 @@ h1,h2,h3,p{margin:0}
 .stage.locked{opacity:.5; cursor:default}
 .stage.locked .num{color:var(--dim)}
 .stage-note{margin-top:14px; font-size:12px; color:var(--dim); text-align:center; word-break:keep-all}
+.chap-tabs{display:flex; gap:6px; overflow-x:auto; margin:0 -2px 10px; padding:2px; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+.chap-tabs::-webkit-scrollbar{display:none}
+.chap-tab{flex:1 0 auto; min-width:0; min-height:46px; padding:6px 11px; border-radius:13px; border:1.5px solid var(--line); background:var(--panel);
+  color:var(--muted); font:600 14px/1.1 var(--fn); letter-spacing:.02em; white-space:nowrap; cursor:pointer; transition:border-color .12s, background .12s, color .12s}
+.chap-tab small{display:block; font:500 11.5px/1.2 var(--fn); letter-spacing:.01em; margin-top:3px; opacity:.85}
+.chap-tab:active{transform:scale(.97)}
+.chap-tab.on{border-color:var(--yellow); background:linear-gradient(180deg,#2B2717,#1E1B14); color:#FFE07A}
+.stage-next{display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:56px; padding:10px 14px; margin-bottom:12px;
+  border-radius:15px; border:1.5px solid rgba(255,210,63,.55); background:linear-gradient(180deg,#2B2717,#1E1B14); color:#FFE07A; cursor:pointer; text-align:left}
+.stage-next:active{transform:scale(.98)}
+.stage-next b{display:block; font-family:var(--fd); font-weight:400; font-size:17px; line-height:1.2; color:#FFE07A}
+.stage-next small{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
+.stage-next .go{font:600 15px/1 var(--fn); letter-spacing:.03em; white-space:nowrap; flex:0 0 auto}
 
 /* ── 자유 연습 ────────────────────────────────── */
 .opt-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
@@ -230,9 +243,9 @@ h1,h2,h3,p{margin:0}
   word-break:keep-all; opacity:0; transform:translate(-50%,-6px); transition:opacity .25s, transform .25s; pointer-events:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 .hint.show{opacity:1; transform:translate(-50%,0)}
 @media (max-width:759px){
-  .hint{left:calc(72px + env(safe-area-inset-left)); right:calc(10px + env(safe-area-inset-right)); width:auto; transform:translateY(-6px)}
+  .hint{left:calc(102px + env(safe-area-inset-left)); right:calc(10px + env(safe-area-inset-right)); width:auto; transform:translateY(-6px)}
   .hint.show{transform:translateY(0)}
-  #game.swap .hint{left:calc(10px + env(safe-area-inset-left)); right:calc(72px + env(safe-area-inset-right))}
+  #game.swap .hint{left:calc(10px + env(safe-area-inset-left)); right:calc(102px + env(safe-area-inset-right))}
 }
 .hint b{color:var(--yellow); font-weight:750}
 
@@ -246,21 +259,21 @@ h1,h2,h3,p{margin:0}
 #controls > *{pointer-events:auto}
 
 /* 좌측 상단 — 세로 기어 레버 + 속도 + 근접 센서 */
-.ctrl-panel{position:absolute; left:calc(8px + env(safe-area-inset-left)); top:calc(58px + env(safe-area-inset-top));
-  width:58px; display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px 6px 5px;
-  border-radius:16px; border:1.5px solid rgba(255,255,255,.14); background:rgba(11,14,18,.42);
+.ctrl-panel{position:absolute; left:calc(8px + env(safe-area-inset-left)); top:calc(62px + env(safe-area-inset-top));
+  width:88px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 7px 6px;
+  border-radius:18px; border:1.5px solid rgba(255,255,255,.14); background:rgba(11,14,18,.42);
   backdrop-filter:blur(9px) saturate(1.2); -webkit-backdrop-filter:blur(9px) saturate(1.2);
   box-shadow:0 14px 28px -18px rgba(0,0,0,.95)}
 #controls.swap .ctrl-panel{left:auto; right:calc(8px + env(safe-area-inset-right))}
 .speedo{display:flex; flex-direction:column; align-items:center; width:100%; padding:1px 0 5px; border-bottom:1px solid rgba(255,255,255,.12)}
-.speedo b{font:600 22px/1 var(--fn); color:#fff; letter-spacing:.01em; text-shadow:0 1px 5px rgba(0,0,0,.7)}
-.speedo span{font:500 9px/1 var(--fn); color:var(--muted); letter-spacing:.12em; margin-top:3px}
-/* 세로 기어 슬라이더 — 왼쪽 P/R/N/D, 오른쪽 레일과 메탈 노브 */
-.gears{display:flex; flex-direction:row; align-items:stretch; gap:4px; width:100%; height:180px; touch-action:none;
+.speedo b{font:600 26px/1 var(--fn); color:#fff; letter-spacing:.01em; text-shadow:0 1px 5px rgba(0,0,0,.7)}
+.speedo span{font:500 10px/1 var(--fn); color:var(--muted); letter-spacing:.12em; margin-top:3px}
+/* 세로 기어 슬라이더 — 왼쪽 P/R/N/D, 오른쪽 레일과 메탈 노브 (손가락 터치용으로 크게) */
+.gears{display:flex; flex-direction:row; align-items:stretch; gap:5px; width:100%; height:200px; touch-action:none;
   user-select:none; -webkit-user-select:none}
-.gear-letters{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:4px}
-.gear-let{flex:1 1 0; min-width:0; min-height:0; padding:0; border-radius:9px; border:none; background:rgba(255,255,255,.06); color:#8B95A4;
-  font:600 17px/1 var(--fn); letter-spacing:.02em; cursor:pointer; transition:background .12s, color .12s, transform .06s; outline:none}
+.gear-letters{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px}
+.gear-let{flex:1 1 0; min-width:0; min-height:0; padding:0; border-radius:11px; border:none; background:rgba(255,255,255,.06); color:#8B95A4;
+  font:600 21px/1 var(--fn); letter-spacing:.02em; cursor:pointer; transition:background .12s, color .12s, transform .06s; outline:none}
 button:focus{outline:none}
 button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .gear-let:active{transform:scale(.94)}
@@ -268,20 +281,21 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .gear-let.on[data-gear="R"]{background:#FF9F1C; color:#2A1800; box-shadow:0 0 14px rgba(255,159,28,.45)}
 .gear-let.on[data-gear="N"]{background:#93A0B3; color:#11151B}
 .gear-let.on[data-gear="D"]{background:#35D97D; color:#062A15; box-shadow:0 0 14px rgba(53,217,125,.45)}
-.gear-rail{position:relative; flex:0 0 18px; width:18px; border-radius:10px; cursor:ns-resize; touch-action:none; outline:none;
+.gear-rail{position:relative; flex:0 0 36px; width:36px; border-radius:12px; cursor:ns-resize; touch-action:none; outline:none; background:transparent}
+.gear-rail::before{content:''; position:absolute; left:50%; top:0; bottom:0; width:18px; transform:translateX(-50%); border-radius:12px;
   background:linear-gradient(90deg,#07090C 0%,#141920 42%,#1D232C 55%,#0A0C10 100%);
   border:1px solid rgba(255,255,255,.16);
-  box-shadow:inset 0 2px 7px rgba(0,0,0,.9), inset 0 -2px 6px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.06)}
-.gear-rail::before{content:''; position:absolute; left:50%; top:7%; bottom:7%; width:2px; transform:translateX(-50%); border-radius:2px;
-  background:rgba(255,255,255,.07); pointer-events:none}
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.9), inset 0 -2px 6px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.06); pointer-events:none}
+.gear-rail::after{content:''; position:absolute; left:50%; top:6%; bottom:6%; width:3px; transform:translateX(-50%); border-radius:3px;
+  background:rgba(255,255,255,.10); pointer-events:none}
 .gear-rail.dragging{cursor:grabbing}
-.gear-knob{position:absolute; left:50%; top:12.5%; width:26px; height:24px; transform:translate(-50%,-50%); border-radius:7px;
+.gear-knob{position:absolute; left:50%; top:12.5%; width:40px; height:36px; transform:translate(-50%,-50%); border-radius:10px;
   background:linear-gradient(180deg,#F4F7FA 0%,#CBD3DC 16%,#939DA9 44%,#5A626E 55%,#AEB7C3 78%,#E9EEF3 100%);
-  border:1px solid rgba(6,8,11,.92);
-  box-shadow:0 3px 6px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1.5px 0 rgba(0,0,0,.5);
+  border:1.5px solid rgba(6,8,11,.92);
+  box-shadow:0 4px 8px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 0 rgba(0,0,0,.5);
   transition:top .19s cubic-bezier(.22,1.25,.36,1); pointer-events:none}
-.gear-knob::before{content:''; position:absolute; left:4px; right:4px; top:5px; bottom:5px; border-radius:3px;
-  background:repeating-linear-gradient(180deg, rgba(16,20,26,.55) 0 2px, rgba(255,255,255,.32) 2px 4px)}
+.gear-knob::before{content:''; position:absolute; left:6px; right:6px; top:8px; bottom:8px; border-radius:4px;
+  background:repeating-linear-gradient(180deg, rgba(16,20,26,.55) 0 3px, rgba(255,255,255,.32) 3px 6px)}
 .gear-rail.dragging .gear-knob{transition:none}
 .gear-rail:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .sensor{flex:0 0 auto; display:grid; grid-template-columns:repeat(3,9px); grid-template-rows:repeat(3,9px); gap:3px; place-items:center; justify-content:center; margin-top:2px}
@@ -296,13 +310,13 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .sensor i.bad{background:#FF5B5E; box-shadow:0 0 8px rgba(255,91,94,.9)}
 
 /* 하단 — 핸들(왼쪽) · 페달(오른쪽) 이 캔버스에 바로 얹힌다 */
-.ctrl-main{position:absolute; left:calc(6px + env(safe-area-inset-left)); right:calc(6px + env(safe-area-inset-right));
-  bottom:calc(2px + env(safe-area-inset-bottom)); display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
+.ctrl-main{position:absolute; left:calc(4px + env(safe-area-inset-left)); right:calc(4px + env(safe-area-inset-right));
+  bottom:calc(2px + env(safe-area-inset-bottom)); display:flex; align-items:flex-end; justify-content:space-between; gap:4px;
   pointer-events:none}
 #controls > .ctrl-main{pointer-events:none}
 .ctrl-main > *{pointer-events:auto}
 .ctrl-main.swap{flex-direction:row-reverse}
-.wheel-box{position:relative; flex:0 0 auto; width:clamp(140px,min(46vw,30vh),244px); display:flex; flex-direction:column; align-items:center}
+.wheel-box{position:relative; flex:0 0 auto; width:clamp(150px,min(56vw,34vh),244px); display:flex; flex-direction:column; align-items:center}
 .wheel-zone{position:relative; width:100%; aspect-ratio:1}
 .wheel{position:absolute; inset:0; touch-action:none; cursor:grab; filter:drop-shadow(0 10px 16px rgba(0,0,0,.62))}
 .wheel.dragging{cursor:grabbing}
@@ -315,7 +329,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .steer-read b{font:600 13px/1.15 var(--fn); color:var(--yellow); letter-spacing:.03em; white-space:nowrap}
 .steer-read span{font-size:10.5px; color:#D3DAE4; white-space:nowrap; margin-top:1px; letter-spacing:.01em}
 
-.pedals{display:flex; align-items:flex-end; gap:10px; flex:0 0 auto; padding-bottom:3px}
+.pedals{display:flex; align-items:flex-end; gap:6px; flex:0 0 auto; padding-bottom:3px}
 .ctrl-main.swap .pedals{flex-direction:row-reverse}
 .pedal{position:relative; border:none; border-radius:13px; display:flex; align-items:flex-end; justify-content:center; padding:0 0 9px;
   font-size:11.5px; font-weight:800; letter-spacing:.02em; touch-action:none; cursor:pointer; overflow:hidden; white-space:nowrap;
@@ -324,8 +338,8 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   transition:transform .05s, filter .05s, box-shadow .05s; user-select:none; -webkit-user-select:none}
 .pedal::before{content:''; position:absolute; left:9px; right:9px; top:8px; height:38%; border-radius:5px; opacity:.45;
   background:repeating-linear-gradient(180deg, rgba(255,255,255,.75) 0 3px, rgba(0,0,0,.35) 3px 9px); pointer-events:none}
-.pedal.brake{width:clamp(76px,22vw,104px); height:clamp(54px,9vh,76px); color:#FFC5C7}
-.pedal.accel{width:clamp(62px,18vw,84px); height:clamp(106px,20vh,178px); color:#BDF2D2}
+.pedal.brake{width:clamp(74px,21vw,104px); height:clamp(54px,9vh,76px); color:#FFC5C7}
+.pedal.accel{width:clamp(58px,16.4vw,84px); height:clamp(106px,20vh,178px); color:#BDF2D2}
 .pedal.accel::after{content:''; position:absolute; left:11px; right:11px; top:50%; bottom:26px; border-radius:5px; opacity:.5;
   background-image:radial-gradient(circle, rgba(255,255,255,.85) 1.3px, transparent 1.6px); background-size:10px 10px; pointer-events:none}
 .pedal.pressed{transform:translateY(4px) scale(.98); filter:brightness(1.2)}
@@ -376,33 +390,47 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   .opt.wide{grid-column:auto}
 }
 @media (min-width:900px){
-  .ctrl-panel{width:64px; left:calc(16px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top))}
+  .ctrl-panel{width:96px; left:calc(16px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top))}
   #controls.swap .ctrl-panel{right:calc(16px + env(safe-area-inset-right))}
-  .gears{height:196px}
-  .gear-let{font-size:19px}
-  .gear-knob{width:28px; height:26px}
-  .speedo b{font-size:24px}
+  .gears{height:216px}
+  .gear-let{font-size:24px}
+  .gear-rail{flex:0 0 40px; width:40px}
+  .gear-rail::before{width:20px}
+  .gear-knob{width:46px; height:40px}
+  .speedo b{font-size:30px}
   .ctrl-main{gap:18px; left:calc(14px + env(safe-area-inset-left)); right:calc(14px + env(safe-area-inset-right))}
-  .wheel-box{width:clamp(180px,min(24vw,40vh),262px)}
+  .wheel-box{width:clamp(140px,min(26.5vw,42vh,calc(100vh - 432px)),322px)}
   .pedal.brake{width:104px; height:76px}
   .pedal.accel{width:84px; height:clamp(140px,22vh,188px)}
   .steer-read b{font-size:15px}
   .steer-read span{font-size:11.5px}
 }
 @media (max-height:520px){
-  .gears{height:154px}
-  .gear-let{font-size:15px}
-  .gear-knob{width:24px; height:20px}
+  .gears{height:170px}
+  .gear-let{font-size:18px}
+  .gear-rail{flex:0 0 34px; width:34px}
+  .gear-rail::before{width:16px}
+  .gear-knob{width:36px; height:32px}
   .pedal{font-size:10.5px}
   .hint{font-size:12px; padding:8px 12px}
-  .wheel-box{width:clamp(118px,min(40vw,34vh),180px)}
+  .wheel-box{width:clamp(120px,min(42vw,36vh),190px)}
+  .ctrl-main{padding-left:96px}
+  .ctrl-main.swap{padding-left:0; padding-right:96px}
+}
+@media (min-width:900px) and (max-height:520px){
+  .ctrl-main{padding-left:116px}
+  .ctrl-main.swap{padding-left:0; padding-right:116px}
 }
 @media (max-width:340px){
-  .ctrl-panel{width:52px}
-  .speedo b{font-size:20px}
+  .ctrl-panel{width:82px}
+  .gears{height:184px}
+  .gear-rail{flex:0 0 32px; width:32px}
+  .gear-rail::before{width:16px}
+  .gear-knob{width:36px; height:32px}
+  .speedo b{font-size:22px}
   .pedal.brake{width:72px}
   .pedal.accel{width:58px}
-  .wheel-box{width:136px}
+  .wheel-box{width:clamp(130px,47vw,176px)}
 }
 </style>
 </head>
@@ -440,7 +468,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
     <section class="menu-actions">
       <button class="mode-btn primary" id="btnStages">
         <span class="ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h11l-2 3.5L16 12H5"/></svg></span>
-        <span class="mt"><b>스테이지 모드</b><small>15단계 도전 · <span id="menuStars">★ 0 / 45</span></small></span>
+        <span class="mt"><b>스테이지 모드</b><small>100단계 도전 · <span id="menuStars">★ 0 / 300</span></small></span>
         <span class="go"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
       </button>
       <button class="mode-btn accent" id="btnFree">
@@ -461,9 +489,11 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   <div class="wrap">
     <div class="topbar">
       <button class="back" id="stagesBack" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tb-title"><h2>스테이지 모드</h2><p>클리어하면 다음 단계가 열려요</p></div>
-      <span class="tb-chip" id="stagesStars">★ 0 / 45</span>
+      <div class="tb-title"><h2>스테이지 모드</h2><p>100단계 · 클리어하면 다음 단계가 열려요</p></div>
+      <span class="tb-chip" id="stagesStars">★ 0 / 300</span>
     </div>
+    <div class="chap-tabs" id="stageTabs" role="tablist" aria-label="스테이지 구간"></div>
+    <button class="stage-next" id="stageNextBtn" type="button"></button>
     <div class="stages" id="stagesGrid"></div>
     <p class="stage-note">별 3개 = 무접촉 · 시간 안에 · 정렬 정확하게</p>
   </div>
@@ -965,7 +995,599 @@ function buildStages(){
 
   return S;
 }
-var STAGES = buildStages();
+/* ───────────────────────── 확장 스테이지 16~100 ───────────────────────── */
+/* 16~30 야외 대형주차장·복합 후면/전면 · 31~45 평행·사선 마스터 · 46~65 지하주차장 기둥·벽
+   66~85 좁은 골목·T자·U턴 복합 · 86~100 마스터 챌린지.
+   모든 코스는 SUV(최대 차종) 기준 회전 반경과 여유 칸 폭으로 검증했다. */
+function buildExtraStages(){
+  var S = [], PI = Math.PI;
+  function topCurb(W){ return {x:W/2, y:1.425, w:W-1.15, h:0.55, kind:'curb'}; }
+  function botCurb(W,H){ return {x:W/2, y:H-0.78, w:W-1.15, h:0.48, kind:'curb'}; }
+  function botCurb2(W,H){ return {x:W/2, y:H-1.425, w:W-1.15, h:0.55, kind:'curb'}; }
+  function topGrass(W){ return {x:W/2, y:0.785, w:W-0.85, h:0.73, style:'grass'}; }
+  function botGrass(W,H){ return {x:W/2, y:H-0.785, w:W-0.85, h:0.73, style:'grass'}; }
+  function pillar(x,y,r){ return {x:x, y:y, r:r||0.32, kind:'pillar'}; }
+  function pcar(x,y,h,ci){ return {x:x, y:y, h:h, l:4.55, w:1.82, color:CAR_COLORS[(ci||0) % CAR_COLORS.length]}; }
+
+  // 직각(후면/전면) 주차장 — 위쪽 줄/아래쪽 줄, 기둥, 벽을 자유롭게 조합
+  function perpLot(o){
+    var W = o.W, H = o.H, cars = [], marks = [], obstacles = [], zones = [], decals = (o.decals || []).slice();
+    var slot = null;
+    if(o.top){
+      var t = o.top;
+      var row = perpRow({wallY:1.7, depth:5.7, pitch:t.pitch, x0:t.x0, n:t.n, facing:t.facing||'out', occupied:t.occupied||[], seed:o.seed||o.id});
+      if(t.target != null){
+        slot = row.slots[t.target];
+        marks = marks.concat(row.slots.filter(function(_,i){ return i !== t.target; }));
+      } else {
+        marks = marks.concat(row.slots);
+      }
+      cars = cars.concat(row.cars);
+      obstacles.push(topCurb(W));
+    }
+    if(o.bottom){
+      var b = o.bottom;
+      var row2 = perpRow({wallY:H-7.4, depth:5.7, pitch:b.pitch, x0:b.x0, n:b.n, facing:b.facing||'in', occupied:b.occupied||[], seed:(o.seed||o.id)+17});
+      if(b.target != null){
+        slot = row2.slots[b.target];
+        marks = marks.concat(row2.slots.filter(function(_,i){ return i !== b.target; }));
+      } else {
+        marks = marks.concat(row2.slots);
+      }
+      cars = cars.concat(row2.cars);
+      obstacles.push(botCurb2(W,H));
+    } else {
+      obstacles.push(botCurb(W,H));
+    }
+    if(o.grass !== false){
+      if(o.top) zones.push(topGrass(W));
+      zones.push(botGrass(W,H));
+    } else {
+      zones.push({x:W/2, y:H/2, w:W-0.9, h:H-0.9, style:'garage'});
+    }
+    (o.pillars || []).forEach(function(p){ obstacles.push(pillar(p[0], p[1], p[2])); });
+    (o.walls || []).forEach(function(w){ obstacles.push({x:w.x, y:w.y, w:w.w, h:w.h, kind:'wall'}); });
+    (o.extraCars || []).forEach(function(c){ cars.push(c); });
+    if(o.aisleDash != null){
+      decals = decals.concat([{type:'dash', x1:1.4, y1:o.aisleDash, x2:W-1.4, y2:o.aisleDash}]);
+    }
+    return {id:o.id, name:o.name, kind:o.kind, par:o.par, W:W, H:H, seed:o.seed||o.id, hint:o.hint,
+      start:o.start, slot:slot, marks:marks, cars:cars, obstacles:obstacles, zones:zones, decals:decals};
+  }
+
+  // 평행 주차 — 도로변, 앞뒤 차, 마주보는 차량 열
+  function parallelStage(o){
+    var W = o.W, H = o.H || 19, curbTop = o.curbTop || 16.8;
+    var p = parallelScene({W:W, H:H, curbTop:curbTop, slotX:o.slotX, slotLen:o.slotLen, slotW:o.slotW, neighbors:o.neighbors !== false, gap:o.gap, seed:o.seed||o.id});
+    var obstacles = [
+      {x:W/2, y:curbTop + (H-curbTop)/2, w:W, h:H-curbTop, kind:'curb'},
+      topCurb(W)
+    ];
+    var cars = (o.neighbors === false) ? [] : p.cars.slice();
+    var marks = (o.neighbors === false) ? [] : p.marks.slice();
+    (o.curbCars || []).forEach(function(c, i){ cars.push(pcar(c[0], c[1], c[2], i)); });
+    (o.pillars || []).forEach(function(c){ obstacles.push(pillar(c[0], c[1], c[2])); });
+    (o.walls || []).forEach(function(w){ obstacles.push({x:w.x, y:w.y, w:w.w, h:w.h, kind:'wall'}); });
+    var dy = (o.dashY != null) ? o.dashY : 6.4;
+    var decals = (o.dash === false) ? [] : [{type:'dash', x1:1.2, y1:dy, x2:W-1.2, y2:dy}];
+    (o.decals || []).forEach(function(d){ decals.push(d); });
+    return {id:o.id, name:o.name, kind:o.kind || '평행 주차', par:o.par, W:W, H:H, seed:o.seed||o.id, hint:o.hint,
+      start:o.start, slot:p.slot, marks:marks, cars:cars, obstacles:obstacles,
+      zones:o.zones || [topGrass(W)], decals:decals};
+  }
+
+  // 사선 주차 — 각도·칸 폭·방향(후진 진입 포함)
+  function angledStage(o){
+    var W = o.W, H = o.H || 20;
+    var row = angledRow({wallY:1.7, angleDeg:o.angleDeg, pitchW:o.pitchW, L:5.6, x0:o.x0, n:o.n, target:o.target, occupied:o.occupied||[], seed:o.seed||o.id});
+    var obstacles = [topCurb(W), botCurb(W,H)];
+    (o.pillars || []).forEach(function(c){ obstacles.push(pillar(c[0], c[1], c[2])); });
+    return {id:o.id, name:o.name, kind:o.kind || '사선 주차', par:o.par, W:W, H:H, seed:o.seed||o.id, hint:o.hint,
+      start:o.start, slot:row.slots[o.target], marks:row.slots.filter(function(_,i){ return i !== o.target; }), cars:row.cars,
+      obstacles:obstacles, zones:[topGrass(W)], decals:o.decals||[]};
+  }
+
+  // T자 코스 — 위쪽 베이 + 아래쪽 골목
+  function tCourse(o){
+    var W = o.W, H = o.H, cx = o.cx, bayW = o.bayW, bayH = o.bayH || 5.4, bayTop = 0.8;
+    var slotW = o.slotW || 2.5, cy = bayTop + bayH/2;
+    var gapL = cx - bayW/2, gapR = cx + bayW/2;
+    var obstacles = [
+      {x:(0.8 + gapL)/2, y:cy, w:gapL - 0.8, h:bayH, kind:'wall'},
+      {x:(gapR + W - 0.8)/2, y:cy, w:(W - 0.8) - gapR, h:bayH, kind:'wall'},
+      {x:cx, y:bayTop - 0.18, w:bayW - 0.1, h:0.42, kind:'curb'},
+      {x:W/2, y:o.alleyBottom + (H - 0.44 - o.alleyBottom)/2, w:W - 1.6, h:(H - 0.44 - o.alleyBottom), kind:'wall'}
+    ];
+    (o.pillars || []).forEach(function(p){ obstacles.push(pillar(p[0], p[1], p[2])); });
+    var decals = [{type:'arrow', x:cx, y:o.alleyBottom - 0.9, rot:-PI/2}];
+    (o.decals || []).forEach(function(d){ decals.push(d); });
+    return {id:o.id, name:o.name, kind:o.kind || 'T자 주차', par:o.par, W:W, H:H, seed:o.seed||o.id, hint:o.hint,
+      start:o.start, slot:{x:cx, y:cy, h:o.slotH != null ? o.slotH : PI/2, w:slotW, l:bayH},
+      marks:[], cars:o.cars||[], obstacles:obstacles,
+      zones:[{x:cx, y:cy, w:bayW-0.2, h:bayH-0.1, style:'sidewalk'}], decals:decals};
+  }
+
+  /* ══════════ 16~30 · 야외 대형주차장 · 복합 후면/전면 ══════════ */
+  S.push(perpLot({id:16, name:'넓은 야외 주차장', kind:'후면 주차', par:34, W:30, H:22,
+    hint:'넓은 칸이에요. 옆 차 사이로 천천히 후진해 들어가 <b>P</b>!',
+    top:{pitch:3.1, x0:8.8, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    start:{x:5.0, y:15.0, h:0}, aisleDash:14.2}));
+  S.push(perpLot({id:17, name:'두 줄 주차장', kind:'후면 주차', par:36, W:30, H:24,
+    hint:'위·아래 양쪽에 차가 빽빽한 대형 주차장이에요. 위쪽 가운데 칸에 후진 주차!',
+    top:{pitch:2.9, x0:9.2, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.9, x0:9.2, n:5, facing:'in', occupied:[0,1,2,4]},
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(perpLot({id:18, name:'후면 주차 · 안쪽 칸', kind:'후면 주차', par:38, W:27, H:20,
+    hint:'여섯 칸 중 안쪽 네 번째 칸이에요. 직선으로 맞춰 선 뒤 천천히 후진!',
+    top:{pitch:2.7, x0:7.0, n:6, facing:'out', occupied:[0,1,2,3,5], target:4},
+    start:{x:4.6, y:14.2, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:19, name:'후면 주차 · 오른쪽 출발', kind:'후면 주차', par:40, W:27, H:20,
+    hint:'오른쪽에서 왼쪽을 향해 출발해요. 두 번째 칸에 후진으로 쏙!',
+    top:{pitch:2.7, x0:7.0, n:6, facing:'out', occupied:[0,2,3,4,5], target:1},
+    start:{x:22.6, y:14.0, h:PI}, aisleDash:13.2}));
+  S.push(perpLot({id:20, name:'전면 주차 · 넓은 칸', kind:'전면 주차', par:32, W:30, H:22,
+    hint:'이번엔 앞으로 진입! 여유로운 칸에 앞을 맞춰 세우고 <b>P</b>.',
+    top:{pitch:3.0, x0:9.0, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    start:{x:5.0, y:15.0, h:0}, aisleDash:14.2}));
+  S.push(perpLot({id:21, name:'전면 주차 · 여섯 칸', kind:'전면 주차', par:36, W:28, H:20,
+    hint:'여섯 칸 줄의 네 번째 칸에 앞으로 진입해요. 진입 각도를 살펴요.',
+    top:{pitch:2.7, x0:7.5, n:6, facing:'in', occupied:[0,1,2,4,5], target:3},
+    start:{x:4.8, y:14.4, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:22, name:'전면 주차 · 좁은 칸', kind:'전면 주차', par:42, W:26, H:20,
+    hint:'칸 폭이 좁아졌어요. 옆 차에 부딪히지 않게 천천히 앞으로 진입!',
+    top:{pitch:2.4, x0:8.2, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    start:{x:4.8, y:14.8, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:23, name:'후면 주차 · 기둥 사이', kind:'후면 주차', par:40, W:28, H:20,
+    hint:'기둥과 옆 차 사이로 후진해 들어가요. 가운데 칸을 노려요.',
+    top:{pitch:2.6, x0:8.8, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[7.5,7.9],[10.1,7.9],[17.9,7.9],[20.5,7.9],[3.0,3.2],[25.0,3.2]],
+    start:{x:4.4, y:14.8, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:24, name:'전면 주차 · 매표소 옆', kind:'전면 주차', par:38, W:30, H:22,
+    hint:'매표소 기둥을 지나 가운데 칸에 앞으로 진입해요.',
+    top:{pitch:2.8, x0:9.4, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    pillars:[[8.0,8.2],[22.0,8.2],[3.0,18.2]],
+    start:{x:5.0, y:15.0, h:0}, aisleDash:14.2}));
+  S.push(perpLot({id:25, name:'두 줄 주차장 · 전면', kind:'전면 주차', par:38, W:30, H:24,
+    hint:'두 줄 대형 주차장의 위쪽 두 번째 칸에 앞으로 진입!',
+    top:{pitch:2.8, x0:9.4, n:5, facing:'in', occupied:[0,2,3,4], target:1},
+    bottom:{pitch:2.8, x0:9.4, n:5, facing:'out', occupied:[0,1,3,4]},
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(perpLot({id:26, name:'맞은편 차 사이', kind:'후면 주차', par:44, W:30, H:24,
+    hint:'맞은편에도 차가 가득해요. 양쪽 차 사이 가운데 칸에 후진 주차!',
+    top:{pitch:2.5, x0:10.0, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.5, x0:10.0, n:5, facing:'in', occupied:[0,1,2,3,4]},
+    start:{x:4.6, y:12.2, h:0}, aisleDash:12.0}));
+  S.push(perpLot({id:27, name:'주차장 섬 피하기', kind:'후면 주차', par:42, W:32, H:26,
+    hint:'가운데 안전섬을 돌아 가운데 칸에 후진! 먼 길을 천천히 돌아요.',
+    top:{pitch:2.8, x0:10.4, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    walls:[{x:16, y:12.9, w:7, h:1.2}],
+    start:{x:4.8, y:18.4, h:0}}));
+  S.push(perpLot({id:28, name:'두 줄 주차장 · 후면', kind:'후면 주차', par:42, W:30, H:24,
+    hint:'위·아래 차 사이 좁은 통로를 지나 위쪽 가운데 칸에 후진 주차!',
+    top:{pitch:2.6, x0:9.8, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.6, x0:9.8, n:5, facing:'in', occupied:[0,1,3,4]},
+    start:{x:4.8, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(perpLot({id:29, name:'후면 주차 · 8칸 대형', kind:'후면 주차', par:44, W:32, H:22,
+    hint:'여덟 칸줄의 다섯 번째 칸이에요. 충분한 거리를 두고 후진해요.',
+    top:{pitch:2.6, x0:8.2, n:7, facing:'out', occupied:[0,1,2,3,5,6], target:4},
+    start:{x:4.6, y:15.0, h:0}, aisleDash:14.2}));
+  S.push(perpLot({id:30, name:'복합 · 후면과 전면', kind:'복합 주차', par:40, W:30, H:24,
+    hint:'아래쪽 열의 차 사이 칸에 앞으로 진입! 위쪽 오른편은 다른 구역이에요.',
+    top:{pitch:2.7, x0:18.0, n:3, facing:'in', occupied:[0,1,2]},
+    bottom:{pitch:2.7, x0:5.0, n:3, facing:'out', occupied:[0,2], target:1},
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+
+  /* ══════════ 31~45 · 평행·사선 마스터 ══════════ */
+  S.push(parallelStage({id:31, name:'평행 주차 · 여유 칸', kind:'평행 주차', par:40, W:30, H:19,
+    hint:'칸이 넉넉해요. 옆 차와 나란히 선 뒤 <b>45°</b>로 후진해 들어가요.',
+    slotX:18.5, slotLen:7.6, slotW:2.7, gap:0.5, start:{x:5.2, y:11.6, h:0}}));
+  S.push(parallelStage({id:32, name:'평행 주차 · 오른쪽에서', kind:'평행 주차', par:46, W:30, H:19,
+    hint:'오른쪽에서 왼쪽을 향해 출발! 왼쪽 차 옆에 서서 후진으로 들어가요.',
+    slotX:12, slotLen:6.6, slotW:2.4, gap:0.35, start:{x:25.4, y:11.6, h:PI}}));
+  S.push(parallelStage({id:33, name:'도로변 평행 · 마주보는 차', kind:'평행 주차', par:46, W:32, H:18,
+    curbTop:15.4, slotX:20, slotLen:6.6, slotW:2.45, gap:0.3,
+    curbCars:[[10.5,2.7,PI],[16.0,2.7,0],[21.5,2.7,PI],[27.0,2.7,0]],
+    start:{x:4.6, y:10.8, h:0}, dashY:9.0}));
+  S.push(parallelStage({id:34, name:'평행 주차 · 좁은 앞뒤', kind:'평행 주차', par:58, W:30, H:19,
+    hint:'앞뒤 차 간격이 아주 좁아요. 여러 번 앞뒤로 조금씩 맞춰도 좋아요.',
+    slotX:17, slotLen:6.2, slotW:2.35, gap:0.26, start:{x:5.0, y:11.7, h:0}}));
+  S.push(angledStage({id:35, name:'사선 주차 · 60° 넓게', kind:'사선 주차', par:40, W:28, H:20,
+    hint:'사선 칸은 앞으로 들어가요. 넓은 칸에 각도를 맞춰 부드럽게!',
+    angleDeg:-60, pitchW:3.0, x0:8.5, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:4.2, y:14.6, h:0}}));
+  S.push(angledStage({id:36, name:'사선 주차 · 60° 차 사이', kind:'사선 주차', par:44, W:30, H:20,
+    hint:'양옆 차 사이 사선 칸이에요. 칸 각도에 맞춰 천천히 진입!',
+    angleDeg:-60, pitchW:2.5, x0:10.63, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:4.2, y:14.8, h:0}}));
+  S.push(angledStage({id:37, name:'사선 주차 · 45°', kind:'사선 주차', par:44, W:30, H:20,
+    hint:'비스듬한 45° 칸이에요. 옆 차에 부딪히지 않게 천천히!',
+    angleDeg:-45, pitchW:2.7, x0:9.34, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:4.0, y:14.8, h:0}}));
+  S.push(angledStage({id:38, name:'사선 주차 · 45° 좁게', kind:'사선 주차', par:50, W:28, H:20,
+    hint:'45° 칸이 좁아졌어요. 앞바퀴를 일찍 꺾어 각도를 맞춰요.',
+    angleDeg:-45, pitchW:2.45, x0:10.05, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:3.9, y:15.0, h:0}}));
+  S.push(angledStage({id:39, name:'사선 주차 · 후진 진입', kind:'사선 주차', par:48, W:28, H:20,
+    hint:'이 사선 칸은 차가 도로 쪽을 보고 있어요. 후진으로 넣고 <b>P</b>!',
+    angleDeg:60, pitchW:2.9, x0:8.70, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:4.2, y:14.8, h:0}}));
+  S.push(parallelStage({id:40, name:'도로변 주차 · 긴 차 열', kind:'평행 주차', par:48, W:34, H:19,
+    hint:'차가 길게 늘어선 도로변이에요. 앞뒤 차 사이 한 칸에 평행 주차!',
+    slotX:20, slotLen:6.4, slotW:2.4, gap:0.3,
+    curbCars:[[8.4,15.64,0],[31.2,15.64,PI],[9,2.7,PI],[15,2.7,0],[21,2.7,PI],[27,2.7,0]],
+    start:{x:4.8, y:11.6, h:0}}));
+  S.push(parallelStage({id:41, name:'평행 주차 · 뒤에서 접근', kind:'평행 주차', par:50, W:32, H:19,
+    hint:'오른쪽에서 출발해 앞쪽 차 옆에 서요. 거울을 보며 천천히 후진!',
+    slotX:14, slotLen:6.2, slotW:2.35, gap:0.25, start:{x:26.5, y:11.7, h:PI}}));
+  S.push(angledStage({id:42, name:'사선 주차 · 45° 차 사이', kind:'사선 주차', par:52, W:30, H:20,
+    hint:'45° 좁은 칸에 차가 양옆으로 빽빽해요. 천천히 한 번에!',
+    angleDeg:-45, pitchW:2.35, x0:10.33, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:3.9, y:15.0, h:0}}));
+  S.push(angledStage({id:43, name:'사선 주차 · 후진 45°', kind:'사선 주차', par:50, W:30, H:20,
+    hint:'45° 후진 진입 칸이에요. 차가 도로 쪽을 향하게 후진으로!',
+    angleDeg:45, pitchW:2.7, x0:9.34, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:4.0, y:14.8, h:0}}));
+  S.push(parallelStage({id:44, name:'평행 주차 · 좁은 도로', kind:'평행 주차', par:56, W:30, H:17,
+    curbTop:14.6, slotX:16, slotLen:6.0, slotW:2.3, gap:0.25, start:{x:5.0, y:10.6, h:0}, dashY:5.6}));
+  S.push((function(){
+    var W = 32, H = 21, sd = 45;
+    var p = parallelScene({W:W, H:H, curbTop:19.0, slotX:18, slotLen:6.2, slotW:2.35, neighbors:true, gap:0.3, seed:sd});
+    var ar = angledRow({wallY:1.7, angleDeg:-60, pitchW:2.8, L:5.6, x0:9.3, n:5, target:0, occupied:[0,1,2,3,4], seed:sd+1});
+    return {id:45, name:'거리와 사선 주차장', kind:'복합 주차', par:55, W:W, H:H, seed:sd,
+      hint:'위쪽 사선 주차장 옆 도로를 지나 아래 도로변 칸에 평행 주차!',
+      start:{x:4.8, y:11.5, h:0}, slot:p.slot, marks:p.marks.concat(ar.slots), cars:p.cars.concat(ar.cars),
+      obstacles:[{x:W/2, y:19.0+(H-19.0)/2, w:W, h:H-19.0, kind:'curb'}, topCurb(W)],
+      zones:[topGrass(W)], decals:[{type:'dash', x1:1.2, y1:15.2, x2:W-1.2, y2:15.2}]};
+  })());
+
+  /* ══════════ 46~65 · 지하주차장 기둥·벽 장애물 ══════════ */
+  S.push(perpLot({id:46, name:'지하 주차장 입문', kind:'지하 주차', par:40, W:28, H:20, grass:false,
+    hint:'지하 주차장이에요. 기둥과 옆 차 사이 가운데 칸에 후진 주차!',
+    top:{pitch:2.8, x0:8.4, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[9.8,7.9],[18.2,7.9],[3.0,2.6],[25.0,2.6]],
+    start:{x:4.6, y:14.6, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:47, name:'지하 주차장 · 기둥 두 쌍', kind:'지하 주차장', par:44, W:28, H:20, grass:false,
+    hint:'입구 기둥과 가운데 기둥을 피해 좁은 칸에 후진 주차!',
+    top:{pitch:2.5, x0:9.0, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[7.75,7.8],[10.25,7.8],[17.75,7.8],[20.25,7.8],[3.0,2.6],[25.0,2.6],[7.0,13.0],[21.0,13.0]],
+    start:{x:4.6, y:15.2, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:48, name:'지하 주차장 · 좁은 칸 전면', kind:'지하 주차장', par:44, W:26, H:20, grass:false,
+    hint:'지하 전면 주차 칸이에요. 기둥 사이를 지나 앞으로 진입!',
+    top:{pitch:2.4, x0:8.2, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    pillars:[[9.4,7.9],[16.6,7.9],[3.0,2.6],[23.0,2.6]],
+    start:{x:4.6, y:14.8, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:49, name:'지하 주차장 · 두 줄 기둥', kind:'지하 주차장', par:46, W:30, H:24, grass:false,
+    hint:'위·아래 열 모두 기둥이 서 있어요. 가운데 칸에 후진 주차!',
+    top:{pitch:2.7, x0:9.6, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.7, x0:9.6, n:5, facing:'in', occupied:[0,1,3,4]},
+    pillars:[[8.25,7.85],[10.95,7.85],[19.05,7.85],[21.75,7.85],[8.25,16.15],[10.95,16.15],[19.05,16.15],[21.75,16.15]],
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(perpLot({id:50, name:'지하 주차장 · 벽 옆 칸', kind:'지하 주차장', par:48, W:28, H:22, grass:false,
+    hint:'오른쪽에 벽이 솟아 있어요. 벽을 피해 가운데 칸에 후진 주차!',
+    top:{pitch:2.7, x0:8.1, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[9.45,7.85],[17.55,7.85]],
+    walls:[{x:22.0, y:13.2, w:1.2, h:5.0}],
+    start:{x:4.6, y:15.5, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:51, name:'지하 주차장 · 벽 사이 통로', kind:'지하 주차장', par:50, W:28, H:22, grass:false,
+    hint:'양쪽 벽 사이 가운데 통로로 나가 가운데 칸에 앞으로 진입!',
+    top:{pitch:2.6, x0:8.8, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    pillars:[[10.1,7.9],[17.9,7.9]],
+    walls:[{x:7.0, y:12.5, w:6.0, h:1.1},{x:21.0, y:12.5, w:6.0, h:1.1}],
+    start:{x:4.6, y:16.2, h:0}, aisleDash:14.6}));
+  S.push(perpLot({id:52, name:'지하 주차장 · 두 줄 전면', kind:'지하 주차장', par:48, W:30, H:24, grass:false,
+    hint:'아래쪽 열은 앞으로 진입하는 칸이에요. 위쪽 가운데 칸에 후진 주차!',
+    top:{pitch:2.6, x0:9.8, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.6, x0:9.8, n:5, facing:'out', occupied:[0,1,3,4]},
+    pillars:[[11.1,7.85],[18.9,7.85],[11.1,16.15],[18.9,16.15]],
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(perpLot({id:53, name:'지하 주차장 · 빈 칸 옆', kind:'지하 주차장', par:52, W:30, H:24, grass:false,
+    hint:'아래쪽에 빈 칸이 있어요. 좁은 기둥 사이 가운데 칸에 후진 주차!',
+    top:{pitch:2.5, x0:10.0, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.5, x0:10.0, n:5, facing:'in', occupied:[0,1,2,4]},
+    pillars:[[11.25,7.85],[18.75,7.85],[11.25,16.15],[18.75,16.15]],
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(perpLot({id:54, name:'지하 주차장 · 긴 두 줄', kind:'지하 주차장', par:54, W:32, H:26, grass:false,
+    hint:'긴 지하 주차장이에요. 가운데 기둥 사이를 지나 후진 주차!',
+    top:{pitch:2.7, x0:11.3, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.7, x0:11.3, n:5, facing:'in', occupied:[0,1,3,4]},
+    pillars:[[12.65,7.85],[20.75,7.85],[12.65,18.15],[20.75,18.15],[12.65,13.0],[20.75,13.0]],
+    start:{x:4.6, y:13.0, h:0}, aisleDash:13.0}));
+  S.push(perpLot({id:55, name:'지하 주차장 · 중앙 블록', kind:'지하 주차장', par:55, W:30, H:24, grass:false,
+    hint:'가운데 큰 블록을 오른쪽으로 돌아 오른쪽 끝 칸에 후진 주차!',
+    top:{pitch:2.8, x0:9.4, n:5, facing:'out', occupied:[0,1,2,3], target:4},
+    walls:[{x:15.0, y:14.5, w:9.0, h:4.5}],
+    start:{x:4.6, y:20.5, h:0}, aisleDash:19.8}));
+  S.push(perpLot({id:56, name:'지하 주차장 · 블록 왼쪽', kind:'지하 주차장', par:56, W:30, H:24, grass:false,
+    hint:'오른쪽 아래에서 출발해 블록 왼쪽 끝 칸에 앞으로 진입!',
+    top:{pitch:2.8, x0:9.4, n:5, facing:'in', occupied:[1,2,3,4], target:0},
+    walls:[{x:15.0, y:14.5, w:9.0, h:4.5}],
+    start:{x:25.0, y:20.5, h:PI}, aisleDash:19.8}));
+  S.push(perpLot({id:57, name:'지하 주차장 · 긴 블록', kind:'지하 주차장', par:56, W:30, H:24, grass:false,
+    hint:'긴 블록 아래 통로로 돌아 위쪽 가운데 칸에 후진 주차!',
+    top:{pitch:2.6, x0:9.8, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    walls:[{x:13.5, y:15.0, w:13.0, h:4.0}],
+    start:{x:4.6, y:20.0, h:0}, aisleDash:19.4}));
+  S.push(perpLot({id:58, name:'지하 주차장 · 진입 통로', kind:'지하 주차장', par:56, W:30, H:24, grass:false,
+    hint:'아래쪽 진입 통로를 따라 오른쪽으로 나간 뒤 위쪽으로 돌아 후진 주차!',
+    top:{pitch:2.8, x0:9.4, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    walls:[{x:9.5, y:17.0, w:18.2, h:1.2}],
+    start:{x:4.6, y:20.5, h:0}}));
+  S.push(perpLot({id:59, name:'지하 주차장 · 반대 진입', kind:'지하 주차장', par:58, W:30, H:24, grass:false,
+    hint:'오른쪽 아래 통로에서 왼쪽으로 나가 위쪽 칸에 앞으로 진입!',
+    top:{pitch:2.8, x0:9.4, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    walls:[{x:19.0, y:16.0, w:20.4, h:1.2}],
+    start:{x:24.5, y:21.0, h:PI}}));
+  S.push(perpLot({id:60, name:'지하 주차장 · 긴 중앙 벽', kind:'지하 주차장', par:60, W:32, H:26, grass:false,
+    hint:'가운데 긴 벽을 돌아 위쪽 가운데 칸에 후진 주차!',
+    top:{pitch:2.7, x0:11.3, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.7, x0:11.3, n:5, facing:'in', occupied:[0,1,3,4]},
+    walls:[{x:16.0, y:13.0, w:10.0, h:1.2}],
+    start:{x:4.6, y:13.0, h:0}}));
+  S.push(perpLot({id:61, name:'지하 주차장 · 짧은 중앙 벽', kind:'지하 주차장', par:60, W:32, H:26, grass:false,
+    hint:'짧은 중앙 벽 옆을 지나 위쪽 가운데 칸에 후진 주차!',
+    top:{pitch:2.7, x0:11.3, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.7, x0:11.3, n:5, facing:'in', occupied:[0,1,3,4]},
+    walls:[{x:12.0, y:14.0, w:1.2, h:3.6}],
+    start:{x:4.6, y:13.0, h:0}}));
+  S.push(perpLot({id:62, name:'지하 주차장 · 입구 기둥', kind:'지하 주차장', par:46, W:26, H:20, grass:false,
+    hint:'칸 입구 양옆에 기둥이 있어요. 정면으로 맞춰 천천히 후진!',
+    top:{pitch:2.4, x0:8.2, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[9.4,7.8],[16.6,7.8],[3.0,7.8],[23.0,7.8]],
+    start:{x:4.6, y:14.8, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:63, name:'지하 주차장 · 기둥 미로', kind:'지하 주차장', par:50, W:28, H:22, grass:false,
+    hint:'두 쌍의 기둥 사이를 지나 가운데 칸에 앞으로 진입!',
+    top:{pitch:2.4, x0:9.0, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    pillars:[[10.2,7.85],[17.4,7.85],[10.2,12.0],[17.4,12.0]],
+    start:{x:4.6, y:16.0, h:0}, aisleDash:13.6}));
+  S.push(perpLot({id:64, name:'지하 주차장 · 기둥 관문', kind:'지하 주차장', par:56, W:28, H:20, grass:false,
+    hint:'가운데 기둥 줄의 열린 틈을 지나 가운데 칸에 후진 주차!',
+    top:{pitch:2.4, x0:9.0, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[10.2,7.8],[17.4,7.8],[8.0,13.5],[12.0,13.5],[16.0,13.5],[20.0,13.5]],
+    start:{x:4.6, y:17.2, h:0}, aisleDash:10.4}));
+  S.push(perpLot({id:65, name:'지하 주차장 · 좁은 두 줄', kind:'지하 주차장', par:56, W:30, H:24, grass:false,
+    hint:'위·아래 모두 좁은 칸이에요. 중앙 기둥 사이를 지나 후진 주차!',
+    top:{pitch:2.4, x0:10.2, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.4, x0:10.2, n:5, facing:'in', occupied:[0,1,3,4]},
+    pillars:[[11.4,7.85],[18.6,7.85],[11.4,16.15],[18.6,16.15],[10.0,12.0],[20.0,12.0]],
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+
+  /* ══════════ 66~85 · 좁은 골목·T자·U턴 복합 코스 ══════════ */
+  S.push(tCourse({id:66, name:'T자 코스 · 넓은 골목', kind:'T자 주차', par:48, W:26, H:16,
+    hint:'골목 끝 베이까지 후진으로! 골목이 넓어 여유 있어요.',
+    cx:13.05, bayW:4.7, bayH:5.4, slotW:2.6, alleyBottom:14.3, start:{x:4.6, y:10.2, h:0}}));
+  S.push(tCourse({id:67, name:'T자 코스 · 좁은 골목', kind:'T자 주차', par:52, W:26, H:15,
+    hint:'골목이 좁아졌어요. 천천히 골목 끝 칸까지 후진!',
+    cx:13.05, bayW:4.7, bayH:5.4, slotW:2.5, alleyBottom:12.4, start:{x:4.6, y:9.3, h:0}}));
+  S.push(tCourse({id:68, name:'T자 코스 · 오른쪽 출발', kind:'T자 주차', par:52, W:26, H:15,
+    hint:'오른쪽에서 출발해요. 골목 끝 베이까지 후진으로 들어가요.',
+    cx:13.05, bayW:4.7, bayH:5.4, slotW:2.5, alleyBottom:12.6, start:{x:21.4, y:9.4, h:PI}}));
+  S.push(tCourse({id:69, name:'T자 코스 · 좁은 베이', kind:'T자 주차', par:56, W:26, H:15,
+    hint:'베이 입구가 좁아졌어요. 벽에 닿지 않게 각도를 잘 맞춰요.',
+    cx:13.05, bayW:4.2, bayH:5.4, slotW:2.4, alleyBottom:12.4, start:{x:4.6, y:9.4, h:0}}));
+  S.push(tCourse({id:70, name:'T자 코스 · 차 있는 골목', kind:'T자 주차', par:58, W:26, H:18,
+    hint:'골목 양쪽에 세워진 차 사이를 지나 베이까지 후진!',
+    cx:13.05, bayW:4.7, bayH:5.4, slotW:2.5, alleyBottom:14.6, start:{x:4.6, y:9.0, h:0},
+    cars:[pcar(7.0,13.55,PI,1), pcar(19.5,13.55,0,3)]}));
+  S.push({id:71, name:'골목 주차 · 기본', kind:'골목 주차', par:56, W:28, H:18, seed:71,
+    hint:'좁은 골목 차 사이를 지나 끝 칸에 주차! 센서를 보며 천천히 움직여요.',
+    start:{x:3.4, y:9.2, h:0},
+    slot:{x:23.6, y:8.9, h:0, w:2.4, l:5.3}, marks:[],
+    cars:[pcar(8.0,6.4,0,1), pcar(14.0,6.4,0,2), pcar(11.0,11.5,PI,0)],
+    obstacles:[
+      {x:14, y:2.8, w:27.2, h:4.8, kind:'wall'},
+      {x:14, y:15.1, w:27.2, h:5.0, kind:'wall'},
+      {x:27.0, y:8.9, w:1.4, h:7.4, kind:'wall'}
+    ], zones:[], decals:[{type:'arrow', x:16.5, y:9.0, rot:0}]});
+  S.push({id:72, name:'골목 주차 · 두 대 사이', kind:'골목 주차', par:60, W:27, H:18, seed:72,
+    hint:'차들이 엇갈려 서 있어요. 지그재그로 피해 끝 칸까지!',
+    start:{x:3.2, y:9.0, h:0},
+    slot:{x:22.6, y:8.9, h:0, w:2.4, l:5.3}, marks:[],
+    cars:[pcar(6.8,6.4,0,1), pcar(12.6,6.4,PI,2), pcar(9.8,11.6,0,0), pcar(16.2,11.6,PI,3)],
+    obstacles:[
+      {x:13.5, y:2.8, w:26.2, h:4.8, kind:'wall'},
+      {x:13.5, y:15.1, w:26.2, h:5.0, kind:'wall'},
+      {x:26.0, y:8.9, w:1.4, h:7.4, kind:'wall'}
+    ], zones:[], decals:[{type:'arrow', x:20.5, y:9.0, rot:0}]});
+  S.push({id:73, name:'골목 주차 · 왼쪽 끝', kind:'골목 주차', par:58, W:26, H:18, seed:73,
+    hint:'오른쪽에서 출발해 왼쪽 끝 칸까지! 차 사이를 지나 천천히.',
+    start:{x:22.6, y:8.9, h:PI},
+    slot:{x:4.35, y:8.9, h:PI, w:2.35, l:5.3}, marks:[],
+    cars:[pcar(18.6,6.33,PI,1), pcar(13.4,6.33,PI,2), pcar(8.4,6.33,0,3), pcar(15.8,11.47,0,0)],
+    obstacles:[
+      {x:13, y:2.8, w:25.2, h:4.8, kind:'wall'},
+      {x:13, y:15.1, w:25.2, h:5.0, kind:'wall'},
+      {x:1.0, y:8.9, w:1.4, h:7.4, kind:'wall'}
+    ], zones:[], decals:[{type:'arrow', x:9.5, y:9.0, rot:PI}]});
+  S.push({id:74, name:'U턴 · 막다른 길', kind:'U턴 주차', par:58, W:30, H:18, seed:74,
+    hint:'막다른 길 끝까지 갔다가 돌아 나오면서 아래쪽 칸에 주차! 차는 왼쪽을 향해요.',
+    start:{x:6.0, y:8.5, h:0},
+    slot:{x:23.5, y:11.9, h:PI, w:2.45, l:5.5}, marks:[], cars:[],
+    obstacles:[
+      {x:15, y:2.5, w:29.2, h:4.2, kind:'wall'},
+      {x:15, y:15.5, w:29.2, h:4.2, kind:'wall'},
+      {x:28.9, y:9.0, w:1.0, h:8.8, kind:'wall'}
+    ], zones:[], decals:[{type:'dash', x1:2.5, y1:9.0, x2:27.0, y2:9.0}]});
+  S.push({id:75, name:'U턴 · 좁은 회전', kind:'U턴 주차', par:62, W:30, H:17, seed:75,
+    hint:'폭 7m 골목에서 돌아 나와야 해요. 앞뒤로 여러 번 움직여도 좋아요.',
+    start:{x:5.5, y:7.7, h:0},
+    slot:{x:22.0, y:9.72, h:PI, w:2.45, l:5.5}, marks:[], cars:[],
+    obstacles:[
+      {x:15, y:2.3, w:29.2, h:3.8, kind:'wall'},
+      {x:15, y:13.88, w:29.2, h:5.36, kind:'wall'},
+      {x:28.9, y:7.7, w:1.0, h:7.0, kind:'wall'}
+    ], zones:[], decals:[{type:'dash', x1:2.5, y1:7.7, x2:27.0, y2:7.7}]});
+  S.push({id:76, name:'U턴 · 양쪽 주차', kind:'U턴 주차', par:64, W:32, H:19, seed:76,
+    hint:'양쪽에 차가 늘어선 막다른 길이에요. 가운데 통로로 들어가 돌아 나와요.',
+    start:{x:4.6, y:9.5, h:0},
+    slot:{x:26.0, y:12.3, h:PI, w:2.45, l:5.5}, marks:[],
+    cars:[pcar(7.0,5.5,0,1), pcar(12.0,5.5,PI,2), pcar(17.0,5.5,0,3), pcar(9.5,13.5,PI,0), pcar(15.0,13.5,0,4), pcar(20.5,13.5,PI,5)],
+    obstacles:[
+      {x:16, y:2.4, w:31.2, h:4.0, kind:'wall'},
+      {x:16, y:16.58, w:31.2, h:3.96, kind:'wall'},
+      {x:30.9, y:9.5, w:1.0, h:10.2, kind:'wall'}
+    ], zones:[], decals:[{type:'dash', x1:3.0, y1:9.5, x2:28.0, y2:9.5}]});
+  S.push({id:77, name:'L자 코스 · 모퉁이', kind:'복합 주차', par:60, W:26, H:22, seed:77,
+    hint:'아래 통로를 따라 오른쪽으로 간 뒤 위로 꺾어 맨 끝 칸에 후진 주차!',
+    start:{x:5.0, y:18.6, h:0},
+    slot:{x:22.6, y:3.75, h:-PI/2, w:2.4, l:5.4}, marks:[], cars:[],
+    obstacles:[
+      {x:9.75, y:8.0, w:18.5, h:15.2, kind:'wall'},
+      {x:22.6, y:0.78, w:5.0, h:0.5, kind:'curb'}
+    ], zones:[{x:22.6, y:3.75, w:5.0, h:5.3, style:'sidewalk'}],
+    decals:[{type:'arrow', x:16.5, y:18.6, rot:0}, {type:'arrow', x:22.6, y:10.5, rot:-PI/2}]});
+  S.push({id:78, name:'L자 코스 · 좁은 회전', kind:'복합 주차', par:66, W:26, H:22, seed:78,
+    hint:'통로가 좁은 L자 코스예요. 모퉁이를 한 번에 꺾어야 해요.',
+    start:{x:4.8, y:18.9, h:0},
+    slot:{x:22.5, y:3.9, h:-PI/2, w:2.4, l:5.4}, marks:[], cars:[],
+    obstacles:[
+      {x:10.0, y:8.3, w:19.0, h:15.8, kind:'wall'},
+      {x:22.5, y:0.85, w:5.0, h:0.6, kind:'curb'}
+    ], zones:[{x:22.5, y:3.9, w:5.0, h:5.3, style:'sidewalk'}],
+    decals:[{type:'arrow', x:16.5, y:18.9, rot:0}, {type:'arrow', x:22.5, y:10.6, rot:-PI/2}]});
+  S.push({id:79, name:'U턴 · 좁은 골목', kind:'U턴 주차', par:66, W:30, H:18, seed:79,
+    hint:'차 사이로 골목을 지나 막다른 길 끝에서 돌아 나와 아래 칸에 주차!',
+    start:{x:4.6, y:8.6, h:0},
+    slot:{x:22.5, y:11.1, h:PI, w:2.45, l:5.5}, marks:[],
+    cars:[pcar(7.5,5.5,0,1), pcar(13.0,5.5,PI,2), pcar(10.5,11.4,PI,3)],
+    obstacles:[
+      {x:15, y:2.4, w:29.2, h:4.0, kind:'wall'},
+      {x:15, y:15.18, w:29.2, h:4.76, kind:'wall'},
+      {x:28.9, y:8.6, w:1.0, h:8.4, kind:'wall'}
+    ], zones:[], decals:[{type:'arrow', x:17.5, y:8.6, rot:0}]});
+  S.push(tCourse({id:80, name:'T자 · 주차된 차 사이', kind:'T자 주차', par:60, W:28, H:18,
+    hint:'골목 양쪽에 차가 서 있어요. 사이를 지나 베이까지 후진!',
+    cx:14.2, bayW:4.0, bayH:5.4, slotW:2.5, alleyBottom:15.6, start:{x:4.6, y:9.6, h:0},
+    cars:[pcar(7.0,14.5,PI,1), pcar(20.5,14.5,0,3)]}));
+  S.push(tCourse({id:81, name:'T자 · 좁은 골목 끝', kind:'T자 주차', par:64, W:26, H:16,
+    hint:'골목도 좁고 베이도 좁아요. 차 사이를 지나 천천히 후진!',
+    cx:13.05, bayW:4.7, bayH:5.4, slotW:2.5, alleyBottom:13.3, start:{x:4.5, y:8.6, h:0},
+    cars:[pcar(8.0,12.2,PI,1), pcar(17.6,12.2,0,3)]}));
+  S.push({id:82, name:'골목 주차 · 좁은 끝 칸', kind:'골목 주차', par:66, W:26, H:18, seed:82,
+    hint:'차가 다섯 대나 서 있는 골목이에요. 좁은 끝 칸까지 조심조심!',
+    start:{x:3.2, y:8.9, h:0},
+    slot:{x:21.65, y:8.9, h:0, w:2.3, l:5.3}, marks:[],
+    cars:[pcar(7.6,6.33,0,1), pcar(13.0,6.33,0,2), pcar(18.2,6.33,PI,3), pcar(9.4,11.47,PI,0), pcar(15.6,11.47,0,4)],
+    obstacles:[
+      {x:13, y:2.8, w:25.2, h:4.8, kind:'wall'},
+      {x:13, y:15.1, w:25.2, h:5.0, kind:'wall'},
+      {x:24.9, y:8.9, w:1.5, h:7.4, kind:'wall'}
+    ], zones:[], decals:[{type:'arrow', x:19.0, y:12.0, rot:0}]});
+  S.push({id:83, name:'U턴 · 좁은 칸', kind:'U턴 주차', par:68, W:28, H:17, seed:83,
+    hint:'폭 7m 골목에서 돌아 나와 좁은 칸에 주차해요. 앞뒤로 여러 번 움직여도 돼요.',
+    start:{x:5.0, y:7.1, h:0},
+    slot:{x:20.5, y:9.15, h:PI, w:2.4, l:5.4}, marks:[], cars:[],
+    obstacles:[
+      {x:14, y:2.0, w:27.2, h:3.2, kind:'wall'},
+      {x:14, y:13.58, w:27.2, h:5.96, kind:'wall'},
+      {x:27.0, y:7.1, w:1.0, h:7.0, kind:'wall'}
+    ], zones:[], decals:[{type:'dash', x1:2.5, y1:7.1, x2:25.0, y2:7.1}]});
+  S.push({id:84, name:'복합 · 골목에서 T자로', kind:'복합 주차', par:60, W:28, H:20, seed:84,
+    hint:'아래 통로에서 위로 난 좁은 골목을 찾아 골목 끝 베이에 앞으로 진입!',
+    start:{x:4.5, y:14.6, h:0},
+    slot:{x:16.9, y:3.6, h:-PI/2, w:2.4, l:5.4}, marks:[],
+    cars:[pcar(6.0,18.0,0,1), pcar(22.0,18.0,PI,3)],
+    obstacles:[
+      {x:7.5, y:6.2, w:14.0, h:11.6, kind:'wall'},
+      {x:23.7, y:6.2, w:7.6, h:11.6, kind:'wall'},
+      {x:16.9, y:0.7, w:4.4, h:0.4, kind:'curb'}
+    ], zones:[{x:16.9, y:3.6, w:4.4, h:5.3, style:'sidewalk'}],
+    decals:[{type:'arrow', x:13.5, y:16.0, rot:0}, {type:'arrow', x:16.9, y:9.0, rot:-PI/2}]});
+  S.push({id:85, name:'복합 · 긴 좁은 골목', kind:'골목 주차', par:68, W:30, H:18, seed:85,
+    hint:'차가 다섯 대 있는 긴 골목이에요. 끝 칸까지 천천히 들어가요.',
+    start:{x:3.2, y:8.9, h:0},
+    slot:{x:25.55, y:8.9, h:0, w:2.35, l:5.3}, marks:[],
+    cars:[pcar(7.4,6.33,0,1), pcar(12.6,6.33,0,2), pcar(17.6,6.33,PI,3), pcar(10.2,11.47,PI,0), pcar(16.4,11.5,0,4)],
+    obstacles:[
+      {x:15, y:2.8, w:29.2, h:4.8, kind:'wall'},
+      {x:15, y:15.1, w:29.2, h:5.0, kind:'wall'},
+      {x:28.9, y:8.9, w:1.4, h:7.4, kind:'wall'}
+    ], zones:[], decals:[{type:'arrow', x:20.0, y:12.0, rot:0}]});
+
+  /* ══════════ 86~100 · 마스터 챌린지 ══════════ */
+  S.push(perpLot({id:86, name:'마스터 · 좁은 후면', kind:'마스터', par:50, W:26, H:20, grass:false,
+    hint:'칸 폭 2.3m, 기둥까지 있어요. SUV는 특히 천천히 정면으로 후진!',
+    top:{pitch:2.3, x0:8.4, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[9.55,7.8],[16.45,7.8],[3.0,2.6],[23.0,2.6]],
+    start:{x:4.8, y:14.6, h:0}, aisleDash:13.2}));
+  S.push(perpLot({id:87, name:'마스터 · 좁은 전면', kind:'마스터', par:50, W:26, H:20, grass:false,
+    hint:'좁은 칸에 앞으로 진입! 진입 각도를 정확히 맞춰야 해요.',
+    top:{pitch:2.3, x0:8.4, n:5, facing:'in', occupied:[0,1,3,4], target:2},
+    pillars:[[9.55,7.8],[16.45,7.8],[3.0,2.6],[23.0,2.6]],
+    start:{x:4.8, y:14.8, h:0}, aisleDash:13.2}));
+  S.push(parallelStage({id:88, name:'마스터 · 평행 최협', kind:'마스터', par:68, W:30, H:19,
+    hint:'앞뒤 18cm 간격의 최협 평행 주차! 한 번에 각도를 잡아요.',
+    slotX:17, slotLen:5.9, slotW:2.25, gap:0.22, start:{x:5.0, y:11.7, h:0}}));
+  S.push(angledStage({id:89, name:'마스터 · 사선 45° 최협', kind:'마스터', par:56, W:28, H:20,
+    hint:'45° 칸 폭 2.3m! 앞바퀴를 일찍 꺾어 한 번에 진입해요.',
+    angleDeg:-45, pitchW:2.3, x0:9.48, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:4.0, y:14.9, h:0}}));
+  S.push(perpLot({id:90, name:'마스터 · 기둥 미로', kind:'마스터', par:52, W:30, H:24, grass:false,
+    hint:'양쪽 줄 모두 기둥이 빽빽해요. 가운데 칸에 후진 주차!',
+    top:{pitch:2.6, x0:9.8, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.6, x0:9.8, n:5, facing:'in', occupied:[0,1,3,4]},
+    pillars:[[11.1,7.85],[18.9,7.85],[11.1,16.15],[18.9,16.15]],
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(tCourse({id:91, name:'마스터 · T자 최협', kind:'마스터', par:62, W:26, H:15,
+    hint:'베이 폭 4.1m, 골목도 좁아요. 벽에 닿지 않게 후진으로 정확히!',
+    cx:13.05, bayW:4.1, bayH:5.4, slotW:2.35, alleyBottom:12.7, start:{x:4.6, y:9.4, h:0}}));
+  S.push({id:92, name:'마스터 · 골목 최협', kind:'마스터', par:66, W:26, H:18, seed:92,
+    hint:'차 다섯 대가 만든 아주 좁은 골목이에요. 마지막 칸까지 천천히.',
+    start:{x:3.2, y:8.9, h:0},
+    slot:{x:21.65, y:8.9, h:0, w:2.35, l:5.3}, marks:[],
+    cars:[pcar(7.4,6.33,0,1), pcar(12.6,6.33,0,2), pcar(17.6,6.33,PI,3), pcar(9.8,11.47,PI,0), pcar(14.8,11.5,0,4)],
+    obstacles:[
+      {x:13, y:2.8, w:25.2, h:4.8, kind:'wall'},
+      {x:13, y:15.1, w:25.2, h:5.0, kind:'wall'},
+      {x:25.1, y:8.9, w:1.6, h:7.6, kind:'wall'}
+    ], zones:[], decals:[{type:'arrow', x:19.5, y:12.1, rot:0}]});
+  S.push({id:93, name:'마스터 · U턴 최협', kind:'마스터', par:72, W:30, H:17, seed:93,
+    hint:'폭 4.7m 통로를 지나 넓은 회전소에서 돌아 나와 좁은 칸에 주차해요.',
+    start:{x:4.0, y:8.9, h:0},
+    slot:{x:20.5, y:9.575, h:PI, w:2.35, l:5.3}, marks:[],
+    cars:[pcar(7.0, 5.4, 0, 1)],
+    obstacles:[
+      {x:15, y:2.2, w:29.2, h:3.6, kind:'wall'},
+      {x:15, y:13.78, w:29.2, h:5.56, kind:'wall'},
+      {x:28.9, y:7.5, w:1.0, h:7.0, kind:'wall'}
+    ], zones:[], decals:[{type:'dash', x1:11.0, y1:7.5, x2:27.0, y2:7.5}]});
+  S.push(angledStage({id:94, name:'마스터 · 사선 후진 최협', kind:'마스터', par:60, W:28, H:20,
+    hint:'후진 진입 60° 좁은 칸! 차가 도로 쪽을 보게 각도를 맞춰요.',
+    angleDeg:60, pitchW:2.5, x0:9.63, n:5, target:2, occupied:[0,1,3,4],
+    start:{x:4.2, y:14.8, h:0}}));
+  S.push(perpLot({id:95, name:'마스터 · 좁은 두 줄', kind:'마스터', par:58, W:30, H:24, grass:false,
+    hint:'위·아래 모두 2.4m 좁은 칸에 기둥까지! 가운데 칸에 후진 주차.',
+    top:{pitch:2.4, x0:10.2, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.4, x0:10.2, n:5, facing:'in', occupied:[0,1,3,4]},
+    pillars:[[11.4,7.85],[18.6,7.85],[11.4,16.15],[18.6,16.15]],
+    start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
+  S.push(parallelStage({id:96, name:'마스터 · 평행 뒤에서 접근', kind:'마스터', par:68, W:30, H:19,
+    hint:'오른쪽에서 출발해 좁은 평행 칸에 도전! 앞차 옆에서 천천히 후진해요.',
+    slotX:13, slotLen:6.2, slotW:2.3, gap:0.25, start:{x:25.4, y:11.7, h:PI}}));
+  S.push(perpLot({id:97, name:'마스터 · 블록 미로', kind:'마스터', par:60, W:30, H:24, grass:false,
+    hint:'가운데 블록을 돌아 오른쪽 끝 칸에 후진 주차! 지하 미로를 공략해요.',
+    top:{pitch:2.6, x0:9.8, n:5, facing:'out', occupied:[0,1,2,3], target:4},
+    walls:[{x:12.8, y:14.0, w:7.0, h:5.0}],
+    start:{x:4.5, y:20.5, h:0}, aisleDash:19.2}));
+  S.push(perpLot({id:98, name:'마스터 · 기둥 관문', kind:'마스터', par:62, W:28, H:22, grass:false,
+    hint:'기둥 다섯 개의 관문을 지나 가운데 칸에 후진 주차! 열린 틈을 찾아요.',
+    top:{pitch:2.6, x0:8.8, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    pillars:[[8.0,13.0],[12.0,13.0],[16.0,13.0],[20.0,13.0],[24.0,13.0],[9.45,7.85],[17.55,7.85]],
+    start:{x:4.6, y:17.2, h:0}, aisleDash:9.8}));
+  S.push(tCourse({id:99, name:'마스터 · T자 기둥 골목', kind:'마스터', par:68, W:26, H:16,
+    hint:'골목 안 기둥 두 개를 피해 베이까지 후진! 마지막 관문이에요.',
+    cx:13.05, bayW:4.7, bayH:5.4, slotW:2.45, alleyBottom:13.9, start:{x:4.6, y:8.6, h:0},
+    pillars:[[8.0,10.2],[18.0,10.2]]}));
+  S.push(perpLot({id:100, name:'마스터 · 최종 지하 주차장', kind:'마스터', par:72, W:32, H:26, grass:false,
+    hint:'100단계 최종 시험! 위·아래 기둥과 가운데 기둥 사이를 지나 정확히 후진 주차!',
+    top:{pitch:2.5, x0:11.0, n:5, facing:'out', occupied:[0,1,3,4], target:2},
+    bottom:{pitch:2.5, x0:11.0, n:5, facing:'in', occupied:[0,1,3,4]},
+    pillars:[[12.25,7.85],[19.75,7.85],[12.25,18.15],[19.75,18.15],[11.6,13.0],[20.4,13.0]],
+    start:{x:4.6, y:13.0, h:0}, aisleDash:13.0}));
+
+  return S;
+}
+
+var STAGES = buildStages().concat(buildExtraStages());
 
 function makeFreeStage(){
   var v = VEHICLES[vehicleId];
@@ -1072,7 +1694,7 @@ function showScreen(name){
   gameEl.classList.toggle('active', name === 'game');
   gameEl.setAttribute('aria-hidden', name==='game' ? 'false' : 'true');
   if(name === 'menu') renderMenu();
-  if(name === 'stages') renderStages();
+  if(name === 'stages'){ stageChapter = -1; renderStages(); }
   if(name === 'free') renderFree();
   if(name === 'settings') renderSettings();
   try{ window.scrollTo(0,0); }catch(e){}
@@ -1122,15 +1744,40 @@ function renderMenu(){
   });
   list.innerHTML = html;
   var stars = 0;
-  for(var i=1;i<=15;i++) stars += stageData(i).stars || 0;
-  $('#menuStars').textContent = '★ ' + stars + ' / 45';
+  for(var i=1;i<=STAGES.length;i++) stars += stageData(i).stars || 0;
+  $('#menuStars').textContent = '★ ' + stars + ' / ' + (STAGES.length*3);
+}
+var STAGE_CHAPTERS = [{from:1,to:20},{from:21,to:40},{from:41,to:60},{from:61,to:80},{from:81,to:100}];
+var stageChapter = -1;   // -1이면 현재 도전 단계가 있는 구간을 자동으로 연다
+function chapterOf(n){
+  for(var i=0;i<STAGE_CHAPTERS.length;i++){ if(n >= STAGE_CHAPTERS[i].from && n <= STAGE_CHAPTERS[i].to) return i; }
+  return STAGE_CHAPTERS.length - 1;
+}
+function nextStageNum(){
+  for(var i=1;i<=STAGES.length;i++){
+    if(isUnlocked(i) && !stageData(i).cleared) return i;
+  }
+  return STAGES.length;
 }
 function renderStages(){
-  var grid = $('#stagesGrid'), html = '', total = 0, i;
+  var grid = $('#stagesGrid'), html = '', i;
+  var T = STAGES.length, MAXS = T * 3;
+  if(stageChapter < 0) stageChapter = chapterOf(nextStageNum());
+  if(stageChapter >= STAGE_CHAPTERS.length) stageChapter = STAGE_CHAPTERS.length - 1;
+  var tabsHtml = '';
+  for(i=0;i<STAGE_CHAPTERS.length;i++){
+    var ch = STAGE_CHAPTERS[i], chStars = 0, chTo = Math.min(ch.to, T);
+    for(var cn=ch.from;cn<=chTo;cn++) chStars += stageData(cn).stars || 0;
+    tabsHtml += '<button class="chap-tab'+(i===stageChapter?' on':'')+'" type="button" role="tab" aria-selected="'+(i===stageChapter?'true':'false')+'" data-ch="'+i+'">' +
+      ch.from+'~'+ch.to+'<small>★ '+chStars+' / '+((chTo - ch.from + 1)*3)+'</small></button>';
+  }
+  $('#stageTabs').innerHTML = tabsHtml;
+  var sel = STAGE_CHAPTERS[stageChapter];
   var lockSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  for(i=0;i<STAGES.length;i++){
-    var st = STAGES[i], d = stageData(st.id), open = isUnlocked(st.id);
-    total += d.stars || 0;
+  for(i=0;i<T;i++){
+    var st = STAGES[i];
+    if(st.id < sel.from || st.id > sel.to) continue;
+    var d = stageData(st.id), open = isUnlocked(st.id);
     var starHtml = '';
     if(open){
       for(var k=1;k<=3;k++) starHtml += '<span class="'+(k <= d.stars ? 'on':'')+'">★</span>';
@@ -1145,7 +1792,19 @@ function renderStages(){
       '<span class="tm">'+bottom+'</span></button>';
   }
   grid.innerHTML = html;
-  $('#stagesStars').textContent = '★ ' + total + ' / 45';
+  var grand = 0;
+  for(i=0;i<T;i++) grand += stageData(STAGES[i].id).stars || 0;
+  $('#stagesStars').textContent = '★ ' + grand + ' / ' + MAXS;
+  var nx = nextStageNum(), nxSt = STAGES[nx-1], allClear = true;
+  for(i=1;i<=T;i++){ if(!stageData(i).cleared){ allClear = false; break; } }
+  var btn = $('#stageNextBtn');
+  if(allClear){
+    btn.innerHTML = '<span><b>전체 ' + T + '단계 클리어!</b><small>스테이지 ' + T + '을 다시 도전해 보세요</small></span><span class="go">다시 도전 →</span>';
+    btn.dataset.n = String(T);
+  } else {
+    btn.innerHTML = '<span><b>이어서 도전 · 스테이지 ' + nx + ' ' + nxSt.name + '</b><small>' + nxSt.kind + ' · 아직 클리어하지 않은 단계예요</small></span><span class="go">바로 시작 →</span>';
+    btn.dataset.n = String(nx);
+  }
 }
 var FREE_DESC = {
   reverse:'양옆 차 사이로 후진해 들어가는 후면 주차예요.',
@@ -1600,7 +2259,7 @@ function showOverlay(html){ overlayEl.innerHTML = html; overlayEl.classList.remo
 function hideOverlay(){ overlayEl.classList.add('hidden'); overlayEl.innerHTML = ''; }
 function showClearOverlay(o){
   if(G.mode === 'stage'){
-    var isLast = G.stageNum >= 15;
+    var isLast = G.stageNum >= STAGES.length;
     var html = '<div class="res-card">' +
       '<div class="res-badge ok">미션 클리어!</div>' +
       '<h2 class="res-h">' + (isLast ? '전체 스테이지 완주!' : '주차 성공!') + '</h2>' +
@@ -1928,6 +2587,12 @@ function drawZone(c, z, rng){
     var jx, jy;
     for(jx = z.x-z.w/2; jx < z.x+z.w/2; jx += 1.0){ c.beginPath(); c.moveTo(jx, z.y-z.h/2); c.lineTo(jx, z.y+z.h/2); c.stroke(); }
     for(jy = z.y-z.h/2; jy < z.y+z.h/2; jy += 1.0){ c.beginPath(); c.moveTo(z.x-z.w/2, jy); c.lineTo(z.x+z.w/2, jy); c.stroke(); }
+  } else if(z.style === 'garage'){
+    c.fillStyle = '#232830'; c.fillRect(z.x-z.w/2, z.y-z.h/2, z.w, z.h);
+    c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 0.07;
+    var gx, gy;
+    for(gx = z.x-z.w/2 + 4; gx < z.x+z.w/2; gx += 4.0){ c.beginPath(); c.moveTo(gx, z.y-z.h/2); c.lineTo(gx, z.y+z.h/2); c.stroke(); }
+    for(gy = z.y-z.h/2 + 4; gy < z.y+z.h/2; gy += 4.0){ c.beginPath(); c.moveTo(z.x-z.w/2, gy); c.lineTo(z.x+z.w/2, gy); c.stroke(); }
   }
   c.restore();
 }
@@ -2326,6 +2991,20 @@ function loop(ts){
 /* ───────────────────────── 이벤트 연결 ───────────────────────── */
 $('#btnStages').addEventListener('click', function(){ showScreen('stages'); });
 $('#stagesBack').addEventListener('click', function(){ showScreen('menu'); });
+$('#stageTabs').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.chap-tab') : null;
+  if(!b) return;
+  var ci = parseInt(b.dataset.ch, 10);
+  if(isNaN(ci)) return;
+  stageChapter = ci;
+  renderStages();
+});
+$('#stageNextBtn').addEventListener('click', function(){
+  var n = parseInt(this.dataset.n, 10);
+  if(!n) return;
+  if(!isUnlocked(n)){ showPageTip('이전 스테이지를 먼저 클리어하면 열려요'); return; }
+  startStage(n);
+});
 $('#btnFree').addEventListener('click', function(){ showScreen('free'); });
 $('#freeBack').addEventListener('click', function(){ showScreen('menu'); });
 $('#btnSettings').addEventListener('click', function(){ showScreen('settings'); });
