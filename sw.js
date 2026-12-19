@@ -1,5 +1,5 @@
-/* 주차의 달인 — 오프라인 캐시 서비스 워커 */
-var CACHE = 'parking-master-v5';
+/* 오늘도 무사고 주차연습 — 오프라인 캐시 서비스 워커 */
+var CACHE = 'parking-master-v6';
 var ASSETS = [
   './',
   './index.html',
