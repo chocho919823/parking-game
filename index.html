@@ -3027,9 +3027,11 @@ var VSH = [
 'void main(){',
 '  vec3 ap = aPos;',
 '  vec3 an = aNrm;',
+/* 조향 부호: uSteer = delta(핸들 우 + / 좌 -). 로컬 좌표는 x 앞(+), y 왼쪽(+)이라
+   로컬 평면 회전은 양의 각이 왼쪽이다 — 오른쪽 조향(+)이 되도록 회전각을 -uSteer로 적용 */
 '  if(aCol.r > 1.5){',
 '    float py = sign(ap.y) * uWheel.y;',
-'    float cs = cos(uSteer), sn = sin(uSteer);',
+'    float cs = cos(-uSteer), sn = sin(-uSteer);',
 '    float dx = ap.x - uWheel.x, dy = ap.y - py;',
 '    ap.x = uWheel.x + cs*dx - sn*dy;',
 '    ap.y = py + sn*dx + cs*dy;',
@@ -4459,7 +4461,8 @@ function softRenderPerspLayer(targetCtx, view, cars, opts){
       var scx = (c.l || spc.l) / spc.l, scy = (c.w || spc.w) / spc.w;
       var steer = c.steer || 0;
       var fx = (c.brake ? 1 : 0) | (c.reverse ? 2 : 0);
-      var cs = Math.cos(steer), sn = Math.sin(steer);
+      /* 로컬 y가 차 왼쪽(+)이므로 핸들 우(+) 조향은 -각 회전이어야 한다 */
+      var cs = Math.cos(-steer), sn = Math.sin(-steer);
       var whx = spc.wb/2, why = (spc.hw - 0.006 - spc.tireW*0.5) * scy;
       var pos = sm.pos, nrm = sm.nrm, col = sm.col;
       var vw = sm.vw, vsx = sm.vsx, vsy = sm.vsy;
@@ -4660,7 +4663,8 @@ function drawCarsOrtho(targetCtx, view, cars, opts){
       }
       var pos = sm.pos, colv = sm.col, vcount = sm.vcount;
       var ax = list[ci].sx, ay = list[ci].sy, fdc = list[ci].fdc;
-      var cs = Math.cos(steer), sn = Math.sin(steer);
+      /* 로컬 y가 차 왼쪽(+)이므로 핸들 우(+) 조향은 -각 회전이어야 한다 */
+      var cs = Math.cos(-steer), sn = Math.sin(-steer);
       var whx = (spc.wb / 2) * sxw, why = (spc.hw - 0.006 - spc.tireW * 0.5) * syw;
       var wx0 = 1e9, wy0 = 1e9, wx1 = -1e9, wy1 = -1e9;
       for(var vi = 0; vi < vcount; vi++){
