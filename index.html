@@ -35,7 +35,10 @@
   --fn:'Barlow Condensed','Pretendard',sans-serif;
   --fm:'JetBrains Mono',monospace;
 }
-:root{--u-vw:1vw; --u-vh:1vh; --u-dvh:1dvh}
+:root{--u-vw:1vw; --u-vh:1vh; --u-dvh:1dvh;
+  /* 논리 화면 기준 안전 영역 — 노치·다이내믹 아일랜드·홈 인디케이터 여백 */
+  --sa-t:env(safe-area-inset-top, 0px); --sa-r:env(safe-area-inset-right, 0px);
+  --sa-b:env(safe-area-inset-bottom, 0px); --sa-l:env(safe-area-inset-left, 0px);}
 html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
 html{overscroll-behavior:none}
 body{
@@ -49,7 +52,7 @@ body{
   touch-action:manipulation;
 }
 button{font-family:inherit; color:inherit}
-.page{display:none; min-height:calc(100 * var(--u-dvh)); padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+.page{display:none; min-height:calc(100 * var(--u-dvh)); padding:calc(14px + var(--sa-t)) calc(14px + var(--sa-r)) calc(30px + var(--sa-b)) calc(14px + var(--sa-l))}
 .page.active{display:block}
 .wrap{width:100%; max-width:820px; margin:0 auto}
 h1,h2,h3,p{margin:0}
@@ -129,7 +132,7 @@ h1,h2,h3,p{margin:0}
 .foot-btn[aria-pressed="true"]{border-color:var(--yellow); color:var(--yellow)}
 
 /* ── 공통 상단바 ─────────────────────────────── */
-.topbar{display:flex; align-items:center; gap:12px; padding-top:calc(4px + env(safe-area-inset-top)); margin-bottom:14px}
+.topbar{display:flex; align-items:center; gap:12px; padding-top:calc(4px + var(--sa-t)); margin-bottom:14px}
 .back{flex:0 0 auto; width:46px; height:46px; border-radius:15px; border:1.5px solid var(--line); background:var(--panel);
   display:flex; align-items:center; justify-content:center; cursor:pointer}
 .back:active{transform:scale(.95)}
@@ -262,9 +265,9 @@ html.pm-mq-minw760 .sit-tab{min-height:58px}
 .pf-slot .s-sub{font-size:10.5px; color:var(--muted); white-space:nowrap; font-weight:650}
 .pf-slot.on{border-color:var(--yellow); background:linear-gradient(180deg,#2B2717,#1E1B14); box-shadow:inset 0 0 0 1px rgba(255,210,63,.3)}
 .pf-slot.on .s-label, .pf-slot.on .s-sub{color:#FFE07A}
-.modal{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:16px;
+.modal{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:calc(16px + var(--sa-t)) calc(16px + var(--sa-r)) calc(16px + var(--sa-b)) calc(16px + var(--sa-l));
   background:rgba(7,9,12,.74); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px)}
-.modal-card{width:100%; max-width:440px; max-height:calc(calc(100 * var(--u-dvh)) - 32px); overflow-y:auto; padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+.modal-card{width:100%; max-width:440px; max-height:calc(calc(100 * var(--u-dvh)) - 32px - var(--sa-t) - var(--sa-b)); overflow-y:auto; padding:18px 16px calc(18px + var(--sa-b));
   border-radius:24px; border:1.5px solid #3C4452; background:linear-gradient(180deg,#232830,#171B21);
   box-shadow:0 24px 60px -18px rgba(0,0,0,.9); -webkit-overflow-scrolling:touch}
 .modal-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
@@ -329,7 +332,7 @@ html.pm-mq-minw760 .sit-tab{min-height:58px}
 #cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
 
 .hud{position:absolute; left:0; top:0; right:0; z-index:6; display:flex; align-items:center; gap:7px;
-  padding:calc(8px + env(safe-area-inset-top)) 10px 8px; pointer-events:none}
+  padding:calc(8px + var(--sa-t)) calc(10px + var(--sa-r)) 8px calc(10px + var(--sa-l)); pointer-events:none}
 .hud > *{pointer-events:auto}
 .hud-btn{flex:0 0 auto; height:44px; border-radius:14px; border:1.5px solid rgba(255,255,255,.16); background:rgba(13,15,19,.82);
   color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(4px)}
@@ -348,7 +351,7 @@ html.pm-mq-minw760 .sit-tab{min-height:58px}
 .hud-btn.chip.on{border-color:rgba(255,210,63,.55); color:#FFE07A}
 .hud-btn.chip.on b{color:var(--yellow)}
 /* 📷 시점 전환 — 화면 3시 방향(우측 중간) 플로팅 버튼. swap 설정이면 9시 방향(좌측 중간)으로 옮겨진다 */
-.cam-fab{position:absolute; z-index:9; top:calc(50% - 28px); right:calc(8px + env(safe-area-inset-right));
+.cam-fab{position:absolute; z-index:9; top:calc(50% - 28px); right:calc(8px + var(--sa-r));
   width:56px; height:56px; padding:0; border-radius:18px; border:1.5px solid rgba(255,255,255,.24);
   background:rgba(13,15,19,.82); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
   cursor:pointer; pointer-events:auto; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
@@ -359,9 +362,9 @@ html.pm-mq-minw760 .sit-tab{min-height:58px}
 .cam-fab.on{border-color:rgba(255,210,63,.72); color:#FFE07A; background:rgba(35,31,16,.86);
   box-shadow:0 10px 24px -12px rgba(0,0,0,.95), 0 0 0 2px rgba(255,210,63,.14)}
 .cam-fab.on .cam-lb{color:#FFE07A}
-#game.swap .cam-fab{right:auto; left:calc(8px + env(safe-area-inset-left))}
+#game.swap .cam-fab{right:auto; left:calc(8px + var(--sa-l))}
 /* ↺ 360° 오빗 시점 초기화 칩 — 추적 시점에서 시야를 돌린 동안만 시점 버튼 아래에 나타난다 */
-.orbit-reset{position:absolute; z-index:9; top:calc(50% + 34px); right:calc(8px + env(safe-area-inset-right));
+.orbit-reset{position:absolute; z-index:9; top:calc(50% + 34px); right:calc(8px + var(--sa-r));
   min-height:44px; padding:0 12px 0 10px; border-radius:14px; border:1.5px solid rgba(255,210,63,.58);
   background:rgba(35,31,16,.88); color:#FFE07A; display:flex; align-items:center; gap:5px;
   font:800 12px/1 Pretendard,system-ui,sans-serif; letter-spacing:-.01em; cursor:pointer;
@@ -370,7 +373,7 @@ html.pm-mq-minw760 .sit-tab{min-height:58px}
 .orbit-reset:active{transform:scale(.95)}
 .orbit-reset.hidden{display:none}
 .orbit-reset svg{display:block; flex:0 0 auto}
-#game.swap .orbit-reset{right:auto; left:calc(8px + env(safe-area-inset-left))}
+#game.swap .orbit-reset{right:auto; left:calc(8px + var(--sa-l))}
 html.pm-mq-maxw360 .orbit-reset{padding:0 9px 0 8px; font-size:11px}
 
 html.pm-mq-maxw480 .hud{gap:4px}
@@ -383,7 +386,7 @@ html.pm-mq-maxw360 .hud-btn.chip{padding:0 6px; font-size:9.5px}
 html.pm-mq-maxw360 .hud-btn.chip b{font-size:11px; letter-spacing:0}
 
 
-.banner{position:absolute; left:50%; top:calc(var(--mirror-h, 104px) + 12px); transform:translate(-50%,-6px); z-index:4;
+.banner{position:absolute; left:calc(50% + (var(--sa-l) - var(--sa-r)) / 2); top:calc(var(--mirror-h, 104px) + 12px); transform:translate(-50%,-6px); z-index:4;
   max-width:calc(100% - 24px); padding:8px 14px; border-radius:99px; background:rgba(10,12,15,.9); border:1.5px solid var(--line2);
   font-size:13.5px; font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:0; transition:opacity .18s, transform .18s; pointer-events:none}
 .banner.show{opacity:1; transform:translate(-50%,0)}
@@ -399,21 +402,21 @@ html.pm-mq-maxw360 .hud-btn.chip b{font-size:11px; letter-spacing:0}
 .toast.bad{background:rgba(120,22,26,.94); border-color:#FF8A8D}
 .toast.good{background:rgba(16,96,52,.94); border-color:#7DF0AE}
 
-.hint{position:absolute; left:50%; top:calc(var(--mirror-h, 104px) + 12px); z-index:5;
+.hint{position:absolute; left:calc(50% + (var(--sa-l) - var(--sa-r)) / 2); top:calc(var(--mirror-h, 104px) + 12px); z-index:5;
   width:min(560px,calc(100% - 20px)); padding:9px 14px; border-radius:14px; text-align:center;
   background:rgba(10,12,15,.82); border:1.5px solid rgba(255,255,255,.14); font-size:13px; line-height:1.45; color:#E7EAF0;
   word-break:keep-all; opacity:0; transform:translate(-50%,-6px); transition:opacity .25s, transform .25s; pointer-events:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 .hint.show{opacity:1; transform:translate(-50%,0)}
 
-html.pm-mq-maxw759 .hint{left:calc(102px + env(safe-area-inset-left)); right:calc(10px + env(safe-area-inset-right)); width:auto; transform:translateY(-6px)}
+html.pm-mq-maxw759 .hint{left:calc(102px + var(--sa-l)); right:calc(10px + var(--sa-r)); width:auto; transform:translateY(-6px)}
 html.pm-mq-maxw759 .hint.show{transform:translateY(0)}
-html.pm-mq-maxw759 #game.swap .hint{left:calc(10px + env(safe-area-inset-left)); right:calc(102px + env(safe-area-inset-right))}
+html.pm-mq-maxw759 #game.swap .hint{left:calc(10px + var(--sa-l)); right:calc(102px + var(--sa-r))}
 
 .hint b{color:var(--yellow); font-weight:750}
 
 #controls{position:absolute; inset:0; z-index:8; pointer-events:none;
   display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch;
-  padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  padding:calc(6px + var(--sa-t)) calc(12px + var(--sa-r)) calc(12px + var(--sa-b)) calc(12px + var(--sa-l));
   touch-action:none}
 #controls > *{pointer-events:auto}
 /* ── 조작 오버레이: 캔버스 위에 직접 떠 있는 HUD (배경 카드 없음) ── */
@@ -421,12 +424,12 @@ html.pm-mq-maxw759 #game.swap .hint{left:calc(10px + env(safe-area-inset-left));
 #controls > *{pointer-events:auto}
 
 /* 좌측 상단 — 세로 기어 레버 + 속도 + 근접 센서 */
-.ctrl-panel{position:absolute; left:calc(8px + env(safe-area-inset-left)); top:calc(62px + env(safe-area-inset-top));
+.ctrl-panel{position:absolute; left:calc(8px + var(--sa-l)); top:calc(62px + var(--sa-t));
   width:88px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 7px 6px;
   border-radius:18px; border:1.5px solid rgba(255,255,255,.14); background:rgba(11,14,18,.42);
   backdrop-filter:blur(9px) saturate(1.2); -webkit-backdrop-filter:blur(9px) saturate(1.2);
   box-shadow:0 14px 28px -18px rgba(0,0,0,.95)}
-#controls.swap .ctrl-panel{left:auto; right:calc(8px + env(safe-area-inset-right))}
+#controls.swap .ctrl-panel{left:auto; right:calc(8px + var(--sa-r))}
 .speedo{display:flex; flex-direction:column; align-items:center; width:100%; padding:1px 0 5px; border-bottom:1px solid rgba(255,255,255,.12)}
 .speedo b{font:600 26px/1 var(--fn); color:#fff; letter-spacing:.01em; text-shadow:0 1px 5px rgba(0,0,0,.7)}
 .speedo span{font:500 10px/1 var(--fn); color:var(--muted); letter-spacing:.12em; margin-top:3px}
@@ -472,8 +475,8 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .sensor i.bad{background:#FF5B5E; box-shadow:0 0 8px rgba(255,91,94,.9)}
 
 /* 하단 — 핸들(왼쪽) · 페달(오른쪽) 이 캔버스에 바로 얹힌다 */
-.ctrl-main{position:absolute; left:calc(4px + env(safe-area-inset-left)); right:calc(4px + env(safe-area-inset-right));
-  bottom:calc(2px + env(safe-area-inset-bottom)); display:flex; align-items:flex-end; justify-content:space-between; gap:4px;
+.ctrl-main{position:absolute; left:calc(4px + var(--sa-l)); right:calc(4px + var(--sa-r));
+  bottom:calc(2px + var(--sa-b)); display:flex; align-items:flex-end; justify-content:space-between; gap:4px;
   pointer-events:none}
 #controls > .ctrl-main{pointer-events:none}
 .ctrl-main > *{pointer-events:auto}
@@ -551,7 +554,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 .res-actions{display:flex; flex-direction:column; gap:8px; margin-top:16px}
 .res-sub{font-size:12.5px; color:var(--muted); margin-top:6px}
 
-.page-tip{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,10px); z-index:120;
+.page-tip{position:fixed; left:50%; bottom:calc(24px + var(--sa-b)); transform:translate(-50%,10px); z-index:120;
   background:rgba(15,18,23,.96); border:1.5px solid var(--line2); color:#fff; padding:11px 16px; border-radius:22px; font-size:13px; font-weight:650;
   opacity:0; transition:opacity .18s, transform .18s; pointer-events:none; width:max-content; max-width:calc(calc(100 * var(--u-vw)) - 32px); text-align:center;
   white-space:normal; word-break:keep-all; line-height:1.4}
@@ -559,7 +562,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
 
 /* ── 넓은 화면 ────────────────────────────────── */
 
-html.pm-mq-minw760 .page{padding:24px 24px 40px}
+html.pm-mq-minw760 .page{padding:calc(24px + var(--sa-t)) calc(24px + var(--sa-r)) calc(40px + var(--sa-b)) calc(24px + var(--sa-l))}
 html.pm-mq-minw760 .hero{padding:34px 30px 32px}
 html.pm-mq-minw760 .hero-car{width:104px; height:172px}
 html.pm-mq-minw760 .vehicles{gap:14px}
@@ -574,8 +577,8 @@ html.pm-mq-minw760 .opt-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))
 html.pm-mq-minw760 .opt.wide{grid-column:auto}
 
 
-html.pm-mq-minw900 .ctrl-panel{width:96px; left:calc(16px + env(safe-area-inset-left)); top:calc(64px + env(safe-area-inset-top))}
-html.pm-mq-minw900 #controls.swap .ctrl-panel{right:calc(16px + env(safe-area-inset-right))}
+html.pm-mq-minw900 .ctrl-panel{width:96px; left:calc(16px + var(--sa-l)); top:calc(64px + var(--sa-t))}
+html.pm-mq-minw900 #controls.swap .ctrl-panel{right:calc(16px + var(--sa-r))}
 html.pm-mq-minw900 .gears{height:196px}
 /* 핸들 1.1배 — 기어 박스를 조금 낮춰 커진 핸들과 겹치지 않게 여유 확보 */
 html.pm-mq-minw900 .gear-let{font-size:24px}
@@ -583,7 +586,7 @@ html.pm-mq-minw900 .gear-rail{flex:0 0 40px; width:40px}
 html.pm-mq-minw900 .gear-rail::before{width:20px}
 html.pm-mq-minw900 .gear-knob{width:46px; height:40px}
 html.pm-mq-minw900 .speedo b{font-size:30px}
-html.pm-mq-minw900 .ctrl-main{gap:18px; left:calc(14px + env(safe-area-inset-left)); right:calc(14px + env(safe-area-inset-right))}
+html.pm-mq-minw900 .ctrl-main{gap:18px; left:calc(14px + var(--sa-l)); right:calc(14px + var(--sa-r))}
 html.pm-mq-minw900 .wheel-box{width:clamp(132px,min(calc(29.15 * var(--u-vw)),calc(46.2 * var(--u-vh)),calc(calc(110 * var(--u-dvh)) - 501.6px)),354px)}
 html.pm-mq-minw900 .pedal.brake{width:104px; height:76px}
 html.pm-mq-minw900 .pedal.accel{width:84px; height:clamp(140px,calc(22 * var(--u-vh)),188px)}
@@ -592,7 +595,7 @@ html.pm-mq-minw900 .steer-read span{font-size:11.5px}
 
 /* 태블릿 가로에서 브라우저 주소창이 떠 화면 높이가 낮을 때(약 521~620px): 기어 박스를 줄이고 핸들 크기를 높이에 맞춰 제한해 겹침을 막는다 */
 
-html.pm-mq-minw900h620 .ctrl-panel{top:calc(62px + env(safe-area-inset-top))}
+html.pm-mq-minw900h620 .ctrl-panel{top:calc(62px + var(--sa-t))}
 html.pm-mq-minw900h620 .gears{height:158px}
 html.pm-mq-minw900h620 .gear-let{font-size:20px}
 html.pm-mq-minw900h620 .gear-rail{flex:0 0 34px; width:34px}
@@ -826,7 +829,7 @@ html.pm-mq-minw760 .showroom{height:236px}
 .seg.fov{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.res .seg-btn,.seg.fov .seg-btn{font-size:12.5px; padding:8px 3px}
 
-html.pm-mq-midtab #page-menu{padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+html.pm-mq-midtab #page-menu{padding:calc(10px + var(--sa-t)) calc(14px + var(--sa-r)) calc(12px + var(--sa-b)) calc(14px + var(--sa-l))}
 html.pm-mq-midtab #page-menu .wrap{max-width:860px}
 html.pm-mq-midtab .profile-card{min-height:48px; padding:5px 12px; margin-bottom:8px; border-radius:16px; gap:10px}
 html.pm-mq-midtab .pf-avatar{width:36px; height:36px; font-size:19px}
@@ -870,9 +873,9 @@ html.pm-mq-midtab .mode-btn.primary{box-shadow:0 5px 0 #9C7500, 0 10px 18px -10p
 html.pm-mq-midtab .mode-btn.primary:active{box-shadow:0 3px 0 #9C7500}
 html.pm-mq-midtab .menu-foot{margin-top:7px; font-size:11px; gap:6px 12px}
 html.pm-mq-midtab .foot-btn{min-height:34px; padding:6px 12px; font-size:11px}
-html.pm-mq-midtab #page-stages{padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+html.pm-mq-midtab #page-stages{padding:calc(10px + var(--sa-t)) calc(14px + var(--sa-r)) calc(14px + var(--sa-b)) calc(14px + var(--sa-l))}
 html.pm-mq-midtab #page-stages .stages{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
-html.pm-mq-midtab #page-free{padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+html.pm-mq-midtab #page-free{padding:calc(10px + var(--sa-t)) calc(14px + var(--sa-r)) calc(14px + var(--sa-b)) calc(14px + var(--sa-l))}
 
 
 /* ══ 어라운드뷰 모서리 리사이즈 핸들 ═══════════════ */
@@ -959,7 +962,14 @@ html.pm-mq-midtab #page-free{padding:10px 14px calc(14px + env(safe-area-inset-b
 :root{--fl-w:100vh; --fl-h:100vw; --fl-pw:100vw}
 html.pm-fl{ background:var(--bg); overflow:hidden; height:100%;
   --fl-w:100vh; --fl-h:100vw; --fl-pw:100vw;
-  --u-vw:calc(var(--fl-w) / 100); --u-vh:calc(var(--fl-h) / 100); --u-dvh:calc(var(--fl-h) / 100); }
+  --u-vw:calc(var(--fl-w) / 100); --u-vh:calc(var(--fl-h) / 100); --u-dvh:calc(var(--fl-h) / 100);
+  /* 시계 방향 90° 회전: 논리 왼쪽=물리 위, 논리 오른쪽=물리 아래, 논리 위=물리 오른쪽, 논리 아래=물리 왼쪽 */
+  --sa-t:env(safe-area-inset-right, 0px); --sa-r:env(safe-area-inset-bottom, 0px);
+  --sa-b:env(safe-area-inset-left, 0px); --sa-l:env(safe-area-inset-top, 0px); }
+html.pm-fl.neg{
+  /* 반시계 방향 -90° 회전: 논리 왼쪽=물리 아래, 논리 오른쪽=물리 위, 논리 위=물리 왼쪽, 논리 아래=물리 오른쪽 */
+  --sa-t:env(safe-area-inset-left, 0px); --sa-r:env(safe-area-inset-top, 0px);
+  --sa-b:env(safe-area-inset-right, 0px); --sa-l:env(safe-area-inset-bottom, 0px); }
 html.pm-fl body{ position:fixed; left:0; top:0; width:var(--fl-w); height:var(--fl-h); max-width:none; min-width:0; margin:0;
   overflow:hidden; transform-origin:0 0; transform:translateX(var(--fl-pw)) rotate(90deg);
   touch-action:none; overscroll-behavior:none; -webkit-user-select:none; user-select:none; }
@@ -984,6 +994,79 @@ html.pm-mq-maxh520 .res-time{ margin-top:6px; font-size:12px; }
 html.pm-mq-maxh520 .res-actions{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:8px; }
 html.pm-mq-maxh520 .res-actions .btn{ min-height:42px; min-width:0; font-size:13.5px; padding:8px 10px; }
 html.pm-mq-maxh520 .res-actions .btn:first-child{ grid-column:1 / -1; }
+
+/* ══ 낮은 높이 가로 화면(아이폰 가로·강제 가로) 컴팩트 스케일 ═══════════════
+   높이 450px 이하(논리 크기, html.pm-fl 포함): HUD·미러 바·안내문구·기어·핸들·페달을
+   비례 축소해 중앙 주행 화면을 넓히고, 핸들·안내문구·기어가 서로 겹치지 않게 한다. */
+html.pm-mq-maxh450 .hud{ padding:calc(4px + var(--sa-t)) calc(8px + var(--sa-r)) 4px calc(8px + var(--sa-l)); gap:5px; }
+html.pm-mq-maxh450 .hud-btn{ height:38px; border-radius:12px; }
+html.pm-mq-maxh450 .hud-btn.icon{ width:38px; }
+html.pm-mq-maxh450 .hud-btn svg{ width:18px; height:18px; }
+html.pm-mq-maxh450 .hud-mid b{ font-size:14px; }
+html.pm-mq-maxh450 .hud-mid span{ font-size:10.5px; }
+html.pm-mq-maxh450 .hud-timer{ height:38px; line-height:38px; font-size:20px; min-width:56px; padding:0 7px; border-radius:12px; }
+html.pm-mq-maxh450 .hud-timer span{ font-size:12px; }
+html.pm-mq-maxh450 .hud-btn.chip{ padding:0 8px; font-size:11px; gap:3px; }
+html.pm-mq-maxh450 .hud-btn.chip b{ font-size:12px; }
+
+/* 시점 전환(📷)·시점 초기화 버튼 */
+html.pm-mq-maxh450 .cam-fab{ width:46px; height:46px; top:calc(50% - 23px); border-radius:15px; }
+html.pm-mq-maxh450 .cam-fab svg{ width:19px; height:19px; }
+html.pm-mq-maxh450 .cam-fab .cam-lb{ font-size:9px; }
+html.pm-mq-maxh450 .orbit-reset{ top:calc(50% + 27px); min-height:38px; padding:0 10px 0 8px; font-size:11px; }
+
+/* 안내 말풍선·배너 — 미러 바 바로 아래, 미러 바가 작아진 만큼 위로 올라와 핸들을 가리지 않는다 */
+html.pm-mq-maxh450 .hint{ top:calc(var(--mirror-h, 84px) + 6px); padding:6px 11px; border-radius:11px; font-size:11.5px; line-height:1.35; transform:translate(-50%,0); }
+html.pm-mq-maxh450:not(.pm-mq-maxw759) .hint{ max-width:520px; }
+html.pm-mq-maxh450.pm-mq-maxw759 .hint,
+html.pm-mq-maxh450.pm-mq-maxw759 .hint.show{ transform:translateY(0); }
+html.pm-mq-maxh450 .banner{ top:calc(var(--mirror-h, 84px) + 6px); padding:6px 12px; font-size:12px; }
+html.pm-mq-maxh450 .toast{ font-size:13px; padding:9px 14px; border-radius:13px; }
+
+/* 좌측 기어 패널 */
+html.pm-mq-maxh450 .ctrl-panel{ top:calc(50px + var(--sa-t)); width:70px; padding:4px 5px; border-radius:14px; gap:4px; }
+html.pm-mq-maxh450 .speedo{ padding:0 0 3px; }
+html.pm-mq-maxh450 .speedo b{ font-size:19px; }
+html.pm-mq-maxh450 .speedo span{ font-size:8.5px; letter-spacing:.08em; margin-top:1px; }
+html.pm-mq-maxh450 .gears{ height:112px; gap:3px; }
+html.pm-mq-maxh450 .gear-letters{ gap:3px; }
+html.pm-mq-maxh450 .gear-let{ font-size:15px; border-radius:8px; }
+html.pm-mq-maxh450 .gear-rail{ flex:0 0 26px; width:26px; border-radius:9px; }
+html.pm-mq-maxh450 .gear-rail::before{ width:14px; border-radius:9px; }
+html.pm-mq-maxh450 .gear-knob{ width:28px; height:24px; border-radius:8px; }
+html.pm-mq-maxh450 .gear-knob::before{ left:4px; right:4px; top:5px; bottom:5px; }
+html.pm-mq-maxh450 .sensor{ grid-template-columns:repeat(3,7px); grid-template-rows:repeat(3,7px); gap:2px; margin-top:0; }
+html.pm-mq-maxh450 .sensor i{ width:7px; height:7px; }
+html.pm-mq-maxh450 .sensor .c{ width:9px; height:12px; }
+
+/* 하단 핸들·페달 */
+html.pm-mq-maxh450 .ctrl-main{ bottom:calc(3px + var(--sa-b)); padding-left:84px; }
+html.pm-mq-maxh450 .ctrl-main.swap{ padding-left:0; padding-right:84px; }
+html.pm-mq-maxh450 .wheel-box{ width:clamp(104px,min(calc(40 * var(--u-vw)),calc(30 * var(--u-vh))),150px); }
+html.pm-mq-maxh450 .wheel-pointer{ top:-4px; border-left-width:5px; border-right-width:5px; border-top-width:8px; }
+html.pm-mq-maxh450 .steer-read{ margin-top:0; }
+html.pm-mq-maxh450 .steer-read b{ font-size:11.5px; }
+html.pm-mq-maxh450 .steer-read span{ font-size:9px; }
+html.pm-mq-maxh450 .pedals{ gap:5px; padding-bottom:2px; }
+html.pm-mq-maxh450 .pedal{ border-radius:11px; padding-bottom:6px; font-size:10px; }
+html.pm-mq-maxh450 .pedal.brake{ width:clamp(64px,calc(15 * var(--u-vw)),84px); height:clamp(44px,calc(11.5 * var(--u-vh)),54px); }
+html.pm-mq-maxh450 .pedal.accel{ width:clamp(50px,calc(11.5 * var(--u-vw)),68px); height:clamp(74px,calc(20 * var(--u-vh)),96px); }
+html.pm-mq-maxh450 .pedal::before{ left:7px; right:7px; top:6px; }
+html.pm-mq-maxh450 .pedal.accel::after{ left:8px; right:8px; top:48%; bottom:20px; }
+
+/* 주차 공식 팁(접힘: 전구+말풍선, 펼침: 카드) */
+html.pm-mq-maxh450 .fm-bulb-ico{ width:40px; height:40px; font-size:20px; }
+html.pm-mq-maxh450 .fm-bubble{ height:24px; min-width:28px; padding:0 8px; font-size:11.5px; border-radius:9px 9px 4px 9px; margin-right:8px; }
+html.pm-mq-maxh450 .formula .fm-step span{ font-size:10.5px; line-height:1.32; }
+
+/* 430px 이하(아이폰 17·16 가로급) — 기어 패널과 핸들을 한 단계 더 조인다 */
+html.pm-mq-maxh430 .ctrl-panel{ top:calc(48px + var(--sa-t)); width:68px; }
+html.pm-mq-maxh430 .gears{ height:104px; }
+html.pm-mq-maxh430 .ctrl-main{ padding-left:82px; }
+html.pm-mq-maxh430 .ctrl-main.swap{ padding-left:0; padding-right:82px; }
+html.pm-mq-maxh430 .wheel-box{ width:clamp(100px,min(calc(40 * var(--u-vw)),calc(29.5 * var(--u-vh))),140px); }
+html.pm-mq-maxh430 .cam-fab{ width:44px; height:44px; top:calc(50% - 22px); }
+html.pm-mq-maxh430 .orbit-reset{ top:calc(50% + 25px); }
 </style>
 <script>(function(){
 try{
@@ -1004,7 +1087,7 @@ try{
   function set(k, v){ if(v) c.add('pm-mq-' + k); }
   set('minw760', lw >= 760); set('maxw480', lw <= 480); set('maxw759', lw <= 759);
   set('minw900', lw >= 900); set('minw900h620', lw >= 900 && lh <= 620); set('maxw899', lw <= 899);
-  set('maxw420', lw <= 420); set('maxh520', lh <= 520); set('minw900h520', lw >= 900 && lh <= 520);
+  set('maxw420', lw <= 420); set('maxh520', lh <= 520); set('maxh450', lh <= 450); set('maxh430', lh <= 430); set('minw900h520', lw >= 900 && lh <= 520);
   set('maxw340', lw <= 340); set('maxw360', lw <= 360); set('midtab', lw >= 540 && lw <= 980 && lh <= 960);
 }catch(e){}
 })();</script>
@@ -4882,7 +4965,7 @@ if(themeMQ){
 var FL = { on:false, pw:0, ph:0, dir:0 };
 var FL_TILT = { heldDir:0, since:0 };            /* 기기를 가로로 든 방향: 90(반시계로 돌림) / -90(시계로 돌림) / 0 */
 var AUTO_ROT = { on:false, dir:90, sign:0, landSince:0, portSince:0, flipSince:0 };  /* 뷰포트가 안 바뀌는 호스트용 자세 기반 자동 가로 */
-var MQ_KEYS = ['minw760','maxw480','maxw759','minw900','minw900h620','maxw899','maxw420','maxh520','minw900h520','maxw340','maxw360','midtab'];
+var MQ_KEYS = ['minw760','maxw480','maxw759','minw900','minw900h620','maxw899','maxw420','maxh520','maxh450','maxh430','minw900h520','maxw340','maxw360','midtab'];
 function mqState(k, w, h){
   switch(k){
     case 'minw760': return w >= 760;
@@ -4893,6 +4976,8 @@ function mqState(k, w, h){
     case 'maxw899': return w <= 899;
     case 'maxw420': return w <= 420;
     case 'maxh520': return h <= 520;
+    case 'maxh450': return h <= 450;
+    case 'maxh430': return h <= 430;
     case 'minw900h520': return w >= 900 && h <= 520;
     case 'maxw340': return w <= 340;
     case 'maxw360': return w <= 360;
@@ -4972,6 +5057,12 @@ try{ window.addEventListener('deviceorientation', function(e){ try{ onDeviceOrie
 function logicalSize(){
   if(FL.on) return {w:FL.ph, h:FL.pw};
   var p = physSize(); return {w:p.w, h:p.h};
+}
+/* 현재 논리 화면 기준 안전 영역(px) — html.pm-fl 회전 방향까지 반영된 --sa-* 값을 읽는다 */
+function safeInsets(){
+  var cs = getComputedStyle(document.documentElement);
+  function px(n){ var v = parseFloat(cs.getPropertyValue(n)); return (isFinite(v) && v > 0) ? v : 0; }
+  return {t:px('--sa-t'), r:px('--sa-r'), b:px('--sa-b'), l:px('--sa-l')};
 }
 function scrollActivePageTop(){
   try{
@@ -9438,6 +9529,8 @@ function layoutSurround(){
   if(!W || !H) return;
   var L = mirrorLayout();
   var gap = 4, pad = 8, HEAD = 30;
+  var sai = safeInsets();
+  var padL = sai.l + pad, padR = W - sai.r - pad, padT = sai.t + pad, padB = H - sai.b - pad;
   var mirrorR = {x:L.x0, y:L.topY, w:L.rearW + (L.sideW + L.gap)*2, h:L.rearH};
   mirrorR.r = mirrorR.x + mirrorR.w; mirrorR.b = mirrorR.y + mirrorR.h;
   var controls = [ckRectOf('.ctrl-panel'), ckRectOf('.wheel-box'), ckRectOf('.pedals')].filter(Boolean);
@@ -9465,7 +9558,7 @@ function layoutSurround(){
   var isPortrait = H >= W;
   var chosen = null;
   function svmFits(cd, size, hh){
-    if(cd.x < pad - 0.5 || cd.y < pad - 0.5 || cd.x + size > W - pad + 0.5 || cd.y + hh > H - pad + 0.5) return false;
+    if(cd.x < padL - 0.5 || cd.y < padT - 0.5 || cd.x + size > padR + 0.5 || cd.y + hh > padB + 0.5) return false;
     var box = {x:cd.x, y:cd.y, w:size, h:hh, r:cd.x + size, b:cd.y + hh};
     for(var j=0;j<blocks.length;j++){ if(ckRectOverlap(box, blocks[j], gap)) return false; }
     return true;
@@ -9476,36 +9569,37 @@ function layoutSurround(){
     var topY0 = mirrorR.y + mirrorR.h + pad;
     var topY1 = (hintR ? Math.max(topY0, hintR.b + pad) : topY0);
     if(banR) topY1 = Math.max(topY1, banR.b + pad);
+    var midX = (padL + padR)/2 - size/2;
     var cands = [];
-    cands.push({x: W - pad - size, y: topY0});
-    cands.push({x: pad, y: topY0});
+    cands.push({x: padR - size, y: topY0});
+    cands.push({x: padL, y: topY0});
     if(ped){ cands.push({x: ped.x - pad - size, y: topY0}); cands.push({x: ped.r + pad, y: topY0}); }
-    cands.push({x: W/2 - size/2, y: topY0});
+    cands.push({x: midX, y: topY0});
     if(topY1 > topY0 + 1){
-      cands.push({x: W - pad - size, y: topY1});
-      cands.push({x: pad, y: topY1});
+      cands.push({x: padR - size, y: topY1});
+      cands.push({x: padL, y: topY1});
       if(ped){ cands.push({x: ped.x - pad - size, y: topY1}); cands.push({x: ped.r + pad, y: topY1}); }
-      cands.push({x: W/2 - size/2, y: topY1});
+      cands.push({x: midX, y: topY1});
     }
-    if(pan) cands.push({x: (pan.x > W/2 ? pad : W - pad - size), y: pan.b + pad});
-    cands.push({x: W - pad - size, y: H - pad - hh});
-    cands.push({x: pad, y: H - pad - hh});
-    cands.push({x: W/2 - size/2, y: H - pad - hh});
+    if(pan) cands.push({x: (pan.x > W/2 ? padL : padR - size), y: pan.b + pad});
+    cands.push({x: padR - size, y: padB - hh});
+    cands.push({x: padL, y: padB - hh});
+    cands.push({x: midX, y: padB - hh});
     for(var i=0;i<cands.length;i++){
       if(svmFits(cands[i], size, hh)){ chosen = {x: cands[i].x, y: cands[i].y, size: size}; break; }
     }
     if(!chosen){
       /* 위 후보 자리가 모두 막혔을 때(힌트·시점 버튼·계기판 등) 화면 안의 빈 자리를 격자로 찾는다 */
-      var gridXs = [W - pad - size, pad, W/2 - size/2];
+      var gridXs = [padR - size, padL, midX];
       if(ped){ gridXs.push(ped.x - pad - size); gridXs.push(ped.r + pad); }
-      for(var gy = topY0; gy <= H - pad - hh + 0.5 && !chosen; gy += 8){
+      for(var gy = topY0; gy <= padB - hh + 0.5 && !chosen; gy += 8){
         for(var gi=0; gi<gridXs.length; gi++){
           if(svmFits({x: gridXs[gi], y: gy}, size, hh)){ chosen = {x: gridXs[gi], y: gy, size: size}; break; }
         }
       }
     }
   }
-  if(!chosen){ var fs = Math.round(baseSize * 0.5); chosen = {x: W - pad - fs, y: mirrorR.y + mirrorR.h + pad, size: fs}; }
+  if(!chosen){ var fs = Math.round(baseSize * 0.5); chosen = {x: padR - fs, y: mirrorR.y + mirrorR.h + pad, size: fs}; }
 
   /* ── 1인칭 대시보드 중앙 '내비게이션 자리' 배치 ──
      앞유리 아래 대시보드 중앙 박스(핸들과 페달 사이)에 딱 맞춘 크기로 넣되, 크기 배율을 반영하고
@@ -9526,15 +9620,15 @@ function layoutSurround(){
       var ns = Math.round(navSize * (1 - na * 0.08));
       if(ns < 44) break;
       var nh = ns + HEAD;
-      var yTop = cowlY + 2, yBot = Math.max(yTop, H - pad - nh);
-      var xCand = [clamp(navAnchorX, pad, Math.max(pad, W - pad - ns)), W/2 - ns/2, pad, W - pad - ns];
+      var yTop = cowlY + 2, yBot = Math.max(yTop, padB - nh);
+      var xCand = [clamp(navAnchorX, padL, Math.max(padL, padR - ns)), (padL + padR)/2 - ns/2, padL, padR - ns];
       if(wheelR) xCand.push(wheelR.r + gap, wheelR.x - gap - ns);
       if(pedR) xCand.push(pedR.x - gap - ns, pedR.r + gap);
       if(camR) xCand.push(camR.x - gap - ns);
       var yCand = [clamp(navAnchorY, Math.min(yTop, yBot), yBot), yTop, yBot];
       for(var yc = 0; yc < yCand.length && !navChose; yc++){
         for(var xc = 0; xc < xCand.length && !navChose; xc++){
-          var tx = clamp(xCand[xc], pad, Math.max(pad, W - pad - ns));
+          var tx = clamp(xCand[xc], padL, Math.max(padL, padR - ns));
           var ty = clamp(yCand[yc], yTop, yBot);
           if(svmFits({x: tx, y: ty}, ns, nh)) navChose = {x: tx, y: ty, size: ns};
         }
@@ -9543,7 +9637,7 @@ function layoutSurround(){
         /* 격자 탐색 — 대시보드 영역(앞유리 아래 ~ 화면 아래)의 빈 자리를 촘촘히 찾는다 */
         for(var gy2 = yTop; gy2 <= yBot + 0.5 && !navChose; gy2 += 6){
           for(var gx2 = 0; gx2 < xCand.length && !navChose; gx2++){
-            var tx2 = clamp(xCand[gx2], pad, Math.max(pad, W - pad - ns));
+            var tx2 = clamp(xCand[gx2], padL, Math.max(padL, padR - ns));
             if(svmFits({x: tx2, y: gy2}, ns, nh)) navChose = {x: tx2, y: gy2, size: ns};
           }
         }
@@ -9558,6 +9652,8 @@ function layoutSurround(){
       var bx = 2, by = 2;
       var cx2 = bx + cpos.x * Math.max(0, W - csz - bx * 2);
       var cy2 = by + cpos.y * Math.max(0, H - chh - by * 2);
+      cx2 = clamp(cx2, padL, Math.max(padL, padR - csz));
+      cy2 = clamp(cy2, padT, Math.max(padT, padB - chh));
       chosen = {x: cx2, y: cy2, size: csz};
     }
   }
@@ -9627,40 +9723,46 @@ function drawSvm(now){
 /* ───────────────────────── 룸미러 · 사이드미러 ───────────────────────── */
 function mirrorLayout(){
   var W = G.cssW;
-  var rearW = clamp(W*0.34, 148, 316);
-  var rearH = Math.round(rearW*0.30);
-  var sideW = clamp(W*0.12, 46, 102);
+  var cl = document.documentElement.classList, sai = safeInsets();
+  var compact = cl.contains('pm-mq-maxh450'), tight = cl.contains('pm-mq-maxh430');
+  /* 낮은 가로 화면(폰 가로·강제 가로)에서는 미러 바를 비례 축소해 중앙 주행 화면과 안내문구 자리를 넓힌다 */
+  var rearW, sideW, gap, ratio;
+  if(tight){ rearW = clamp(W*0.25, 140, 260); sideW = clamp(W*0.085, 44, 80); gap = 6; ratio = 0.27; }
+  else if(compact){ rearW = clamp(W*0.27, 148, 280); sideW = clamp(W*0.095, 46, 90); gap = 7; ratio = 0.28; }
+  else { rearW = clamp(W*0.34, 148, 316); sideW = clamp(W*0.12, 46, 102); gap = 8; ratio = 0.30; }
+  var rearH = Math.round(rearW*ratio);
   var sideH = Math.round(rearH*0.72);
-  var gap = 8;
   var totalW = rearW + (sideW + gap)*2;
-  var x0 = Math.round((W - totalW)/2);
+  /* 다이내믹 아일랜드·노치·홈 인디케이터 안전 영역 안으로 미러 바를 가둔다 */
+  var pad = 8;
+  var minX = sai.l + pad, maxX = W - sai.r - pad;
+  var x0 = Math.round(sai.l + ((W - sai.l - sai.r) - totalW)/2);
   // 세로 화면처럼 기어 패널이 거울 줄과 같은 높이에 있을 때는 패널을 피해 거울을 비켜 두고, 자리가 모자라면 비율을 줄인다
   var panel = document.querySelector('.ctrl-panel');
   if(panel){
     var pr = flRect(panel.getBoundingClientRect());
     if(pr.width > 0 && pr.right > 0){
-      var pad = 8;
       if((pr.left + pr.right)/2 < W/2){
         if(x0 < pr.right + pad) x0 = Math.round(pr.right + pad);
       } else {
         if(x0 + totalW > pr.left - pad) x0 = Math.round(pr.left - pad - totalW);
       }
-      if(x0 < pad || x0 + totalW > W - pad){
-        var avail = (x0 < pad) ? (pr.left - pad - pad) : (W - pad - pr.right - pad);
-        avail = Math.max(120, Math.min(avail, W - pad*2));
+      if(x0 < minX || x0 + totalW > maxX){
+        var avail = (x0 < minX) ? (pr.left - pad - minX) : (maxX - pr.right - pad);
+        avail = Math.max(120, Math.min(avail, maxX - minX));
         var k = Math.max(0.6, avail / totalW);
         rearW = Math.max(90, Math.floor(rearW * k));
-        rearH = Math.round(rearW * 0.30);
+        rearH = Math.round(rearW * ratio);
         sideW = Math.max(32, Math.floor(sideW * k));
         sideH = Math.round(rearH * 0.72);
         totalW = rearW + (sideW + gap)*2;
-        if(x0 < pad) x0 = pad;
-        else if(x0 + totalW > W - pad) x0 = Math.round(W - pad - totalW);
+        if(x0 < minX) x0 = minX;
+        else if(x0 + totalW > maxX) x0 = Math.round(maxX - totalW);
       }
     }
   }
   var hud = document.querySelector('.hud');
-  var topY = Math.round((hud ? flRect(hud.getBoundingClientRect()).bottom : 56) + 5);
+  var topY = Math.round((hud ? flRect(hud.getBoundingClientRect()).bottom : 56) + (compact ? 4 : 5));
   var mirrorW = rearW + (sideW + gap)*2;
   try{
     document.documentElement.style.setProperty('--mirror-top', topY + 'px');
@@ -11118,6 +11220,8 @@ function layoutFormula(){
   var W = G.cssW, H = G.cssH;
   if(!W || !H) return;
   var pad = 8;
+  var sai = safeInsets();
+  var padL = sai.l + pad, padR = W - sai.r - pad, padT = sai.t + pad, padB = H - sai.b - pad;
   var L = mirrorLayout();
   var mirrorR = { x:L.x0, y:L.topY, w:L.rearW + (L.sideW + L.gap)*2, h:L.rearH };
   mirrorR.r = mirrorR.x + mirrorR.w; mirrorR.b = mirrorR.y + mirrorR.h;
@@ -11130,7 +11234,7 @@ function layoutFormula(){
   var banR = ckRectOf('.banner.show');
   var svmR = (svmEl && !svmEl.classList.contains('hidden') && !svmEl.classList.contains('off')) ? ckRectOf('#svm') : null;
   var topBase = (hudR ? hudR.b : 56) + 6;
-  var leftCol = panR ? panR.r + 8 : pad;
+  var leftCol = panR ? panR.r + 8 : padL;
   var collapsed = el.classList.contains('collapsed');
   function overlaps(a, b, m){ return !!b && ckRectOverlap(a, b, m == null ? 4 : m); }
   function place(x, y){
@@ -11143,9 +11247,11 @@ function layoutFormula(){
     el.style.width = '';
     var cd = flRect(el.getBoundingClientRect());
     var cwd = cd.width || 88, chd = cd.height || 46;
-    var cx0 = W - pad - cwd;
+    var cx0 = padR - cwd;
     var cy0 = topBase;
     var cbox = { x:cx0, y:cy0, w:cwd, h:chd, r:cx0 + cwd, b:cy0 + chd };
+    /* 핸들·페달 바꾸기 설정으로 기어 패널이 오른쪽에 있으면 패널 왼쪽으로 비켜 놓는다 */
+    if(panR && overlaps(cbox, panR)){ cx0 = panR.x - 8 - cwd; cbox.x = cx0; cbox.r = cx0 + cwd; }
     /* 우측 사이드 미러와 겹치면 미러 줄 바로 아래로 (좁은 세로 화면) */
     if(overlaps(cbox, mirrorR)){ cy0 = mirrorR.b + 6; cbox.y = cy0; cbox.b = cy0 + chd; }
     /* 잠깐 뜨는 힌트·배너와 겹치면 그 아래로 */
@@ -11154,20 +11260,22 @@ function layoutFormula(){
     /* 3시 방향 시점 버튼과 겹치면 아래로, 그래도 겹치면 버튼 왼쪽으로 */
     if(overlaps(cbox, camR)){ cy0 = camR.b + 6; cbox.y = cy0; cbox.b = cy0 + chd; }
     if(overlaps(cbox, camR)){ cx0 = camR.x - 8 - cwd; }
-    cx0 = Math.max(pad, Math.min(cx0, W - pad - cwd));
-    cy0 = Math.max(pad, Math.min(cy0, H - pad - chd));
+    /* 왼쪽으로 비키지 못했으면 기어 패널 아래로 */
+    if(panR && overlaps(cbox, panR)){ cy0 = panR.b + 6; cbox.y = cy0; cbox.b = cy0 + chd; }
+    cx0 = Math.max(padL, Math.min(cx0, padR - cwd));
+    cy0 = Math.max(padT, Math.min(cy0, padB - chd));
     place(cx0, cy0);
     return;
   }
   /* ── 펼친 상태: 우측 상단에 right 정렬. 미러 줄·시점 버튼·조작계를 피해 배치 ── */
   var blockers = [mirrorR, hudR, panR, wheelR, pedR, camR, hintR, banR, svmR].filter(Boolean);
   function farFrom(b){ for(var j=0;j<blockers.length;j++){ if(ckRectOverlap(b, blockers[j], 4)) return false; } return true; }
-  function inBounds(b){ return b.x >= pad - 0.5 && b.y >= pad - 0.5 && b.r <= W - pad + 0.5 && b.b <= H - pad + 0.5; }
+  function inBounds(b){ return b.x >= padL - 0.5 && b.y >= padT - 0.5 && b.r <= padR + 0.5 && b.b <= padB + 0.5; }
   function tryTopRight(w){
     if(w < 118) return null;
     el.style.width = w + 'px';
     var h = el.offsetHeight || 200;
-    var x = W - pad - w;
+    var x = padR - w;
     var y = topBase;
     var box = { x:x, y:y, w:w, h:h, r:x + w, b:y + h };
     function pushDown(other){
@@ -11179,7 +11287,7 @@ function layoutFormula(){
     if(overlaps(box, camR)){
       /* 시점 버튼 왼쪽으로 비켜 배치 (우측 정렬 유지) */
       var xl = camR.x - 8 - w;
-      if(xl >= pad){
+      if(xl >= padL){
         var bl = { x:xl, y:y, w:w, h:h, r:xl + w, b:y + h };
         if(inBounds(bl) && farFrom(bl)) return bl;
       }
@@ -11188,12 +11296,12 @@ function layoutFormula(){
     if(inBounds(box) && farFrom(box)) return box;
     return null;
   }
-  var baseW = Math.min(W > H ? 312 : 250, W - pad*2);
+  var baseW = Math.min(W > H ? 312 : 250, padR - padL);
   function findExpanded(doCompact){
     el.classList.toggle('compact', !!doCompact);
     var c = null;
     var widths = [baseW];
-    var wider = Math.min(W - pad*2, Math.round(baseW * (W > H ? 1.0 : 1.14)));
+    var wider = Math.min(padR - padL, Math.round(baseW * (W > H ? 1.0 : 1.14)));
     if(wider > baseW) widths.push(wider);
     var narrower = Math.round(baseW * 0.86);
     if(narrower >= 150) widths.push(narrower);
@@ -11202,8 +11310,8 @@ function layoutFormula(){
     /* 우측 상단에 통째로 비는 자리가 없으면(가로 소형 화면·1인칭 SVM 등) 겹치지 않는 자리를 차례로 찾는다 */
     el.style.width = baseW + 'px';
     var hh = el.offsetHeight || 200;
-    var gxs = [W - pad - baseW, camR ? camR.x - 8 - baseW : W - pad - baseW, pedR ? pedR.x - 8 - baseW : W - pad - baseW, leftCol, pad, Math.round((W - baseW)/2)];
-    for(var gy = topBase; gy <= H - pad - hh + 0.5 && !c; gy += 8){
+    var gxs = [padR - baseW, camR ? camR.x - 8 - baseW : padR - baseW, pedR ? pedR.x - 8 - baseW : padR - baseW, leftCol, padL, Math.round((padL + padR)/2 - baseW/2)];
+    for(var gy = topBase; gy <= padB - hh + 0.5 && !c; gy += 8){
       for(var gi = 0; gi < gxs.length && !c; gi++){
         var gb = { x:gxs[gi], y:gy, w:baseW, h:hh, r:gxs[gi] + baseW, b:gy + hh };
         if(inBounds(gb) && farFrom(gb)) c = gb;
@@ -11222,9 +11330,9 @@ function layoutFormula(){
     el.classList.remove('compact');
     el.style.width = baseW + 'px';
     var hh2 = el.offsetHeight || 200;
-    var gxs2 = [W - pad - baseW, camR ? camR.x - 8 - baseW : W - pad - baseW, pedR ? pedR.x - 8 - baseW : W - pad - baseW, leftCol, pad, Math.round((W - baseW)/2)];
+    var gxs2 = [padR - baseW, camR ? camR.x - 8 - baseW : padR - baseW, pedR ? pedR.x - 8 - baseW : padR - baseW, leftCol, padL, Math.round((padL + padR)/2 - baseW/2)];
     var best = null;
-    for(var gy2 = topBase; gy2 <= H - pad - hh2 + 0.5; gy2 += 12){
+    for(var gy2 = topBase; gy2 <= padB - hh2 + 0.5; gy2 += 12){
       for(var gi2 = 0; gi2 < gxs2.length; gi2++){
         var bb = { x:gxs2[gi2], y:gy2, w:baseW, h:hh2, r:gxs2[gi2] + baseW, b:gy2 + hh2 };
         if(!inBounds(bb)) continue;
@@ -11239,7 +11347,7 @@ function layoutFormula(){
       }
     }
     chosen = best ? { x:best.x, y:best.y, w:baseW, h:hh2, r:best.x + baseW, b:best.y + hh2 }
-                  : { x:pad, y:mirrorR.b + 8, w:baseW, h:hh2, r:pad + baseW, b:mirrorR.b + 8 + hh2 };
+                  : { x:padL, y:mirrorR.b + 8, w:baseW, h:hh2, r:padL + baseW, b:mirrorR.b + 8 + hh2 };
   }
   el.style.width = Math.round(chosen.w) + 'px';
   place(chosen.x, chosen.y);
