@@ -373,10 +373,14 @@ html.pm-mq-minw760 .sit-tab{min-height:58px}
 #game.swap .orbit-reset{right:auto; left:calc(8px + env(safe-area-inset-left))}
 html.pm-mq-maxw360 .orbit-reset{padding:0 9px 0 8px; font-size:11px}
 
-html.pm-mq-maxw480 .hud{gap:5px}
-html.pm-mq-maxw480 .hud-timer{min-width:62px; padding:0 7px; font-size:22px}
-html.pm-mq-maxw480 .hud-btn.chip{padding:0 8px; font-size:11px; gap:0}
-html.pm-mq-maxw480 .hud-btn.chip b{display:none}
+html.pm-mq-maxw480 .hud{gap:4px}
+html.pm-mq-maxw480 .hud-timer{min-width:58px; padding:0 6px; font-size:21px}
+html.pm-mq-maxw480 .hud-btn.chip{flex-direction:column; padding:0 8px; font-size:10px; line-height:1.1; gap:1px}
+html.pm-mq-maxw480 .hud-btn.chip b{display:block; font-size:11.5px; letter-spacing:.01em; line-height:1.05}
+html.pm-mq-maxw360 .hud{gap:3px}
+html.pm-mq-maxw360 .hud-timer{min-width:52px; padding:0 5px; font-size:19px}
+html.pm-mq-maxw360 .hud-btn.chip{padding:0 6px; font-size:9.5px}
+html.pm-mq-maxw360 .hud-btn.chip b{font-size:11px; letter-spacing:0}
 
 
 .banner{position:absolute; left:50%; top:calc(var(--mirror-h, 104px) + 12px); transform:translate(-50%,-6px); z-index:4;
@@ -4813,6 +4817,12 @@ function saveSettings(){ storeJSON(slotKey('settings'), settings); }
 
 /* ── 예상 궤적 가이드 방향: off | rear | front | both ── */
 var GUIDE_MODES = ['off', 'rear', 'front', 'both'];
+/* 인게임 HUD 가이드 칩 클릭 순환: 전방만 → 후방만 → 전·후방 → 끄기 → (다시) 전방만 */
+var GUIDE_CYCLE = ['front', 'rear', 'both', 'off'];
+function nextGuideMode(m){
+  var i = GUIDE_CYCLE.indexOf(m);
+  return GUIDE_CYCLE[(i + 1) % GUIDE_CYCLE.length];
+}
 function guideMode(){
   var g = settings.guide;
   if(g === true) return 'both';
@@ -5103,6 +5113,7 @@ function applyI18n(){
   els = document.querySelectorAll('[data-i18n-title]');
   for(i=0;i<els.length;i++) els[i].setAttribute('title', t(els[i].getAttribute('data-i18n-title')));
   syncSegUI();
+  if(typeof updateGuideBtn === 'function') updateGuideBtn();
 }
 function applyLocale(){
   lang = settings.lang || 'ko';
@@ -10185,9 +10196,8 @@ $$('.gear-let', gearsEl).forEach(function(b){
   b.addEventListener('click', function(){ setGear(b.dataset.gear); });
 });
 $('#btnGuide').addEventListener('click', function(){
-  /* 게임 중 칩: 끄기 ↔ 마지막으로 고른 방향으로 빠르게 전환 */
-  var m = guideMode();
-  setGuideMode(m === 'off' ? (settings.guideLast || 'both') : 'off');
+  /* 게임 중 칩: 누를 때마다 전방만 → 후방만 → 전·후방 → 끄기 → 전방만 순환 */
+  setGuideMode(nextGuideMode(guideMode()));
 });
 function onGuideSegClick(e){
   var b = e.target.closest ? e.target.closest('.seg-btn') : null;
