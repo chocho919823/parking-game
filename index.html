@@ -1155,7 +1155,7 @@ html.pm-mq-maxh430 .orbit-reset{ top:calc(50% + 25px); }
 .road-res .road-score-wrap span{font-size:14px; font-weight:700; color:var(--muted)}
 .road-res .road-crit{flex-wrap:wrap; row-gap:6px}
 /* 1인칭 좌우 창문 시야 버튼 */
-.look-bar{position:absolute; z-index:8; right:calc(8px + var(--sa-r)); left:auto; top:calc(50% + 36px); display:flex; flex-direction:row; gap:5px; pointer-events:none}
+.look-bar{position:absolute; z-index:8; right:calc(8px + var(--sa-r)); left:auto; top:calc(50% + 70px); display:flex; flex-direction:row; gap:5px; pointer-events:none}
 .look-bar.hidden{display:none}
 .look-btn{pointer-events:auto; width:48px; min-height:44px; padding:4px 2px; border-radius:14px; border:1.5px solid rgba(255,255,255,.18); background:rgba(13,15,19,.8); color:#E7EDF5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font:700 9.5px/1 Pretendard,system-ui,sans-serif; cursor:pointer; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
 .look-btn svg{display:block; width:18px; height:18px}
@@ -1175,9 +1175,9 @@ html.pm-mq-maxh450 .road-nav .rn-nx b{font-size:11px}
 html.pm-mq-maxh450 .road-nav .rn-limit{width:24px; height:24px; border-width:3px}
 html.pm-mq-maxh450 .road-nav .rn-limit i{font-size:10px}
 html.pm-mq-maxh450 .road-nav .rn-score b{font-size:15px}
-html.pm-mq-maxh450 .look-bar{top:calc(50% + 27px); gap:4px}
+html.pm-mq-maxh450 .look-bar{top:calc(50% + 55px); gap:4px}
 html.pm-mq-maxh450 .look-btn{width:42px; min-height:38px; font-size:9px}
-html.pm-mq-maxh430 .look-bar{top:calc(50% + 25px)}
+html.pm-mq-maxh430 .look-bar{top:calc(50% + 53px)}
 
 </style>
 <script>(function(){
@@ -9193,8 +9193,11 @@ function drawOwnCar(c, now){
 }
 /* ───────────────────────── 1인칭 운전석 시점 (순수 Canvas 3D 원근 투영) ───────────────────────── */
 /* 1인칭 운전석 시야: 대시보드·본넷을 낮추고 눈높이를 조금 올려 전방 주차칸과 라인이 잘 보이게 한다 */
-var CK_EYE_Z = 1.34;      /* 운전석 눈높이 (m) */
+var CK_EYE_Z = 1.22;      /* 운전석 눈높이 (m) */
 var CK_PITCH_DEG = 2.0;   /* 전방을 내려다보는 각도 (도) */
+var CK_EYE_BACK = 0.11;  /* 1인칭 시점 눈 위치를 차 중심에서 뒤(운전석 헤드레스트 쪽)로 물린 비율 (차 길이 기준) */
+var CK_FOV_H_DEG = 58;    /* 정면 1인칭 가로 반화각 (도) — 앞유리 양옆 A필러와 좌우 앞좌석 창문이 함께 들어오는 화각 */
+var CK_FOV_V_MAX_DEG = 50; /* 정면 1인칭 세로 반화각 상한 (도) — 세로로 긴 화면에서 화각이 지나치게 벌어지지 않게 */
 function ckCowlZ(){ return vehicleId === 'sedan' ? 0.84 : 0.86; }      /* 카울(앞유리 하단) 높이 (m) */
 function ckHoodFrontZ(){ return vehicleId === 'sedan' ? 0.78 : 0.80; }  /* 본넷 선단 높이 (m) */
 var CK = { W:0, H:0, focal:600, cx:0, cy:0, horizon:0, near:0.14, ex:0, ey:0, ez:CK_EYE_Z,
@@ -9219,9 +9222,9 @@ function ckSetup(){
   var h = car.h + lookY, ch = Math.cos(h), sh = Math.sin(h);
   CK.W = W; CK.H = H; CK.ch = ch; CK.sh = sh; CK.mx = 1;
   var lookK0 = clamp(Math.abs(lookY) / LOOK_SIDE, 0, 1);
-  /* 운전석 눈 위치: 차 중심에서 왼쪽(운전석)으로 약간, 앞쪽으로 아주 조금, 눈높이 CK_EYE_Z
+  /* 운전석 눈 위치: 운전석(왼쪽)에서 헤드레스트 쪽으로 뒤로 물린 자리, 눈높이 CK_EYE_Z
      좌우 창문을 볼 때는 몸을 반대쪽으로 살짝 기울여 창틀·루프 레일이 화면에 함께 들어오게 한다 */
-  var offL = v.w * 0.235 + Math.sign(lookY) * 0.26 * lookK0, offF = v.l * 0.04;
+  var offL = v.w * 0.235 + Math.sign(lookY) * 0.26 * lookK0, offF = -v.l * CK_EYE_BACK;
   CK.ex = car.x + ch*offF + sh*offL;
   CK.ey = car.y + sh*offF - ch*offL;
   CK.ez = CK_EYE_Z;
@@ -9230,9 +9233,15 @@ function ckSetup(){
   var fovMul = (typeof fovFocalMul === 'function') ? fovFocalMul() : 1;   /* 카메라 시야: 작을수록 화각이 넓다 */
   var fV = (H/2) / Math.tan(rad(32)) * fovMul;
   var fH = (W/2) / Math.tan(rad(32.4)) * fovMul;
-  var focal = Math.min(fV, fH);
+  var focalSide = Math.min(fV, fH);
   /* 세로로 긴 폰 화면에서만 최소 초점 거리를 둔다 — 가로 화면에서는 화각이 지나치게 좁아지지 않게
      세로 화각 기준(fV)을 그대로 써서 주변 차량과 차선이 넓게 보이도록 한다 */
+  if(H >= W && focalSide < W * 0.9 * fovMul) focalSide = W * 0.9 * fovMul;
+  /* 정면(0°) 시야: 가로 반화각 CK_FOV_H_DEG까지 넓혀 앞유리 양옆 A필러와 좌우 앞좌석 창문·사이드미러가 함께 들어오게 한다.
+     좌우 창문으로 고개를 돌릴수록 기존 화각으로 부드럽게 돌아온다 */
+  var focalWide = Math.max((W/2) / Math.tan(rad(CK_FOV_H_DEG)), (H/2) / Math.tan(rad(CK_FOV_V_MAX_DEG))) * fovMul;
+  var kf = lookK0 * lookK0 * (3 - 2 * lookK0);
+  var focal = focalWide + (focalSide - focalWide) * kf;
   if(H >= W && focal < W * 0.9 * fovMul) focal = W * 0.9 * fovMul;
   CK.focal = focal;
   CK.cx = W/2; CK.cy = H/2;
@@ -10463,87 +10472,6 @@ function ckDrawHood(c){
   }
   c.restore();
 }
-function ckDrawCockpitFrame(c){
-  if(typeof lookActive === 'function' && lookActive()) return;   /* 좌우 창문 시야에서는 3D 내부 프레임(lookDrawInterior)이 대신 그린다 */
-  var W = CK.W, H = CK.H, v = VEHICLES[vehicleId];
-  var cowlF = v.l * 0.27, hwC = v.w * 0.452, zC = ckCowlZ();
-  var topY = Math.max(42, H * 0.062);
-  var pC = ckCarProj(cowlF, 0, zC), pL = ckCarProj(cowlF, hwC, zC), pR = ckCarProj(cowlF, -hwC, zC);
-  var cowlY = pC ? clamp(pC.y, H * 0.36, H * 0.86) : H * 0.68;
-  var lx = pL ? clamp(pL.x, W * 0.04, W * 0.60) : W * 0.30;
-  var rx = pR ? clamp(pR.x, W * 0.40, W * 0.965) : W * 0.90;
-  var topL = {x: W * 0.115, y: topY}, topR = {x: W * 0.885, y: topY};
-
-  /* 상단 헤드라이너 */
-  c.save();
-  var gh = c.createLinearGradient(0, 0, 0, topY + 16);
-  gh.addColorStop(0, '#06080B'); gh.addColorStop(0.7, '#11151B'); gh.addColorStop(1, '#1B2029');
-  c.fillStyle = gh;
-  c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, topY + 4);
-  c.quadraticCurveTo(W * 0.5, topY + 22, 0, topY + 4); c.closePath(); c.fill();
-  c.restore();
-
-  /* 좌우 A필러 */
-  function pillar(left){
-    var tx = left ? topL.x : topR.x;
-    var bx = left ? lx : rx;
-    c.save();
-    var g = c.createLinearGradient(left ? 0 : W, 0, left ? bx : bx, cowlY);
-    g.addColorStop(0, '#080A0E'); g.addColorStop(0.55, '#151A21'); g.addColorStop(1, '#0C0F14');
-    c.fillStyle = g;
-    c.beginPath();
-    c.moveTo(left ? -2 : W + 2, topY - 6);
-    c.lineTo(tx, topY);
-    c.quadraticCurveTo((tx + bx)/2 + (left ? 12 : -12), (topY + cowlY)/2, bx, cowlY + 8);
-    c.lineTo(left ? -2 : W + 2, cowlY + 30);
-    c.closePath(); c.fill();
-    /* 안쪽 하이라이트 */
-    c.strokeStyle = 'rgba(190,210,235,.18)'; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(tx, topY);
-    c.quadraticCurveTo((tx + bx)/2 + (left ? 12 : -12), (topY + cowlY)/2, bx, cowlY + 8);
-    c.stroke();
-    c.restore();
-  }
-  pillar(true); pillar(false);
-
-  /* 대시보드 상단 */
-  c.save();
-  var gd = c.createLinearGradient(0, cowlY - 14, 0, H);
-  gd.addColorStop(0, '#2A303A'); gd.addColorStop(0.10, '#1A1F27'); gd.addColorStop(0.45, '#0F1319'); gd.addColorStop(1, '#05070A');
-  c.fillStyle = gd;
-  c.beginPath();
-  c.moveTo(-2, cowlY - 2);
-  c.quadraticCurveTo(W * 0.5, cowlY - 24, W + 2, cowlY - 2);
-  c.lineTo(W + 2, H + 2); c.lineTo(-2, H + 2); c.closePath(); c.fill();
-  /* 앞유리 반사 하이라이트 */
-  c.strokeStyle = 'rgba(185,210,240,.24)'; c.lineWidth = 2;
-  c.beginPath(); c.moveTo(0, cowlY - 2); c.quadraticCurveTo(W * 0.5, cowlY - 24, W, cowlY - 2); c.stroke();
-  var dashH = H - cowlY;
-  if(dashH > 46){
-    /* 대시보드 패널 라인 */
-    c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(0, cowlY + dashH * 0.30); c.quadraticCurveTo(W * 0.5, cowlY + dashH * 0.20, W, cowlY + dashH * 0.30); c.stroke();
-    /* 계기판 혹 (운전석 쪽) */
-    var bx = W * 0.21, by = cowlY + dashH * 0.36, bw = Math.min(W * 0.36, 320), bh = dashH * 0.34;
-    var bg2 = c.createLinearGradient(0, by - bh/2, 0, by + bh/2);
-    bg2.addColorStop(0, '#262C36'); bg2.addColorStop(0.5, '#12161C'); bg2.addColorStop(1, '#090B0F');
-    c.fillStyle = bg2;
-    roundRectPath(c, bx - bw/2, by - bh/2, bw, bh, Math.min(bh * 0.42, 26)); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.09)'; c.lineWidth = 1.4; c.stroke();
-    /* 센터 디스플레이 (은은한 앰비언트) */
-    var sw = Math.min(W * 0.22, 250), sh = dashH * 0.42;
-    var sx = W * 0.56 - sw/2, sy = cowlY + dashH * 0.20;
-    var sg = c.createLinearGradient(sx, sy, sx, sy + sh);
-    sg.addColorStop(0, '#0E1824'); sg.addColorStop(1, '#070C12');
-    c.fillStyle = sg;
-    roundRectPath(c, sx, sy, sw, sh, 9); c.fill();
-    c.strokeStyle = 'rgba(120,190,255,.20)'; c.lineWidth = 1.4; c.stroke();
-    c.strokeStyle = 'rgba(110,200,255,.28)'; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(sx + sw * 0.12, sy + sh * 0.36); c.lineTo(sx + sw * 0.88, sy + sh * 0.36); c.stroke();
-    c.beginPath(); c.moveTo(sx + sw * 0.12, sy + sh * 0.58); c.lineTo(sx + sw * 0.62, sy + sh * 0.58); c.stroke();
-  }
-  c.restore();
-}
 function renderCockpit(now, shx, shy){
   var W = G.cssW, H = G.cssH, c = ctx;
   ckSetup();
@@ -10554,8 +10482,8 @@ function renderCockpit(now, shx, shy){
   if(!drawCockpitObjects3D(c, G.cssW, G.cssH, 'main')) ckDrawObjects(c, now);
   ckDrawPillars3D(c);
   ckDrawHood(c);
-  if(typeof lookActive === 'function' && lookActive() && typeof lookDrawInterior === 'function') lookDrawInterior(c);
-  ckDrawCockpitFrame(c);
+  /* 정면(0°)부터 좌우 창문 프레임·대시보드까지 3D 내부 프레임으로 일원화 — 각도에 따라 2D/3D 프레임이 끊기지 않는다 */
+  if(typeof lookDrawInterior === 'function') lookDrawInterior(c);
   c.restore();
   drawMirrors(now);
   /* 비네트 */
@@ -10661,7 +10589,7 @@ function ckRectOverlap(a, b, m){
   m = m || 0;
   return !(a.r <= b.x - m || b.r <= a.x - m || a.b <= b.y - m || b.b <= a.y - m);
 }
-/* 1인칭 대시보드 윗선(앞유리 하단)의 화면 y좌표 — ckDrawCockpitFrame의 cowlY와 같은 식 */
+/* 1인칭 대시보드 윗선(앞유리 하단)의 화면 y좌표 — 3D 대시보드 카울(ckSetup 기준)을 투영한 값 */
 function ckCowlY(){
   try{
     var W = G.cssW || window.innerWidth, H = G.cssH || window.innerHeight;
@@ -14143,9 +14071,6 @@ function renderRoadPage(){
 var LOOK_MAX = rad(75);
 var LOOK_SIDE = rad(72);
 G.lookYaw = 0; G.lookTarget = 0; G.lookDrag = false;
-function lookActive(){
-  return Math.abs(G.lookYaw || 0) > 0.075;
-}
 function lookSnap(a){
   var best = 0, bd = Math.abs(a);
   if(Math.abs(a + LOOK_SIDE) < bd){ best = -LOOK_SIDE; bd = Math.abs(a + LOOK_SIDE); }
@@ -14188,7 +14113,9 @@ function lookDrawInterior(c){
   var hw = v.w / 2;
   /* 실내 도어 카드 윗선(창틀 하단)은 차체 바깥 벨트라인보다 높다 — 좌우 창문 시야에서 창틀이 화면에 들어오도록 보정 */
   var zBelt = Math.min(CK_EYE_Z - 0.25, (cab.baseY || (v.w < 1.65 ? 0.726 : (vehicleId === 'suv' ? 0.90 : 0.838))) + 0.22);
-  var zRoof = cab.roofZ || 1.47;
+  /* 헤드라이너·필러 윗선은 실제 지붕 높이보다 조금 높게 그린다 — 정면에서 앞유리·창문 위쪽이 지붕에
+     지나치게 가리지 않고 루프 레일과 창틀이 자연스럽게 화면에 들어오도록 */
+  var zRoof = (cab.roofZ || 1.47) + 0.13;
   var fA0 = cab.xFrontB || (v.l * 0.195);
   var fA1 = cab.xFrontT || (v.l * 0.057);
   var fB = (cab.pillars && cab.pillars[0] != null) ? cab.pillars[0] : -0.22;
@@ -14203,19 +14130,51 @@ function lookDrawInterior(c){
     for(var i = 0; i < pts.length; i++) arr.push(wp(pts[i][0], pts[i][1], pts[i][2]));
     return ckFillPoly(c, arr, fill, stroke, lw);
   }
-  // 대시보드 (차 실내 앞쪽 전폭)
-  var cowlF = v.l * 0.27, hwD = v.w * 0.475, zD = ckCowlZ() + 0.025;
-  poly([[cowlF + 0.02, hwD, zD], [cowlF + 0.02, -hwD, zD], [cowlF - 0.44, -hwD * 0.97, zD], [cowlF - 0.44, hwD * 0.97, zD]], '#252D38', 'rgba(160,180,205,.35)', 1.2);
-  poly([[cowlF - 0.44, hwD * 0.97, zD], [cowlF - 0.44, -hwD * 0.97, zD], [cowlF - 0.44, -hwD * 0.97, zD - 0.85], [cowlF - 0.44, hwD * 0.97, zD - 0.85]], '#070A0E');
-  // 루프 헤드라이너(양쪽 공통)
+  /* 위→아래 그라데이션 3D 쿼드 (pts[0]=왼쪽 위, pts[3]=왼쪽 아래) */
+  function gradQuad(pts, cTop, cBot, stroke, lw){
+    var arr = [];
+    for(var i = 0; i < pts.length; i++){ var q = ckCarPoint(pts[i][0], pts[i][1], pts[i][2]); arr.push({ x: q.x, y: q.y, z: pts[i][2] }); }
+    if(!ckPathWorld(c, arr)) return false;
+    var p0 = ckP(arr[0].x, arr[0].y, arr[0].z), p3 = ckP(arr[3].x, arr[3].y, arr[3].z);
+    var yT = p0 ? p0.y : 0, yB = p3 ? p3.y : CK.H;
+    if(Math.abs(yB - yT) < 2){ c.fillStyle = cBot; }
+    else {
+      var g = c.createLinearGradient(0, yT, 0, yB);
+      g.addColorStop(0, cTop); g.addColorStop(0.5, cTop); g.addColorStop(1, cBot);
+      c.fillStyle = g;
+    }
+    c.fill();
+    if(stroke){ c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); }
+    return true;
+  }
+  // ── 대시보드 (차 실내 앞쪽 전폭) ──
+  var cowlF = v.l * 0.27, hwD = hw * 0.985, zD = ckCowlZ() + 0.025;
+  var dashBack = cowlF - 0.46;
+  // 윗면 — 카울(앞) 쪽은 밝게, 운전석(뒤) 쪽은 어둡게
+  gradQuad([[dashBack, hwD, zD], [cowlF + 0.02, hwD, zD], [cowlF + 0.02, -hwD, zD], [dashBack, -hwD, zD]], '#3E4A5A', '#222933', 'rgba(175,196,224,.42)', 1.2);
+  // 앞면 — 아래로 갈수록 어두워지는 그라데이션 (화면 아래 끝까지 채운다)
+  gradQuad([[dashBack, hwD, zD], [dashBack, -hwD, zD], [dashBack, -hwD, zD - 2.6], [dashBack, hwD, zD - 2.6]], '#2A3340', '#05070A', null);
+  // 상단 가로 트림 스트립
+  gradQuad([[dashBack, hwD, zD - 0.04], [dashBack, -hwD, zD - 0.04], [dashBack, -hwD, zD - 0.078], [dashBack, hwD, zD - 0.078]], 'rgba(94,110,132,.9)', 'rgba(42,50,63,.9)', null);
+  // 계기판 후드 (운전석 앞 — 핸들 뒤에 살짝 솟은 형태)
+  var eS = v.w * 0.235;
+  var bL = eS + 0.26, bR = Math.max(-hwD + 0.06, eS - 0.30), bF0 = dashBack + 0.04, bF1 = cowlF - 0.07;
+  gradQuad([[bL, bF1, zD + 0.075], [bL, bF0, zD + 0.075], [bR, bF0, zD + 0.01], [bR, bF1, zD + 0.075]], '#313B4A', '#1B222C', 'rgba(170,190,215,.35)', 1.1);
+  gradQuad([[bL, bF0, zD + 0.075], [bL, bF0, zD], [bR, bF0, zD], [bR, bF0, zD + 0.01]], '#0B0E13', '#070A0E', null);
+  // 센터 디스플레이 (대시보드 중앙)
+  var dcW = 0.16 * (v.w / 1.8), dcT = zD - 0.115, dcB = zD - 0.37;
+  gradQuad([[dashBack, dcW, dcT], [dashBack, -dcW, dcT], [dashBack, -dcW, dcB], [dashBack, dcW, dcB]], '#15273A', '#070C13', 'rgba(120,190,255,.34)', 1.3);
+  poly([[dashBack, dcW * 0.78, dcT - 0.065], [dashBack, -dcW * 0.78, dcT - 0.065], [dashBack, -dcW * 0.78, dcT - 0.09], [dashBack, dcW * 0.78, dcT - 0.09]], 'rgba(118,200,255,.5)');
+  poly([[dashBack, dcW * 0.30, dcT - 0.145], [dashBack, -dcW * 0.78, dcT - 0.145], [dashBack, -dcW * 0.78, dcT - 0.17], [dashBack, dcW * 0.30, dcT - 0.17]], 'rgba(118,200,255,.32)');
+  // ── 루프 헤드라이너(양쪽 공통) ──
   poly([[fA1, sRoof, zRoof + 0.012], [fA1, -sRoof, zRoof + 0.012], [fDt - 0.22, -sRoof, zRoof + 0.012], [fDt - 0.22, sRoof, zRoof + 0.012]], '#0E141B', 'rgba(150,170,195,.22)', 1.0);
   for(var side = 1; side >= -1; side -= 2){
     var sb = side * sBelt, sr = side * sRoof;
-    // 도어 패널 (창 아래) — 위/아래 두 톤
-    poly([[fD, sb, zBelt - 0.06], [fA0, sb, zBelt - 0.06], [fA0 - 0.06, sb * 0.994, 0.52], [fD, sb * 0.994, 0.52]], '#1D242D');
-    poly([[fD, sb * 0.994, 0.52], [fA0 - 0.06, sb * 0.994, 0.52], [fA0 - 0.10, sb * 0.99, 0.0], [fD, sb * 0.99, 0.0]], '#12171D');
+    // 도어 패널 (창 아래) — 위/아래 두 톤, 그라데이션
+    gradQuad([[fD, sb, zBelt - 0.06], [fA0, sb, zBelt - 0.06], [fA0 - 0.06, sb * 0.994, 0.52], [fD, sb * 0.994, 0.52]], '#252E3B', '#1A212B', null);
+    gradQuad([[fD, sb * 0.994, 0.52], [fA0 - 0.06, sb * 0.994, 0.52], [fA0 - 0.10, sb * 0.99, 0.0], [fD, sb * 0.99, 0.0]], '#141A22', '#0A0D12', null);
     // 도어 상단 트림(벨트라인 · 창틀 하단) — 밝은 트림 + 고무 몰딩
-    poly([[fD, sb, zBelt], [fA0, sb, zBelt], [fA0 - 0.015, sb * 0.993, zBelt - 0.062], [fD, sb * 0.993, zBelt - 0.062]], '#3C4654', 'rgba(190,210,235,.35)', 1.0);
+    poly([[fD, sb, zBelt], [fA0, sb, zBelt], [fA0 - 0.015, sb * 0.993, zBelt - 0.062], [fD, sb * 0.993, zBelt - 0.062]], '#404B5A', 'rgba(195,214,238,.4)', 1.0);
     // 창문 유리 옅은 반사
     poly([[fA1, sr, zRoof], [fB - pw, sr, zRoof], [fB - pw, sb, zBelt], [fA0, sb, zBelt]], 'rgba(150,195,240,0.08)');
     // A필러 (앞유리 기둥)
@@ -14227,19 +14186,24 @@ function lookDrawInterior(c){
     // 창틀 상단 레일
     poly([[fA1, sr, zRoof], [fDt, sr, zRoof], [fDt, sr * 0.9, zRoof + 0.022], [fA1, sr * 0.9, zRoof + 0.022]], '#1A212B', 'rgba(150,170,195,.3)', 1.0);
   }
-  // 사이드미러(창문 밖) — 좌우로 많이 돌렸을 때만
-  if(Math.abs(G.lookYaw || 0) > 0.25){
-    for(var sd = 1; sd >= -1; sd -= 2){
-      var mf = v.l * 0.16, ms = sd * (hw + 0.16), mz = 1.0;
-      var mp = ckCarProj(mf, ms, mz);
-      if(!mp || mp.z < 0.55 || mp.x < -40 || mp.x > CK.W + 40) continue;
-      var rr = clamp(0.075 * CK.focal / mp.z, 6, 70);
-      c.save();
-      c.fillStyle = '#12161C'; roundRectPath(c, mp.x - rr * 1.25, mp.y - rr * 0.78, rr * 2.5, rr * 1.56, rr * 0.42); c.fill();
-      c.fillStyle = 'rgba(150,180,214,.5)'; roundRectPath(c, mp.x - rr * 1.05, mp.y - rr * 0.6, rr * 2.1, rr * 1.2, rr * 0.3); c.fill();
-      c.strokeStyle = 'rgba(175,195,220,.4)'; c.lineWidth = 1.2; roundRectPath(c, mp.x - rr * 1.25, mp.y - rr * 0.78, rr * 2.5, rr * 1.56, rr * 0.42); c.stroke();
-      c.restore();
+  // 사이드미러(창문 밖) — 정면에서도 좌우 창문 아래쪽에 보인다
+  for(var sd = 1; sd >= -1; sd -= 2){
+    var mf = v.l * 0.16, ms = sd * (hw + 0.16), mz = 1.0;
+    var mp = ckCarProj(mf, ms, mz);
+    if(!mp || mp.z < 0.55 || mp.x < -40 || mp.x > CK.W + 40) continue;
+    var mBase = ckCarProj(mf, sd * (hw + 0.02), mz - 0.075);
+    var rr = clamp(0.085 * CK.focal / mp.z, 7, 80);
+    c.save();
+    if(mBase){
+      c.strokeStyle = 'rgba(14,18,24,.95)'; c.lineWidth = Math.max(2, rr * 0.34); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(mBase.x, mBase.y); c.lineTo(mp.x - (mp.x - mBase.x) * 0.25, mp.y + rr * 0.55); c.stroke();
     }
+    c.fillStyle = '#12161C'; roundRectPath(c, mp.x - rr * 1.28, mp.y - rr * 0.80, rr * 2.56, rr * 1.60, rr * 0.42); c.fill();
+    var mg = c.createLinearGradient(mp.x, mp.y - rr * 0.6, mp.x, mp.y + rr * 0.6);
+    mg.addColorStop(0, 'rgba(176,205,236,.62)'); mg.addColorStop(0.55, 'rgba(132,166,204,.46)'); mg.addColorStop(1, 'rgba(92,120,156,.42)');
+    c.fillStyle = mg; roundRectPath(c, mp.x - rr * 1.06, mp.y - rr * 0.60, rr * 2.12, rr * 1.20, rr * 0.30); c.fill();
+    c.strokeStyle = 'rgba(178,198,224,.42)'; c.lineWidth = 1.2; roundRectPath(c, mp.x - rr * 1.28, mp.y - rr * 0.80, rr * 2.56, rr * 1.60, rr * 0.42); c.stroke();
+    c.restore();
   }
 }
 /* ── 좌우 시야 조작: 드래그·창문 영역 탭·버튼·키보드 ─────────────────────── */
