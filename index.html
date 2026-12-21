@@ -2527,8 +2527,11 @@ function buildCarMesh(type, lod){
   }
   function capPlateUV(dir, pl, off){
     var x = dir*hl + dir*off, h = pl.hw, z0 = pl.z0, z1 = pl.z1;
-    if(dir > 0) mb.flatQuadUV([x,h,z1], [x,-h,z1], [x,-h,z0], [x,h,z0], 7, [[0,0],[1,0],[1,1],[0,1]]);
-    else        mb.flatQuadUV([x,-h,z1], [x,h,z1], [x,h,z0], [x,-h,z0], 7, [[0,0],[1,0],[1,1],[0,1]]);
+    /* v24: 차량 로컬 +y가 왼쪽(+) — 인게임 추격/1인칭에서 앞·뒤 번호판 모두 정방향(글자 좌우 정상)이 되도록
+       UV(0,0)=그림 왼쪽 위를 보고 있는 사람 기준 왼쪽 위 꼭짓점에 붙인다.
+       (쇼룸은 drawInstance에 left=[0,-1,0]을 넘겨 같은 기준을 쓴다.) */
+    if(dir > 0) mb.flatQuadUV([x,h,z1], [x,-h,z1], [x,-h,z0], [x,h,z0], 7, [[1,0],[0,0],[0,1],[1,1]]);
+    else        mb.flatQuadUV([x,-h,z1], [x,h,z1], [x,h,z0], [x,-h,z0], 7, [[1,0],[0,0],[0,1],[1,1]]);
   }
   /* 캡 모서리(플랜 챔퍼면)를 감싸는 랩어라운드 스트립 */
   function wrapSide(dir, frac, z0, z1, mat, off){
@@ -3850,9 +3853,11 @@ function drawShowroomGL(targetCtx, pw, ph, opts){
       drawInstance(sm, [0.04, 0.05, 0.012], [1,0,0], [0,1,0], [(sp.hl + 0.42)*shs, (sp.hw + 0.40)*shs, 1], paint, null);
     }
     gl.depthMask(true);
-    /* 차체 */
+    /* 차체 — 인게임(renderPersp)과 같은 좌우 기준: 로컬 +y(차 왼쪽) → 월드 -y (좌우 반전 배치이므로 이 차체만 CCW 앞면으로 그린다) */
     var m = carMesh(sp.id, opts.lod || 'hi');
-    drawInstance(m, [0,0,0], [1,0,0], [0,1,0], [1,1,1], paint, sp);
+    gl.frontFace(gl.CCW);
+    drawInstance(m, [0,0,0], [1,0,0], [0,-1,0], [1,1,1], paint, sp);
+    gl.frontFace(gl.CW);
 
     if(targetCtx){
       targetCtx.save();
@@ -15762,7 +15767,8 @@ function ckDrawGantry3D(c, g){
   /* 흰 테두리 */
   ckFillPoly(c, [WP(-signW/2 + 0.06, zBot + 0.06), WP(signW/2 - 0.06, zBot + 0.06), WP(signW/2 - 0.06, zTop - 0.06), WP(-signW/2 + 0.06, zTop - 0.06)],
     null, day ? 'rgba(236,244,255,.92)' : 'rgba(190,208,236,.86)', 1.8);
-  var avx = (pR.x - p0.x) * sxSign / 100, avy = (pR.y - p0.y) * sxSign / 100;
+  /* v24: pR은 화면 오른쪽(+x) 끝점 — 예전에는 sxSign(-1)을 한 번 더 곱해 가로가 뒤집혀 글씨가 거울상으로 그려졌다 */
+  var avx = (pR.x - p0.x) / 100, avy = (pR.y - p0.y) / 100;
   var m10 = (pd.x - p0.x) / 100, m11 = (pd.y - p0.y) / 100;
   if(Math.abs(avx) + Math.abs(avy) < 1e-5) return;
   c.save();
@@ -17096,13 +17102,26 @@ function lookDrawInterior(c){
 
   /* ── 7. 룸미러 · 사이드미러 (실제 3D 위치 + 실시간 미러 화면) ── */
   var mirrorJobs = [];
-  var rmS = v.w * 0.125, rmF = 0.205;
-  var rmHW = isSuv ? 0.170 : (isLight ? 0.140 : 0.155), rmHH = isSuv ? 0.058 : (isLight ? 0.048 : 0.052);
-  /* 룸미러 본체 윗면을 루프 헤드라이너 바로 아래까지 바짝 올린다 — 정면 도로·주차칸 시야를 가리지 않게.
-     단 화면 상단 HUD(타이틀·미션 배지)보다 위로는 올리지 않는다(세로·가로·폴드 화면과 차종별 루프 높이에 맞춰 자동 보정). */
-  var rmZ = (function(){
-    var uM = rmS / sRoof;
-    var rmTopMax = zHead + 0.024 * (1 - uM*uM) - 0.004;   /* 헤드라이너 안쪽 면에 밀착하는 최고 높이 */
+  var rmS0 = v.w * 0.125, rmF = 0.205;
+  var rmHW0 = isSuv ? 0.170 : (isLight ? 0.140 : 0.155), rmHH0 = isSuv ? 0.058 : (isLight ? 0.048 : 0.052);
+  /* v24 룸미러 배치 — 정면 도로·주차칸 시야를 가리지 않게 앞유리 상단에 바짝 붙이고 가로 가운데로 정렬한다.
+     · 세로: 루프 헤드라이너 안쪽 면에 밀착(rmTopMax). 단 상단 HUD(타이틀·미션 배지·시점 버튼)보다 위로는 올리지 않는다(rmTopSafe).
+     · 가로: 화면 가운데 정렬을 기본으로 하고, 도로 내비(#roadNav)·계기 패널(.ctrl-panel)과 세로로 겹치면
+       v23처럼 아래로 내리지 않고 좌우로 비켜 보이게 한다. 패널 사이가 좁으면 그 자리에서 살짝 줄여 넣는다.
+       (v23까지는 roadNav와 겹칠 때 safeY=roadNav.bottom+6으로 미러를 내려 보내 — 좁은 화면·높은 시야 배율에서
+        룸미러가 화면 한가운데로 내려와 전방을 가렸다.) */
+  var rmPlace = (function(){
+    var Wc = CK.W || G.cssW || 390, Hc = CK.H || G.cssH || 844;
+    var fovMulM = (typeof fovFocalMul === 'function') ? fovFocalMul() : 1;
+    var focalM = Math.max((Wc/2) / Math.tan(rad(CK_FOV_H_DEG)), (Hc/2) / Math.tan(rad(CK_FOV_V_MAX_DEG))) * fovMulM;
+    if(Hc >= Wc && focalM < Wc * 0.9 * fovMulM) focalM = Wc * 0.9 * fovMulM;
+    var pitchM = rad(CK_PITCH_DEG), cpM = Math.cos(pitchM), spM = Math.sin(pitchM);
+    var alongM = rmF - (-v.l * CK_EYE_BACK);
+    var eyeS = v.w * 0.235;                          /* 정면 시선의 운전석 눈 좌우 위치 (ckSetup의 offL) */
+    var gap = 6;
+    function projX(sM){ return Wc/2 + (eyeS - sM) * focalM / alongM; }
+    function projY(z){ var dz = z - CK_EYE_Z; return Hc/2 - ((alongM*spM + dz*cpM) / (alongM*cpM - dz*spM)) * focalM; }
+    /* (1) 상단 안전선 — HUD·미션 배지 바로 아래 */
     var safeY = 0;
     try{
       var hudElM = document.querySelector('.hud');
@@ -17114,45 +17133,97 @@ function lookDrawInterior(c){
       }
     }catch(e){}
     safeY += document.documentElement.classList.contains('pm-mq-maxh450') ? 6 : 10;
-    var Wc = CK.W || G.cssW || 390, Hc = CK.H || G.cssH || 844;
-    var fovMulM = (typeof fovFocalMul === 'function') ? fovFocalMul() : 1;
-    var focalM = Math.max((Wc/2) / Math.tan(rad(CK_FOV_H_DEG)), (Hc/2) / Math.tan(rad(CK_FOV_V_MAX_DEG))) * fovMulM;
-    if(Hc >= Wc && focalM < Wc * 0.9 * fovMulM) focalM = Wc * 0.9 * fovMulM;
-    var pitchM = rad(CK_PITCH_DEG), cpM = Math.cos(pitchM), spM = Math.sin(pitchM);
-    var alongM = rmF - (-v.l * CK_EYE_BACK);
-    /* 세로 도로주행처럼 우측 내비 패널이 룸미러 자리를 덮는 화면: 패널 아래로 비켜 보이게 */
+    /* (2) 세로: 헤드라이너 최고 높이와 상단 안전선 중 더 아래쪽 */
+    function topFor(sM){
+      var uM = sM / sRoof;
+      var rmTopMax = zHead + 0.024 * (1 - uM*uM) - 0.004;   /* 헤드라이너 안쪽 면에 밀착하는 최고 높이 */
+      var tM = (Hc/2 - safeY) / focalM;
+      var rmTopSafe = CK_EYE_Z + alongM * (tM*cpM - spM) / (cpM + tM*spM);
+      return Math.min(rmTopMax, Math.max(1.30 + rmHH0, rmTopSafe));
+    }
+    /* (3) 좌우로 비켜 줄 패널 — 세로 범위가 룸미러와 겹칠 때만 */
+    var yT0 = projY(topFor(rmS0)), yB0 = projY(topFor(rmS0) - 2*rmHH0);
+    var limL = 0, limR = Wc;
     try{
+      var cpElM = document.querySelector('.ctrl-panel');
+      if(cpElM){
+        var cprM = flRect(cpElM.getBoundingClientRect());
+        if(cprM && cprM.width > 0 && cprM.height > 0 && cprM.bottom > yT0 - gap && cprM.top < yB0 + gap) limL = Math.max(limL, cprM.right);
+      }
       var navElM = document.getElementById('roadNav');
       if(navElM && !navElM.classList.contains('hidden')){
         var nrM = flRect(navElM.getBoundingClientRect());
-        var cxM = Wc/2 + (v.w*0.235 - rmS) * focalM / alongM;
-        var hwPxM = rmHW * focalM / alongM * 1.15;
-        if(nrM && nrM.height > 0 && nrM.right > cxM - hwPxM && nrM.left < cxM + hwPxM && nrM.bottom + 6 > safeY) safeY = nrM.bottom + 6;
+        if(nrM && nrM.width > 0 && nrM.height > 0 && nrM.bottom > yT0 - gap && nrM.top < yB0 + gap) limR = Math.min(limR, nrM.left);
       }
     }catch(e){}
-    var tM = (Hc/2 - safeY) / focalM;
-    var rmTopSafe = CK_EYE_Z + alongM * (tM*cpM - spM) / (cpM + tM*spM);
-    var rmTop = Math.min(rmTopMax, Math.max(1.30 + rmHH, rmTopSafe));
-    return rmTop - rmHH;
+    var L = limL + gap, R = limR - gap;
+    if(R - L < 72){ L = Math.max(0, limL + gap); R = Wc; }
+    /* (4) 가로: 화면 가운데(sM=eyeS)를 기본으로, 패널에 걸리면 그 안쪽으로 붙이고 좁으면 살짝 줄인다 */
+    var sMin = eyeS + rmHW0 - (R - Wc/2) * alongM / focalM;   /* 오른쪽 끝 ≤ R 인 sM의 하한 */
+    var sMax = eyeS - rmHW0 - (L - Wc/2) * alongM / focalM;   /* 왼쪽 끝 ≥ L 인 sM의 상한 */
+    var sM = eyeS, k = 1;
+    if(sMin > sMax){
+      k = clamp((R - L) * alongM / (2 * rmHW0 * focalM), 0.42, 1);
+      var hwK0 = rmHW0 * k;
+      sMin = eyeS + hwK0 - (R - Wc/2) * alongM / focalM;
+      sMax = eyeS - hwK0 - (L - Wc/2) * alongM / focalM;
+      sM = eyeS - ((L + R) / 2 - Wc/2) * alongM / focalM;
+    }
+    if(sMin <= sMax) sM = clamp(sM, sMin, sMax);
+    var roofLim = sRoof * 0.88;
+    sM = clamp(sM, -roofLim, roofLim);
+    /* (5) 시점 버튼(#btnCam)은 상단 줄에 붙어 있다 — 가로로 걸리면 먼저 좌우로 살짝 비키고,
+       그래도 걸리면(좁은 세로 화면 등) 버튼 아래로 내려 보이게 한다 */
+    try{
+      var camElM = document.getElementById('btnCam');
+      if(camElM && !camElM.classList.contains('hidden')){
+        var cmrM = flRect(camElM.getBoundingClientRect());
+        if(cmrM && cmrM.width > 0 && cmrM.height > 0){
+          var hwK1 = rmHW0 * k;
+          var topC = topFor(sM);
+          var cY0 = projY(topC), cY1 = projY(topC - 2*rmHH0*k);
+          var cX0 = projX(sM + hwK1), cX1 = projX(sM - hwK1);
+          var hits = function(sx, topZ){
+            return cmrM.bottom > projY(topZ) - gap && cmrM.top < projY(topZ - 2*rmHH0*k) + gap &&
+                   cmrM.left < projX(sx - hwK1) + gap && cmrM.right > projX(sx + hwK1) - gap;
+          };
+          if(hits(sM, topC)){
+            var sTry = null;
+            if(cmrM.left + cmrM.right >= Wc){        /* 버튼이 가운데보다 오른쪽 → 미러를 왼쪽으로 */
+              var sgR = eyeS + hwK1 - (cmrM.left - gap - Wc/2) * alongM / focalM;
+              if(sgR <= sMax + 1e-6 && sgR <= roofLim) sTry = Math.max(sgR, sMin);
+            } else {                                  /* 버튼이 왼쪽 → 미러를 오른쪽으로 */
+              var sgL = eyeS - hwK1 - (cmrM.right + gap - Wc/2) * alongM / focalM;
+              if(sgL >= sMin - 1e-6 && sgL >= -roofLim) sTry = Math.min(sgL, sMax);
+            }
+            if(sTry != null && !hits(sTry, topC)) sM = sTry;
+            else if(cmrM.bottom + gap > safeY) safeY = cmrM.bottom + gap;
+          }
+        }
+      }
+    }catch(e){}
+    return { s:sM, k:k, top:topFor(sM) };
   })();
+  var rmS = rmPlace.s, rmK = rmPlace.k, rmHW = rmHW0 * rmK, rmHH = rmHH0 * rmK;
+  var rmZ = rmPlace.top - rmHH;
   (function(){
     var rmTop = rmZ + rmHH;
     /* 짧아진 스템 + 헤드라이너 마운트 패드 (본체 윗면 → 천장에 밀착) */
-    addPoly(localPoly([[rmF + 0.016, rmS - 0.030, rmTop - 0.004], [rmF + 0.016, rmS + 0.030, rmTop - 0.004],
-      [rmF + 0.086, rmS + 0.038, zHead + 0.036], [rmF + 0.086, rmS - 0.038, zHead + 0.036]]), null,
+    addPoly(localPoly([[rmF + 0.016, rmS - 0.030*rmK, rmTop - 0.004], [rmF + 0.016, rmS + 0.030*rmK, rmTop - 0.004],
+      [rmF + 0.086, rmS + 0.038*rmK, zHead + 0.036], [rmF + 0.086, rmS - 0.038*rmK, zHead + 0.036]]), null,
       { grad:[[0, '#12171F'], [1, '#2A3341']], stroke:'rgba(150,170,196,.25)', lw:1.0, bias:-0.56 });
-    addPoly(localPoly(chamRect(rmF + 0.082, rmS - 0.072, rmS + 0.072, zHead + 0.018, zHead + 0.038, 0.012)), P.consoleB,
+    addPoly(localPoly(chamRect(rmF + 0.082, rmS - 0.072*rmK, rmS + 0.072*rmK, zHead + 0.018, zHead + 0.038, 0.012)), P.consoleB,
       { stroke:'rgba(150,170,196,.30)', lw:1.0, bias:-0.55 });
     /* ADAS 센서 하우징 (본체 윗면과 헤드라이너 사이의 남는 높이에 맞춰 축소) */
     var adasH = Math.max(0.012, Math.min(0.034, (zHead + 0.026) - rmTop - 0.002));
-    addPoly(localPoly(chamRect(rmF + 0.012, rmS - 0.050, rmS + 0.050, rmTop + 0.004, rmTop + 0.006 + adasH, 0.010)), '#10151D',
+    addPoly(localPoly(chamRect(rmF + 0.012, rmS - 0.050*rmK, rmS + 0.050*rmK, rmTop + 0.004, rmTop + 0.006 + adasH, 0.010)), '#10151D',
       { stroke:'rgba(150,170,196,.26)', lw:0.9, bias:-0.53 });
     /* 하우징 (유리 뒤 베젤) */
-    var hx0 = rmS - rmHW - 0.020, hx1 = rmS + rmHW + 0.020, hz0 = rmZ - rmHH - 0.028, hz1 = rmZ + rmHH + 0.018;
-    addPoly(localPoly(chamRect(rmF + 0.010, hx0, hx1, hz0, hz1, 0.016)), null,
+    var hx0 = rmS - rmHW - 0.020*rmK, hx1 = rmS + rmHW + 0.020*rmK, hz0 = rmZ - rmHH - 0.028*rmK, hz1 = rmZ + rmHH + 0.018*rmK;
+    addPoly(localPoly(chamRect(rmF + 0.010, hx0, hx1, hz0, hz1, 0.016*rmK)), null,
       { grad:[[0, '#2B3544'], [0.5, '#1A212B'], [1, '#080B0F']], stroke:'rgba(170,190,216,.40)', lw:1.2, bias:-0.50 });
     /* 하우징 윗면 하이라이트 */
-    addLine([pt(rmF + 0.010, hx0 + 0.020, hz1), pt(rmF + 0.010, hx1 - 0.020, hz1)], 'rgba(200,220,244,.50)', 1.4, { bias:-0.52 });
+    addLine([pt(rmF + 0.010, hx0 + 0.020*rmK, hz1), pt(rmF + 0.010, hx1 - 0.020*rmK, hz1)], 'rgba(200,220,244,.50)', 1.4, { bias:-0.52 });
     /* 거울 유리 4모서리 (TL·TR·BR·BL) */
     var wq = [pt(rmF, rmS + rmHW, rmZ + rmHH), pt(rmF, rmS - rmHW, rmZ + rmHH), pt(rmF, rmS - rmHW, rmZ - rmHH), pt(rmF, rmS + rmHW, rmZ - rmHH)];
     var sq = [ckP(wq[0].x,wq[0].y,wq[0].z), ckP(wq[1].x,wq[1].y,wq[1].z), ckP(wq[2].x,wq[2].y,wq[2].z), ckP(wq[3].x,wq[3].y,wq[3].z)];
@@ -17453,6 +17524,25 @@ window.__v23diag = function(){
           out.signProbe = { p0:p0, pr1:pr1, pr2:pr2, pd:pd, name:g0.name, road:g0.road, focal:CK.focal, ckHorizon:CK.horizon, W:CK.W, H:CK.H };
         }
       }
+    }
+    return out;
+  }catch(e){ return { error: String(e) }; }
+};
+
+/* ── v24 검증용 진단 훅 (읽기 전용) ── */
+window.__v24diag = function(){
+  try{
+    function R(sel){ var el=document.querySelector(sel); if(!el) return null; var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||el.classList.contains('hidden')) return null; var r=flRect(el.getBoundingClientRect()); if(!r||r.width<=0||r.height<=0) return null; return {x:Math.round(r.left),y:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height)}; }
+    var out = { camMode:G.camMode, fovZoom:(typeof fovZoomValue==='function'?fovZoomValue():null),
+      vw:window.innerWidth, vh:window.innerHeight,
+      ck:{ W:CK.W, H:CK.H, focal:Math.round(CK.focal), horizon:Math.round(CK.horizon) },
+      room: LOOKMIR.room ? { x0:Math.round(LOOKMIR.room.x0), y0:Math.round(LOOKMIR.room.y0), x1:Math.round(LOOKMIR.room.x1), y1:Math.round(LOOKMIR.room.y1), cx:Math.round((LOOKMIR.room.x0+LOOKMIR.room.x1)/2), cy:Math.round((LOOKMIR.room.y0+LOOKMIR.room.y1)/2), w:Math.round(LOOKMIR.room.x1-LOOKMIR.room.x0), h:Math.round(LOOKMIR.room.y1-LOOKMIR.room.y0) } : null,
+      rects: { hud:R('.hud'), roadNav:R('#roadNav'), ctrl:R('.ctrl-panel'), btnCam:R('#btnCam'), missionBadge:R('#missionBadge'), lookBar:R('#lookBar') },
+      classes: document.documentElement.className };
+    if(ROAD.on && ROAD.area && G.car){
+      out.course = ROAD.courseId || null;
+      out.gantries = roadGantries(ROAD.area).filter(function(g){ return (!g.course || g.course === ROAD.courseId) && Math.hypot(g.x - G.car.x, g.y - G.car.y) < 140; })
+        .map(function(g){ return {d:Math.round(Math.hypot(g.x-CK.ex,g.y-CK.ey)), name:g.name, road:g.road, course:g.course}; });
     }
     return out;
   }catch(e){ return { error: String(e) }; }
