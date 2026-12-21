@@ -14648,9 +14648,16 @@ function lookDrawInterior(c){
     addPoly(faceW, null, { hgrad:[[0, 'rgba(0,0,0,.30)'], [0.20, 'rgba(0,0,0,0)'], [0.55, 'rgba(255,255,255,.045)'], [0.82, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.34)']], bias:0.01 });
     /* 데코 스트립 (사틴 실버) */
     var dA = [], dB = [];
-    for(i=0;i<=SN;i++){ var s8 = ssD[i]; dA.push([dashRearF(s8) - 0.004, s8, dashRearZ(s8) - 0.034]); dB.push([dashRearF(s8) - 0.004, s8, dashRearZ(s8) - 0.058]); }
+    for(i=0;i<=SN;i++){ var s8 = ssD[i]; dA.push([dashRearF(s8) - 0.004, s8, dashRearZ(s8) - 0.036]); dB.push([dashRearF(s8) - 0.004, s8, dashRearZ(s8) - 0.054]); }
     addPoly(localPoly(dA.concat(dB.slice().reverse())), null,
-      { grad:[[0, P.decoA], [0.5, lookAdj(P.decoB, 0.15)], [1, P.decoB]], stroke:'rgba(20,26,34,.45)', lw:0.8, bias:-0.14 });
+      { grad:[[0, lookAdj(P.decoA, -0.22)], [0.5, lookAdj(P.decoB, 0.05)], [1, P.decoB]], stroke:'rgba(14,19,26,.55)', lw:0.8, bias:-0.14 });
+    /* 대시보드 좌우 끝 마감면 — A필러 발치에서 도어 카드까지 이음새 없이 닫는다 */
+    for(var cs2 = -1; cs2 <= 1; cs2 += 2){
+      var sb2 = cs2 * sBelt, sinB = cs2 * (sBelt - 0.064), frB = dashRearF(sb2);
+      addPoly(localPoly([[fA0 + 0.004, sb2, zBelt], [frB, sb2, dashRearZ(sb2)], [frB, sinB, 0.69], [fA0, sinB, 0.69]]),
+        null, { grad:[[0, lookAdj(P.dashFaceA, -0.02)], [0.5, lookAdj(P.dashFaceA, -0.30)], [1, lookAdj(P.dashFaceA, -0.70)]], bias:-0.07 });
+      addLine([pt(fA0 + 0.004, sb2, zBelt), pt(frB, sb2, dashRearZ(sb2))], 'rgba(198,216,240,.30)', 1.0, { bias:-0.09 });
+    }
   })();
 
   /* ── 5. 계기판 클러스터 (운전석 정면 · 곡선형 바이저 · 발광 게이지) ── */
