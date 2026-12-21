@@ -8432,18 +8432,9 @@ function drawSlotLine(c, s, color, alpha, width, fillAlpha){
   c.restore();
 }
 function drawObstacle(c, o){
-  if(o.r || o.kind === 'pillar'){
-    var px = o.x, py = o.y, r = o.r || 0.32, k;
-    c.save();
-    c.fillStyle = 'rgba(0,0,0,.36)'; c.beginPath(); c.arc(px+0.08, py+0.1, r+0.05, 0, TAU); c.fill();
-    c.beginPath(); c.arc(px, py, r, 0, TAU); c.fillStyle = '#E7B923'; c.fill();
-    c.save(); c.beginPath(); c.arc(px, py, r, 0, TAU); c.clip();
-    c.strokeStyle = '#1B1D22'; c.lineWidth = 0.17;
-    for(k = -r*2.2; k < r*2.2; k += 0.32){ c.beginPath(); c.moveTo(px+k, py-r); c.lineTo(px+k+r*2, py+r); c.stroke(); }
-    c.restore();
-    c.strokeStyle = '#6E5A0C'; c.lineWidth = 0.055; c.beginPath(); c.arc(px, py, r-0.03, 0, TAU); c.stroke();
-    c.restore(); return;
-  }
+  /* 기둥은 바닥에 굽지 않는다 — 게임 화면에서는 바닥에서 솟은 반투명 입체 기둥(drawPillarsOrtho /
+     ckDrawPillars3D)으로 매 프레임 따로 그린다. */
+  if(o.r || o.kind === 'pillar') return;
   var x = o.x - o.w/2, y = o.y - o.h/2, w = o.w, h = o.h;
   if(o.kind === 'curb'){
     c.save();
@@ -8539,7 +8530,9 @@ function drawBrackets(c, l, w){
   c.stroke();
 }
 /* ───────────────────────── 바닥 주차칸 글씨 ─────────────────────────
-   진입 방향 화살표 대신 주차 방식(전면주차/후면주차/평행주차)을 칸 안에 정방향으로 그린다.
+   진입 방향 화살표 대신 주차 방식(전면주차/후면주차/평행주차)을 실제 바닥 도색처럼
+   슬롯(월드) 좌표에 고정해 그린다 — 화면 정방향이 아니라 슬롯과 함께 돈다.
+   글씨 위쪽 = 슬롯 +x(차 머리 방향)라서 칸에 맞춰 서면 정방향으로 읽힌다.
    P 글자는 위에, 주차 방식 글씨는 그 아래에 놓고 슬롯 폭·길이 안에 들어오도록 크기를 자동으로 맞춘다. */
 var SLOT_LABEL_KEYS = { front:'slot.front', rear:'slot.rear', parallel:'slot.parallel' };
 function slotLabelRaw(){
@@ -8627,38 +8620,30 @@ function slotNoseArrow(hl, hw){
     labelSize: clamp(hw * 0.34, 0.40, 0.50)
   };
 }
-/* 2D 지면(추적·탑뷰·SVM) — 현재 변환을 풀어 화면 정방향 글씨를 슬롯 안에 맞춰 그린다 */
+/* 글씨 (오른쪽 dx, 아래 dy) → 슬롯 로컬(lx,ly): lx = -dy, ly = dx.
+   글씨의 위쪽 = 슬롯 +x(차 머리 방향), 오른쪽 = 슬롯 +y(월드 (-sin h, cos h)). */
+var SLOT_LABEL_COEF = { a:0, b:-1, c:1, d:0 };
+/* 2D 지면(추적·탑뷰·SVM) — 글씨를 화면이 아니라 슬롯(바닥) 좌표에 고정해 그린다.
+   차가 칸에 맞춰 서면 운전석에서 정방향으로 읽히고, 카메라/차량이 돌면 글씨도 바닥 도색처럼 주차칸과 함께 돈다. */
 function drawSlotLabel2D(c, s, ready){
-  var m;
-  try{ m = c.getTransform(); }catch(e){ return; }
-  if(!m) return;
-  var det = m.a*m.d - m.b*m.c;
-  if(!det) return;
   var ch = Math.cos(s.h), sh = Math.sin(s.h);
   var F = slotLabelFrame(s);
   var col = slotLabelColors(ready);
-  var cx = m.a*(s.x + ch*F.cf) + m.c*(s.y + sh*F.cf) + m.e;
-  var cy = m.b*(s.x + ch*F.cf) + m.d*(s.y + sh*F.cf) + m.f;
-  /* 화면 오른쪽/아래쪽 단위벡터를 슬롯 로컬로 옮긴다 */
-  function toLocal(dx, dy){
-    var wx = (m.d*dx - m.c*dy)/det, wy = (-m.b*dx + m.a*dy)/det;
-    return { x: wx*ch + wy*sh, y: -wx*sh + wy*ch };
-  }
-  var vx = toLocal(1, 0), vy = toLocal(0, 1);
-  var fit = fitSlotLabel({a:vx.x, b:vy.x, c:vx.y, d:vy.y}, F.hlUse, F.hwUse);
+  var fit = fitSlotLabel(SLOT_LABEL_COEF, F.hlUse, F.hwUse);
   if(fit){
     var L = fit.L, g = fit.m;
     var totalH = (g.pCap + g.gap + g.n*g.lh) * L;
     var top = -totalH/2;
     c.save();
-    c.setTransform(1, 0, 0, 1, cx, cy);
+    c.translate(s.x + ch*F.cf, s.y + sh*F.cf);
+    c.rotate(s.h + Math.PI/2);   /* 글씨 위쪽이 슬롯 +x를 향하게 — 슬롯과 함께 도는 바닥 글씨 */
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     var pfont = g.pFont * L, py = top + g.pCap*L/2;
     c.font = '700 ' + pfont + 'px "Barlow Condensed", sans-serif';
-    c.lineWidth = Math.max(1, pfont * 0.14); c.strokeStyle = col.stroke; c.fillStyle = col.fill;
+    c.lineWidth = pfont * 0.14; c.strokeStyle = col.stroke; c.fillStyle = col.fill;
     c.strokeText('P', 0, py + pfont*0.02); c.fillText('P', 0, py + pfont*0.02);
     c.font = slotLabelFont(L);
-    c.lineWidth = Math.max(1, L * 0.13);
+    c.lineWidth = L * 0.13;
     var y0 = top + (g.pCap + g.gap) * L;
     for(var i=0;i<fit.lines.length;i++){
       var ly = y0 + (i + 0.5)*g.lh*L;
@@ -8668,20 +8653,17 @@ function drawSlotLabel2D(c, s, ready){
     c.restore();
   }
   if(F.par){
-    /* 앞방향 표식 글씨(전방/FRONT/前方/车头) — 화살표 바로 뒤, 화면 정방향 */
+    /* 앞방향 표식 글씨(전방/FRONT/前方/车头) — 화살표 바로 뒤, 주차칸 글씨와 같은 바닥 방향 고정 */
     var arr = slotNoseArrow(F.hl, F.hw);
-    var lxw = s.x + ch*arr.labelX, lyw = s.y + sh*arr.labelX;
-    var ldx = m.a*lxw + m.c*lyw + m.e, ldy = m.b*lxw + m.d*lyw + m.f;
-    var Ldir = arr.labelSize * Math.sqrt(Math.abs(det));
-    if(Ldir > 3){
-      c.save();
-      c.setTransform(1, 0, 0, 1, ldx, ldy);
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-      c.font = slotLabelFont(Ldir);
-      c.lineWidth = Math.max(1, Ldir * 0.13); c.strokeStyle = col.stroke; c.fillStyle = col.fill;
-      c.strokeText(slotNoseText(), 0, 0); c.fillText(slotNoseText(), 0, 0);
-      c.restore();
-    }
+    c.save();
+    c.translate(s.x + ch*arr.labelX, s.y + sh*arr.labelX);
+    c.rotate(s.h + Math.PI/2);
+    var Ldir = arr.labelSize;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.font = slotLabelFont(Ldir);
+    c.lineWidth = Ldir * 0.13; c.strokeStyle = col.stroke; c.fillStyle = col.fill;
+    c.strokeText(slotNoseText(), 0, 0); c.fillText(slotNoseText(), 0, 0);
+    c.restore();
   }
 }
 function drawSlotDynamic(c, now){
@@ -8723,6 +8705,104 @@ function drawSlotDynamic(c, now){
   }
   c.restore();
   drawSlotLabel2D(c, s, ready);
+}
+/* ───────────────────────── 반투명 입체 기둥 (추적·탑뷰·SVM 직교) ─────────────────────────
+   기둥을 바닥에 깔린 원이 아니라 바닥에서 위로 솟은 원기둥(노랑·검정 안전 띠 + 상단 캡)으로 그린다.
+   원기둥은 회전 대칭이라 기울기(sinE)·반지름(px)·높이(px)만으로 스프라이트를 캐시해 불투명하게 그리고,
+   PILLAR_ALPHA로 반투명 합성해 뒤쪽 차량·주차선·가이드라인이 비쳐 보이게 한다. */
+var _pillarSpr = {}, _pillarSprN = 0;
+function pillarSprite(rPx, hPx, sinE, dpr){
+  rPx = Math.max(2, Math.round(rPx*2)/2);
+  hPx = Math.max(0, Math.round(hPx*2)/2);
+  sinE = Math.round(sinE*100)/100;
+  dpr = Math.min(2, dpr || 1);
+  var key = rPx + '|' + hPx + '|' + sinE + '|' + dpr;
+  var sp = _pillarSpr[key];
+  if(sp) return sp;
+  var rx = rPx, ry = Math.max(0.6, rPx*sinE), pad = 2.5;
+  var w = rx*2 + pad*2, h = hPx + ry*2 + pad*2;
+  var cv = document.createElement('canvas');
+  cv.width = Math.ceil(w*dpr); cv.height = Math.ceil(h*dpr);
+  var p = cv.getContext('2d');
+  p.setTransform(dpr, 0, 0, dpr, 0, 0);
+  p.translate(rx + pad, hPx + ry + pad);   /* 원점 = 기둥 밑면 중심 */
+  function bodyPath(){
+    p.beginPath();
+    p.moveTo(-rx, -hPx);
+    p.lineTo(-rx, 0);
+    p.ellipse(0, 0, rx, ry, 0, Math.PI, 0, true);        /* 밑면 앞쪽 반원(화면 아래) */
+    p.lineTo(rx, -hPx);
+    p.ellipse(0, -hPx, rx, ry, 0, 0, Math.PI, true);     /* 윗면 뒤쪽 반원 */
+    p.closePath();
+  }
+  bodyPath();
+  p.fillStyle = '#1B1D22'; p.fill();
+  p.save();
+  bodyPath(); p.clip();
+  var N = 7;
+  for(var j=0;j<N;j++){
+    var t0 = Math.PI*j/N, t1 = Math.PI*(j+1)/N;
+    p.beginPath();
+    p.ellipse(0, 0, rx, ry, 0, t0, t1, false);
+    p.lineTo(rx*Math.cos(t1), -hPx + ry*Math.sin(t1));
+    p.ellipse(0, -hPx, rx, ry, 0, t1, t0, true);
+    p.closePath();
+    p.fillStyle = (j % 2 === 0) ? '#E9B824' : '#1B1D22';
+    p.fill();
+  }
+  /* 왼쪽 하이라이트 · 오른쪽 음영 */
+  var hg = p.createLinearGradient(-rx, 0, rx, 0);
+  hg.addColorStop(0, 'rgba(255,255,255,.24)'); hg.addColorStop(0.34, 'rgba(255,255,255,.05)');
+  hg.addColorStop(0.66, 'rgba(0,0,0,.04)'); hg.addColorStop(1, 'rgba(0,0,0,.30)');
+  p.fillStyle = hg; p.fillRect(-rx, -hPx - ry, rx*2, hPx + ry*2);
+  p.restore();
+  /* 상단 캡 */
+  if(hPx > 0.5){
+    p.beginPath(); p.ellipse(0, -hPx, rx, ry, 0, 0, TAU);
+    p.fillStyle = '#C9A11B'; p.fill();
+    p.strokeStyle = 'rgba(12,12,14,.72)'; p.lineWidth = 1.3; p.stroke();
+  }
+  /* 몸통 외곽선 */
+  bodyPath();
+  p.strokeStyle = 'rgba(10,11,13,.78)'; p.lineWidth = 1.4; p.lineJoin = 'round'; p.stroke();
+  sp = { cv: cv, w: w, h: h, ox: rx + pad, oy: hPx + ry + pad };
+  _pillarSpr[key] = sp; _pillarSprN++;
+  if(_pillarSprN > 96){ _pillarSpr = {}; _pillarSprN = 0; _pillarSpr[key] = sp; }
+  return sp;
+}
+function drawPillarOrtho(c, view, o, cosE){
+  if(!o || !view || typeof view.proj !== 'function') return;
+  var base = view.proj(o.x, o.y, 0);
+  if(!base || !isFinite(base[0]) || !isFinite(base[1])) return;
+  var ppu = view.ppu, dpr = view.dpr || 1;
+  var r = o.r || 0.32, hgt = pillarHeightM();
+  var sinE = Math.min(1, Math.max(0, view.sinE));
+  var rPx = ppu * r, hPx = ppu * cosE * hgt;
+  var ry = Math.max(0.6, rPx * sinE);
+  /* 접지 그림자 */
+  c.save();
+  c.globalAlpha = 0.34; c.fillStyle = '#000';
+  c.beginPath(); c.ellipse(base[0] + ppu*0.07, base[1] + ppu*0.05, rPx*1.1, ry*1.1, 0, 0, TAU); c.fill();
+  c.restore();
+  var sp = pillarSprite(rPx, hPx, sinE, dpr);
+  c.save();
+  c.globalAlpha = PILLAR_ALPHA;
+  c.drawImage(sp.cv, base[0] - sp.ox, base[1] - sp.oy, sp.w, sp.h);
+  c.restore();
+}
+function drawPillarsOrtho(c, view, opts){
+  var list = pillarList();
+  if(!list.length || !view || typeof view.proj !== 'function') return;
+  opts = opts || {};
+  var cosE = (opts.cosE != null) ? opts.cosE : view.cosE;
+  var items = [], i;
+  for(i=0;i<list.length;i++){
+    var o = list[i];
+    var f = (o.x - view.camx) * view.F2[0] + (o.y - view.camy) * view.F2[1];
+    items.push({o:o, f:f});
+  }
+  items.sort(function(a, b){ return a.f - b.f; });   /* 먼 기둥부터 */
+  for(i=0;i<items.length;i++) drawPillarOrtho(c, view, items[i].o, cosE);
 }
 function guideColor(s){
   if(s < 1.1) return 'rgba(255,86,80,0.9)';
@@ -9124,8 +9204,9 @@ function ckDrawSlot3D(c, now){
     ckGroundBar(c, A.x, A.y, B.x, B.y, 0.24, col, 1);
     ckGroundBar(c, A.x, A.y, C.x, C.y, 0.24, col, 1);
   }
-  /* 진입 방향 화살표 대신 바닥 글씨 — 카메라가 바라보는 지면 방향을 글씨 위로 두고 슬롯 안에 맞춰 그린다 */
-  var ux = CK.ch, uy = CK.sh;
+  /* 진입 방향 화살표 대신 바닥 글씨 — 슬롯(바닥) 좌표에 고정: 글씨 위쪽 = 슬롯 +x(차 머리 방향).
+     카메라·차량이 돌아도 글씨는 주차칸과 함께만 돈다(거울상 화면에서만 좌우 반전해 읽히게). */
+  var ux = ch, uy = sh;
   var flip = (CK.mx || 1) < 0;
   var rx = flip ? uy : -uy, ry = flip ? -ux : ux;
   var fx = -sh, fy = ch;                      /* 슬롯 로컬 +y의 월드 방향 */
@@ -9220,7 +9301,8 @@ function ckBox3D(c, cx, cy, ang, l, w, z0, z1, cols, offF, offS){
   }
 }
 function ckDrawObstacle3D(c, o){
-  if(o.r || o.kind === 'pillar'){ ckDrawPillar3D(c, o); return; }
+  /* 기둥은 차량·장애물 위에 반투명으로 합성하는 ckDrawPillars3D에서 따로 그린다 */
+  if(o.r || o.kind === 'pillar') return;
   var z1, cols;
   if(o.kind === 'curb'){
     z1 = 0.22;
@@ -9234,22 +9316,82 @@ function ckDrawObstacle3D(c, o){
   }
   ckBox3D(c, o.x, o.y, 0, o.w, o.h, 0, z1, cols, 0, 0);
 }
+/* ───────────────────────── 반투명 입체 기둥 공통 ─────────────────────────
+   기둥(pillar)을 바닥에 깔린 원이 아니라 바닥에서 위로 솟은 원기둥(노랑·검정 안전 띠 + 상단 캡)으로 그린다.
+   불투명하게 그린 뒤 PILLAR_ALPHA로 반투명 합성해 뒤쪽 차량·주차선·가이드라인이 비쳐 보이게 한다. */
+var PILLAR_ALPHA = 0.52;
+function pillarHeightM(){ return (typeof ckStageIndoor === 'function' && ckStageIndoor(G.stage)) ? 2.75 : 1.12; }
+function pillarList(){
+  var st = G.stage, out = [];
+  if(!st) return out;
+  for(var i=0;i<(st.obstacles||[]).length;i++){
+    var o = st.obstacles[i];
+    if(o.r || o.kind === 'pillar') out.push(o);
+  }
+  return out;
+}
+var _ckPilBuf = null;
 function ckDrawPillar3D(c, o){
   var x = o.x, y = o.y, r = o.r || 0.32, hgt = CK.indoor ? 2.75 : 1.12;
-  var N = 14, i;
+  var zc = ckCam(x, y, 0).z;
+  if(zc < 0.22) return;
+  var pc0 = ckP(x, y, 0), pc1 = ckP(x, y, hgt);
+  if(!pc0 || !pc1) return;
+  /* 화면 경계 상자 — 원근 반지름으로 어림하고, 불투명하게 스크래치 캔버스에 그린 뒤 반투명 합성한다 */
+  var rpx = CK.focal * r / zc * 1.45 + 6;
+  var bx0 = Math.floor(Math.min(pc0.x, pc1.x) - rpx), bx1 = Math.ceil(Math.max(pc0.x, pc1.x) + rpx);
+  var by0 = Math.floor(Math.min(pc0.y, pc1.y) - rpx), by1 = Math.ceil(Math.max(pc0.y, pc1.y) + rpx);
+  bx0 = Math.max(bx0, -60); by0 = Math.max(by0, -60);
+  bx1 = Math.min(bx1, CK.W + 60); by1 = Math.min(by1, CK.H + 60);
+  var w = bx1 - bx0, h = by1 - by0;
+  if(!(w > 2 && h > 2)) return;
+  if(!_ckPilBuf) _ckPilBuf = document.createElement('canvas');
+  var cv = _ckPilBuf;
+  var dpr = Math.min(2, (typeof resDpr === 'function') ? resDpr() : 1);
+  var cw = Math.min(700, Math.max(2, Math.ceil(w*dpr))), ch = Math.min(700, Math.max(2, Math.ceil(h*dpr)));
+  if(cv.width < cw) cv.width = cw;
+  if(cv.height < ch) cv.height = ch;
+  var sx = cw / w, sy = ch / h;
+  var sc = cv.getContext('2d');
+  sc.setTransform(1, 0, 0, 1, 0, 0);
+  sc.clearRect(0, 0, cw, ch);
+  sc.setTransform(sx, 0, 0, sy, -bx0*sx, -by0*sy);
+  var N = 14, i, a, bxp, byp;
+  var ringB = [], ringT = [];
+  for(i=0;i<N;i++){
+    a = i/N*TAU; bxp = x + Math.cos(a)*r; byp = y + Math.sin(a)*r;
+    ringB.push({x:bxp, y:byp, z:0.005});
+    ringT.push({x:bxp, y:byp, z:hgt});
+  }
+  /* 몸통 안전 띠(카메라 쪽 면만) — 같은 색 얇은 외곽선으로 면 사이 이음매를 막는다 */
   for(i=0;i<N;i++){
     var a0 = i/N*TAU, a1 = (i+1)/N*TAU, am = (a0+a1)/2;
     if((CK.ex - x)*Math.cos(am) + (CK.ey - y)*Math.sin(am) <= 0) continue;
     var p0 = {x: x + Math.cos(a0)*r, y: y + Math.sin(a0)*r};
     var p1 = {x: x + Math.cos(a1)*r, y: y + Math.sin(a1)*r};
-    ckFillPoly(c, [{x:p0.x,y:p0.y,z:0},{x:p1.x,y:p1.y,z:0},{x:p1.x,y:p1.y,z:hgt},{x:p0.x,y:p0.y,z:hgt}],
-      (i % 2 === 0) ? '#E9B824' : '#1B1D22', null);
+    var col = (i % 2 === 0) ? '#E9B824' : '#1B1D22';
+    ckFillPoly(sc, [{x:p0.x,y:p0.y,z:0},{x:p1.x,y:p1.y,z:0},{x:p1.x,y:p1.y,z:hgt},{x:p0.x,y:p0.y,z:hgt}], col, col, 0.7);
   }
-  if(CK.ez > hgt){
-    var top = [];
-    for(i=0;i<N;i++){ var a = i/N*TAU; top.push({x: x + Math.cos(a)*r, y: y + Math.sin(a)*r, z: hgt}); }
-    ckFillPoly(c, top, '#C9A11B', 'rgba(0,0,0,.35)', 1);
+  /* 상단 캡 */
+  if(CK.ez > hgt) ckFillPoly(sc, ringT, '#C9A11B', 'rgba(10,11,13,.72)', 1.4);
+  /* 밑면 링 외곽선 — 바닥에 딛고 선 느낌 */
+  if(ckPathWorld(sc, ringB)){
+    sc.strokeStyle = 'rgba(10,11,13,.62)'; sc.lineWidth = 1.2; sc.stroke();
   }
+  c.save();
+  c.globalAlpha = PILLAR_ALPHA;
+  c.drawImage(cv, 0, 0, cw, ch, bx0, by0, w, h);
+  c.restore();
+}
+function ckDrawPillars3D(c){
+  var list = pillarList();
+  if(!list.length) return;
+  for(var i=0;i<list.length;i++){
+    var dx = list[i].x - CK.ex, dy = list[i].y - CK.ey;
+    list[i]._pd = dx*dx + dy*dy;
+  }
+  list.sort(function(a, b){ return b._pd - a._pd; });   /* 먼 기둥부터 */
+  for(var j=0;j<list.length;j++) ckDrawPillar3D(c, list[j]);
 }
 function ckDrawCone(c, x, y){
   var r = 0.17, hgt = 0.52;
@@ -10043,6 +10185,7 @@ function renderCockpit(now, shx, shy){
   ckDrawSky(c);
   ckDrawGround(c, now);
   if(!drawCockpitObjects3D(c, G.cssW, G.cssH, 'main')) ckDrawObjects(c, now);
+  ckDrawPillars3D(c);
   ckDrawHood(c);
   ckDrawCockpitFrame(c);
   c.restore();
@@ -10336,6 +10479,18 @@ function drawSvm(now){
   c.restore();
   /* 내 차 + 주변 차 — 3D 메시 직교(탑다운) 스프라이트 */
   drawSvmCars3D(c, now, s, ppu, car);
+  /* 반투명 입체 기둥(탑다운 어라운드뷰) */
+  (function(){
+    var ang = -(car.h + Math.PI/2), ca = Math.cos(ang), sa = Math.sin(ang);
+    drawPillarsOrtho(c, {
+      camx: car.x, camy: car.y, ppu: ppu, dpr: dpr, sinE: 1, cosE: 0.34,
+      F2: [Math.cos(car.h), Math.sin(car.h)], R2: [-Math.sin(car.h), Math.cos(car.h)],
+      proj: function(x, y, z){
+        var dx = x - car.x, dy = y - car.y;
+        return [s/2 + ppu*(ca*dx - sa*dy), s/2 + ppu*(sa*dx + ca*dy) - ppu*0.34*(z || 0)];
+      }
+    }, { cosE: 0.34 });
+  })();
   /* 바깥 링 · 눈금 */
   c.strokeStyle = 'rgba(140,200,255,.15)'; c.lineWidth = 1;
   c.setLineDash([3, 4]);
@@ -10521,6 +10676,7 @@ function drawRoomMirrorPane(x, y, w, h, now){
   ckDrawSky(c);
   ckDrawGround(c, now);
   if(!drawCockpitObjects3D(c, w, h, 'room')) ckDrawObjects(c, now);
+  ckDrawPillars3D(c);
   ckRoomOwnRear(c);
   /* 거울 가장자리 어둠 · 유리 반사 */
   var vg = c.createRadialGradient(w/2, h/2, Math.min(w, h)*0.42, w/2, h/2, Math.max(w, h)*0.72);
@@ -10594,6 +10750,7 @@ function drawSideMirrorPane(x, y, w, h, side, now){
   /* 내 차 그림자 */
   ckGroundEllipse(c, car.x, car.y, v.l/2 + 0.2, v.w/2 + 0.2, car.h, 'rgba(0,0,0,.36)');
   if(!drawCockpitObjects3D(c, w, h, 'side')){ ckDrawObjects(c, now); ckMirrorOwnCar(c, side); }
+  ckDrawPillars3D(c);
   /* 거울 가장자리 어둠 · 유리 반사 */
   var vg = c.createRadialGradient(w/2, h/2, Math.min(w, h)*0.32, w/2, h/2, Math.max(w, h)*0.72);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.46)');
@@ -10662,6 +10819,10 @@ function render(now){
   ctx.restore();
   /* 인게임 차량 3D — 추적·탑뷰: 내 차 + 주변 차 모두 쇼룸과 같은 Car3D 메시 */
   drawCarsMain3D(now, shx, shy);
+  /* 반투명 입체 기둥 — 바닥에 선 원기둥을 차량 위에 반투명으로 얹어 뒤쪽 차량·주차선이 비쳐 보이게
+     (탑뷰는 수직 투영이라 높이가 안 보이므로 기울기 0.34를 줘서 입체 기둥으로 선다) */
+  var pillarView = inGameOrthoView(shx, shy);
+  drawPillarsOrtho(ctx, pillarView, { cosE: chase ? pillarView.cosE : 0.34 });
   // 먼 쪽은 살짝 어둡게 (거리감)
   var fog = ctx.createLinearGradient(0, 0, 0, H*0.55);
   fog.addColorStop(0, 'rgba(8,10,14,.5)'); fog.addColorStop(1, 'rgba(8,10,14,0)');
@@ -11218,7 +11379,7 @@ function c3dProps(){
   if(!st) return out;
   for(i=0;i<(st.obstacles || []).length;i++){
     var o = st.obstacles[i];
-    if(o.r || o.kind === 'pillar') out.push({ t:'pillar', x:o.x, y:o.y, r:o.r || 0.32, hgt: CK.indoor ? 2.75 : 1.12 });
+    if(o.r || o.kind === 'pillar') continue;   /* 기둥은 ckDrawPillars3D가 반투명 입체로 따로 그린다 */
     else if(o.kind === 'curb') out.push({ t:'box', x:o.x, y:o.y, w:o.w, h:o.h, z1:0.22, kind:'curb' });
     else if(o.kind === 'wall') out.push({ t:'box', x:o.x, y:o.y, w:o.w, h:o.h, z1:CK.wallH, kind:'wall' });
     else out.push({ t:'box', x:o.x, y:o.y, w:o.w, h:o.h, z1:CK.wallH, kind:'bld' });
