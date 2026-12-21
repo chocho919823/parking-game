@@ -15055,5 +15055,17 @@ try{ applyViewport(true); }catch(e){}
 })();
 
 </script>
+<script>
+/* ── PWA: 서비스 워커 등록 (GitHub Pages) ─────────────────────── */
+(function(){
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(err){
+        if(window.console) console.warn('서비스 워커 등록 실패', err);
+      });
+    });
+  }
+})();
+</script>
 </body>
 </html>
