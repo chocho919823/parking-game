@@ -443,9 +443,19 @@ html.pm-mq-maxw759 #game.swap .hint{left:calc(10px + var(--sa-l)); right:calc(10
   width:88px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 7px 6px;
   border-radius:18px; border:1.5px solid rgba(255,255,255,.14); background:rgba(11,14,18,.42);
   backdrop-filter:blur(9px) saturate(1.2); -webkit-backdrop-filter:blur(9px) saturate(1.2);
-  box-shadow:0 14px 28px -18px rgba(0,0,0,.95)}
-#controls.swap .ctrl-panel{left:auto; right:calc(8px + var(--sa-r))}
-.speedo{display:flex; flex-direction:column; align-items:center; width:100%; padding:1px 0 5px; border-bottom:1px solid rgba(255,255,255,.12)}
+  box-shadow:0 14px 28px -18px rgba(0,0,0,.95);
+  transform:scale(var(--gear-scale, 1)); transform-origin:0 0}
+#controls.swap .ctrl-panel{left:auto; right:calc(8px + var(--sa-r)); transform-origin:100% 0}
+.ctrl-panel.gear-custom{transform-origin:0 0 !important}
+.ctrl-panel.dragging{box-shadow:0 18px 34px -14px rgba(0,0,0,.98), 0 0 0 1.5px rgba(255,210,63,.55)}
+.speedo{position:relative; display:flex; flex-direction:column; align-items:center; width:100%; padding:1px 0 5px; border-bottom:1px solid rgba(255,255,255,.12);
+  cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none}
+.speedo.dragging{cursor:grabbing}
+.speedo.dragging b, .speedo.dragging span{opacity:.85}
+.gear-grip{position:absolute; top:1px; right:1px; width:14px; height:14px; display:flex; align-items:center; justify-content:center;
+  color:rgba(255,255,255,.42); font-style:normal; pointer-events:none}
+.speedo.dragging .gear-grip{color:rgba(255,210,63,.9)}
+.gear-grip svg{display:block}
 .speedo b{font:600 26px/1 var(--fn); color:#fff; letter-spacing:.01em; text-shadow:0 1px 5px rgba(0,0,0,.7)}
 .speedo span{font:500 10px/1 var(--fn); color:var(--muted); letter-spacing:.12em; margin-top:3px}
 /* 세로 기어 슬라이더 — 왼쪽 P/R/N/D, 오른쪽 레일과 메탈 노브 (손가락 터치용으로 크게) */
@@ -518,7 +528,7 @@ button:focus-visible{outline:2px solid var(--yellow); outline-offset:2px}
   transition:transform .05s, filter .05s, box-shadow .05s; user-select:none; -webkit-user-select:none}
 .pedal::before{content:''; position:absolute; left:9px; right:9px; top:8px; height:38%; border-radius:5px; opacity:.45;
   background:repeating-linear-gradient(180deg, rgba(255,255,255,.75) 0 3px, rgba(0,0,0,.35) 3px 9px); pointer-events:none}
-.pedal.brake{width:clamp(74px,calc(21 * var(--u-vw)),104px); height:clamp(54px,calc(9 * var(--u-vh)),76px); color:#FFC5C7}
+.pedal.brake{width:clamp(78px,calc(22 * var(--u-vw)),108px); height:clamp(66px,calc(11.5 * var(--u-vh)),96px); color:#FFC5C7}
 .pedal.accel{width:clamp(58px,calc(16.4 * var(--u-vw)),84px); height:clamp(106px,calc(20 * var(--u-vh)),178px); color:#BDF2D2}
 .pedal.accel::after{content:''; position:absolute; left:11px; right:11px; top:50%; bottom:26px; border-radius:5px; opacity:.5;
   background-image:radial-gradient(circle, rgba(255,255,255,.85) 1.3px, transparent 1.6px); background-size:10px 10px; pointer-events:none}
@@ -603,7 +613,7 @@ html.pm-mq-minw900 .gear-knob{width:46px; height:40px}
 html.pm-mq-minw900 .speedo b{font-size:30px}
 html.pm-mq-minw900 .ctrl-main{gap:18px; left:calc(14px + var(--sa-l)); right:calc(14px + var(--sa-r))}
 html.pm-mq-minw900 .wheel-box{width:calc(clamp(132px,min(calc(29.15 * var(--u-vw)),calc(46.2 * var(--u-vh)),calc(calc(110 * var(--u-dvh)) - 501.6px)),354px) * var(--wheel-scale, 1))}
-html.pm-mq-minw900 .pedal.brake{width:104px; height:76px}
+html.pm-mq-minw900 .pedal.brake{width:108px; height:96px}
 html.pm-mq-minw900 .pedal.accel{width:84px; height:clamp(140px,calc(22 * var(--u-vh)),188px)}
 html.pm-mq-minw900 .steer-read b{font-size:15px}
 html.pm-mq-minw900 .steer-read span{font-size:11.5px}
@@ -626,7 +636,7 @@ html.pm-mq-maxw899 .wheel-box{width:calc(clamp(110px,min(calc(61.6 * var(--u-vw)
 
 /* 좁은 세로 화면: 핸들이 1.1배 커져도 페달과 겹치거나 화면 밖으로 밀려나지 않도록 페달 폭을 살짝 줄인다 */
 
-html.pm-mq-maxw420 .pedal.brake{width:clamp(64px,calc(18.2 * var(--u-vw)),104px)}
+html.pm-mq-maxw420 .pedal.brake{width:clamp(68px,calc(19 * var(--u-vw)),108px)}
 html.pm-mq-maxw420 .pedal.accel{width:clamp(50px,calc(14.2 * var(--u-vw)),84px)}
 
 
@@ -652,7 +662,7 @@ html.pm-mq-maxw340 .gear-rail{flex:0 0 32px; width:32px}
 html.pm-mq-maxw340 .gear-rail::before{width:16px}
 html.pm-mq-maxw340 .gear-knob{width:36px; height:32px}
 html.pm-mq-maxw340 .speedo b{font-size:22px}
-html.pm-mq-maxw340 .pedal.brake{width:72px}
+html.pm-mq-maxw340 .pedal.brake{width:74px}
 html.pm-mq-maxw340 .pedal.accel{width:58px}
 html.pm-mq-maxw340 .wheel-box{width:calc(clamp(143px,calc(51.7 * var(--u-vw)),193.6px) * var(--wheel-scale, 1))}
 
@@ -1070,7 +1080,7 @@ html.pm-mq-maxh450 .steer-read b{ font-size:11.5px; }
 html.pm-mq-maxh450 .steer-read span{ font-size:9px; }
 html.pm-mq-maxh450 .pedals{ gap:5px; padding-bottom:2px; }
 html.pm-mq-maxh450 .pedal{ border-radius:11px; padding-bottom:6px; font-size:10px; }
-html.pm-mq-maxh450 .pedal.brake{ width:clamp(64px,calc(15 * var(--u-vw)),84px); height:clamp(44px,calc(11.5 * var(--u-vh)),54px); }
+html.pm-mq-maxh450 .pedal.brake{ width:clamp(68px,calc(16 * var(--u-vw)),88px); height:clamp(56px,calc(14.5 * var(--u-vh)),68px); }
 html.pm-mq-maxh450 .pedal.accel{ width:clamp(50px,calc(11.5 * var(--u-vw)),68px); height:clamp(74px,calc(20 * var(--u-vh)),96px); }
 html.pm-mq-maxh450 .pedal::before{ left:7px; right:7px; top:6px; }
 html.pm-mq-maxh450 .pedal.accel::after{ left:8px; right:8px; top:48%; bottom:20px; }
@@ -1321,6 +1331,22 @@ try{
         <span class="scale-val" id="wheelScaleVal">100%</span>
       </div>
     </div>
+    <div class="set-block">
+      <div class="set-head"><b data-i18n="set.gearTitle">기어 크기</b><small data-i18n="set.gearSub">작게 줄이거나 크게 키워 손에 맞게 조절해요 · 게임 중에도 바로 적용</small></div>
+      <div class="set-row scale-row" id="gearScaleRow">
+        <span class="txt">
+          <input class="scale-range" id="gearScale" type="range" min="75" max="130" step="5" value="100" aria-label="기어 크기 조절" data-i18n-aria="set.gearAria">
+        </span>
+        <span class="scale-val" id="gearScaleVal">100%</span>
+      </div>
+    </div>
+    <div class="set-row pos-row" id="gearPosRow">
+      <span class="txt">
+        <b data-i18n="set.gearPos">기어 패널 위치</b>
+        <small data-i18n="set.gearPosSub">속도 표시부를 끌어 원하는 위치로 옮겨요</small>
+      </span>
+      <button class="pos-reset-btn" id="gearPosReset" type="button" data-i18n="set.gearPosReset">위치 초기화</button>
+    </div>
       <div class="set-row scale-row" id="svmScaleRow">
         <span class="txt">
           <b data-i18n="set.svmScale">어라운드뷰 크기</b>
@@ -1403,7 +1429,6 @@ try{
         <span class="fm-ico" aria-hidden="true">💡</span>
         <span class="fm-ttl"><b id="fmTitle">주차 공식</b><small id="fmCat">후면 주차</small></span>
         <button type="button" id="fmCollapse" class="fm-btn" aria-expanded="true" aria-label="접기">접기</button>
-        <button type="button" id="fmOff" class="fm-btn off" aria-label="주차 공식 끄기">끄기</button>
         <button type="button" id="fmBulb" class="fm-bulb" aria-expanded="false" aria-label="주차 공식 팁 열기" data-i18n-aria="formula.openTip">
           <span class="fm-bubble" aria-hidden="true"><b id="fmBubble">팁</b></span>
           <span class="fm-bulb-ico" aria-hidden="true">💡</span>
@@ -1414,7 +1439,7 @@ try{
   </div>
   <div id="controls">
     <div class="ctrl-panel">
-      <div class="speedo"><b id="spdVal">0</b><span>km/h</span></div>
+      <div class="speedo" title="속도 표시부를 끌어서 기어 패널 옮기기" data-i18n-title="game.gearDragTitle" aria-label="속도 표시부를 끌어서 기어 패널 옮기기" data-i18n-aria="game.gearDragTitle"><b id="spdVal">0</b><span>km/h</span><i class="gear-grip" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor"><circle cx="3" cy="2.5" r="1.2"/><circle cx="9" cy="2.5" r="1.2"/><circle cx="3" cy="6" r="1.2"/><circle cx="9" cy="6" r="1.2"/><circle cx="3" cy="9.5" r="1.2"/><circle cx="9" cy="9.5" r="1.2"/></svg></i></div>
       <div class="gears" id="gears" data-gear="P">
         <div class="gear-letters" id="gearLetters" role="group" aria-label="기어 단 선택" data-i18n-aria="game.gearGroup">
           <button class="gear-let" type="button" data-gear="P" aria-label="P 기어" data-i18n-aria="game.gearP">P</button>
@@ -4890,8 +4915,8 @@ function fmtTime(val){
 }
 
 /* ───────────────────────── 다국어(i18n) · 화면 테마 ───────────────────────── */
-var I18N = {"ko":{"doc.title":"오늘도 무사고 주차연습","common.back":"뒤로 가기","common.close":"닫기","common.cancel":"취소","common.save":"저장","common.delete":"지우기","common.warn":"주의","hero.kicker":"실전 주차 시뮬레이터","hero.title":"오늘도 <em>무사고</em> <span class=\"nw\">주차연습</span>","hero.sub":"실제 오토 감각 그대로, 손가락으로 핸들을 돌리고 페달을 밟아 주차 공식을 익혀요.","menu.vehicleTitle":"내 차 고르기","menu.vehicleSub":"차체 크기·회전 반경이 달라요","menu.colorTitle":"차량 색상","menu.stageMode":"스테이지 모드","menu.stageModeSub":"100단계 도전","menu.freeMode":"자유 연습 모드","menu.freeModeSub":"잠금 없이 원하는 유형·폭으로 반복","menu.settings":"설정","menu.settingsSub":"핸들·페달 좌우, 가이드, 효과음","menu.autosave":"기록은 이 기기에 자동 저장","menu.landscape":"가로 모드 고정","menu.vehicleMeta":"전장 {l}m · 회전 {r}m","menu.colorAria":"{name} 색상","veh.light":"경차","veh.lightSub":"작고 회전이 빨라요","veh.sedan":"준중형 세단","veh.sedanSub":"가장 표준적인 감각","veh.suv":"SUV","veh.suvSub":"길고 넓어요","color.red":"레드","color.white":"화이트","color.black":"블랙","color.silver":"실버","color.blue":"블루","color.yellow":"옐로우","color.mint":"민트","color.deepgreen":"딥그린","profile.cardLabel":"운전자 프로필","profile.openAria":"운전자 프로필 열기","profile.openAriaSlot":"운전자 프로필 열기 · {slot}","profile.switch":"전환 ›","profile.slot":"프로필 {n}","profile.defaultNick":"드라이버 {n}","profile.title":"운전자 프로필","profile.pick":"프로필 선택","profile.pickSub":"· 한 번 누르면 바로 전환돼요","profile.nickname":"닉네임","profile.avatarTitle":"운전자 아이콘","profile.statsTitle":"누적 주행 통계","profile.resetBtn":"프로필 기록 초기화","profile.resetTitle":"프로필 기록 초기화","profile.resetOk":"초기화","profile.note":"{slot}의 닉네임과 아이콘은 저장을 누르면 이 기기에 저장돼요. 「프로필 기록 초기화」를 누르면 {slot}의 스테이지·별점·통계·설정이 초기화되고, 다른 프로필은 그대로 유지됩니다.","profile.resetConfirm":"{slot}의 닉네임·아바타·스테이지 기록·별점·통계·설정을 모두 초기화할까요? 다른 프로필 기록은 그대로 유지됩니다. 되돌릴 수 없어요.","profile.saveTip":"{slot}을 저장했어요","profile.switchTip":"{slot}로 전환했어요","profile.resetTip":"{slot} 기록을 초기화했어요","profile.slotAria":"{slot}, {nick}, 별 {stars}개","profile.av.sedan":"세단","profile.av.suv":"SUV","profile.av.sport":"스포츠카","profile.av.rookie":"루키","profile.av.safety":"안전운전","profile.av.star":"주차 달인","profile.st.cleared":"클리어 단계","profile.st.stars":"획득 별","profile.st.attempts":"총 주차 시도","profile.st.successes":"주차 성공","profile.st.clean":"무접촉 성공","profile.st.best":"최단 클리어 기록","profile.st.pref":"선호 차종","profile.times":"{n}회","rank.0":"주차 새내기","rank.1":"주차 입문자","rank.2":"주차 연습생","rank.3":"주차 고수","rank.4":"주차 달인","rank.5":"전설의 주차 달인","stages.title":"스테이지 모드","stages.sub":"100단계 · 클리어하면 다음 단계가 열려요","stages.subUnlocked":"100단계 · 모든 단계가 해금됐어요","stages.tabChapter":"단계별 (1~100)","stages.tabSituation":"상황별 추천","stages.viewAria":"스테이지 보기 방식","stages.chapAria":"스테이지 구간","stages.sitAria":"상황별 추천 카테고리","stages.unlockTip":"원하는 상황부터 바로 연습하고 싶다면, 설정에서 모든 단계를 해금할 수 있어요!","stages.unlockTipDone":"모든 단계가 해금되어 있어요","stages.unlockTipGo":"설정 →","stages.unlockTipAria":"원하는 상황부터 바로 연습하고 싶다면, 설정에서 모든 단계를 해금할 수 있어요 — 설정 열기","stages.unlockTipAriaDone":"모든 단계가 해금되어 있어요 — 설정 열기","stages.note":"별 3개 = 무접촉 · 시간 안에 · 정렬 정확하게","stages.locked":"잠김","stages.stageAria":"스테이지 {n} {name}","stages.stageAriaLocked":"스테이지 {n} {name} 잠김","stages.countUnit":"{n}단계","stages.nextAllTitle":"전체 {t}단계 클리어!","stages.nextAllSub":"스테이지 {t}을 다시 도전해 보세요","stages.nextAllGo":"다시 도전 →","stages.nextTitle":"이어서 도전 · 스테이지 {n} {name}","stages.nextSub":"{kind} · 아직 클리어하지 않은 단계예요","stages.nextGo":"바로 시작 →","sit.garage":"지하 기둥","sit.alley":"골목·T자","kind.basicFwd":"기초 직진","kind.basicRev":"기초 후진","kind.reverse":"후면 주차","kind.front":"전면 주차","kind.parallel":"평행 주차","kind.angled":"사선 주차","kind.t":"T자 주차","kind.mixed":"복합 주차","kind.garage":"지하 주차","kind.garageLot":"지하 주차장","kind.alley":"골목 주차","kind.uturn":"U턴 주차","kind.master":"마스터","free.title":"자유 연습","free.sub":"충돌해도 실패 없이 계속 연습해요","free.typeTitle":"주차 유형","free.tReverse":"후면 주차","free.tFront":"전면 주차","free.tParallel":"평행 주차","free.tAngled":"사선 주차","free.tOpen":"넓은 공터","free.desc.reverse":"양옆 차 사이로 후진해 들어가는 후면 주차예요.","free.desc.front":"앞으로 진입해 세우는 전면 주차예요.","free.desc.parallel":"도로변에 나란히 후진으로 끼워 넣는 평행 주차예요.","free.desc.angled":"비스듬한 사선 칸에 앞으로 들어가요.","free.desc.open":"장애물 없는 넓은 공터에서 자유롭게 감각을 익혀요.","free.widthTitle":"칸 폭 난이도","free.wWide":"여유","free.wNormal":"보통","free.wTight":"좁음","free.carsTitle":"주변 차량","free.carsOff":"없음","free.carsOn":"있음","free.guideSub":"진행 방향 예상선을 표시할 방향을 골라요","free.start":"연습 시작","free.hudCarsOn":" · 주변 차량 있음","free.hudCarsOff":" · 주변 차량 없음","set.title":"설정","set.sub":"언제든 바꿀 수 있어요","set.themeTitle":"화면 테마","set.themeSub":"다크·라이트, 또는 기기 설정에 맞춰요","set.themeAria":"화면 테마 선택","set.themeDark":"다크","set.themeLight":"라이트","set.themeSystem":"기기 설정 따름","set.langTitle":"언어 / Language","set.langSub":"앱 문구를 선택한 언어로 보여줘요","set.langAria":"언어 선택","set.unlock":"모든 레벨 해금","set.unlockSub":"모든 단계를 한 번에 열어 자유롭게 연습할 수 있어요","set.unlocked":"모든 레벨 해금됨","set.unlockedSub":"100단계 모두 열려 있어요 · 누르면 해제할 수 있어요","set.pillLocked":"잠금","set.pillUnlocked":"해금됨","set.unlockOffTitle":"모든 레벨 해금 해제","set.unlockOffText":"모든 레벨 해금을 해제할까요? 클리어하지 않은 단계는 다시 잠기며, 기존 별점과 기록은 그대로 유지됩니다.","set.unlockText":"모든 100단계를 한 번에 해금할까요? 모든 스테이지를 자유롭게 선택해 연습할 수 있지만, 단계별 해금 도전의 재미가 줄어들 수 있어요. 기존 별점과 기록은 그대로 유지됩니다.","set.unlockOk":"모두 해금","set.unlockOffOk":"해제","set.unlockDoneTip":"모든 100단계를 해금했어요","set.unlockOffTip":"모든 레벨 해금을 해제했어요","set.landscape":"가로 모드 고정","set.landscapeSub":"전체화면으로 켜고 화면을 가로 방향으로 고정해요","set.swap":"핸들·페달 좌우 바꾸기","set.swapSub":"핸들을 오른쪽에, 페달을 왼쪽에 놓아요","set.guide":"예상 궤적 가이드","set.guideSub":"전방·후방 중 표시할 예상 궤적을 골라요","set.guideAria":"예상 궤적 가이드 방향 선택","set.guideOff":"끄기","set.guideRear":"후방만","set.guideFront":"전방만","set.guideBoth":"전·후방","set.mirrors":"룸미러·사이드미러","set.mirrorsSub":"차 뒤와 좌우 뒤쪽을 작은 화면으로 비춰요","set.surround":"1인칭 어라운드뷰","set.surroundSub":"1인칭 시점에서 내 차 주변 360°를 작은 모니터로 보여줘요","set.sound":"근접 경고음","set.soundSub":"장애물에 가까워지면 삐 소리로 알려줘요","set.autoCenter":"핸들 자동 복원","set.autoCenterSub":"차가 굴러갈 때 손을 떼면 핸들이 천천히 중앙으로 돌아와요","set.resetAll":"현재 프로필 기록·설정 지우기","set.resetConfirm":"{slot}의 스테이지 클리어 기록, 별점, 최고 기록, 누적 통계, 프로필과 설정을 모두 지워요. 다른 프로필의 기록은 그대로 유지돼요. 되돌릴 수 없어요.","set.resetTip":"{slot} 기록과 설정을 지웠어요","game.pauseBack":"일시정지 및 뒤로","game.guideBtn":"가이드","game.orbitReset":"시점 초기화","game.orbitResetAria":"시점을 차량 뒤 기본 방향으로 초기화","game.camLabel":"시점","game.camFollow":"추적","game.camTop":"탑뷰","game.camCockpit":"1인칭 운전석","game.camTitle":"시점: {cur} (누르면 {next})","game.camAria":"시점 바꾸기: 현재 {cur} 시점","game.camAriaShort":"시점 바꾸기","game.camToast.follow":"추적 시점","game.camToast.top":"탑뷰 시점","game.camToast.cockpit":"1인칭 운전석 시점","game.svmOffAria":"1인칭 어라운드뷰 끄기","game.svmOnAria":"1인칭 어라운드뷰 켜기","game.svmOffTitle":"어라운드뷰 끄기","game.svmOnTitle":"어라운드뷰 켜기","game.svmToastOn":"어라운드뷰 ON","game.svmToastOff":"어라운드뷰 OFF","game.gearGroup":"기어 단 선택","game.gearP":"P 기어","game.gearR":"R 기어","game.gearN":"N 기어","game.gearD":"D 기어","game.gearSlider":"기어 슬라이더","game.sensor":"근접 센서","game.steer0":"핸들 0°","game.steerL":"핸들 좌 {d}°","game.steerR":"핸들 우 {d}°","game.front0":"앞바퀴 0°","game.frontL":"앞바퀴 좌 {d}°","game.frontR":"앞바퀴 우 {d}°","game.brake":"브레이크","game.accel":"가속","game.bannerParked":"주차 위치 완료! 기어를 P에 넣으세요","game.bannerAngle":"각도를 칸에 맞춰 주세요","game.bannerDeeper":"조금 더 안쪽으로 들어가세요","game.contact1":"쿵! 접촉했어요 — 천천히 다시!","game.contact2":"또 접촉! 조심조심","game.rearLabel":"R 후방","game.starsAria":"별점 3점 만점에 {n}점","game.clearBadge":"미션 클리어!","game.clearTitle":"주차 성공!","game.clearTitleLast":"전체 스테이지 완주!","game.critClean":"무접촉","game.critTime":"시간 {t} (기준 {p}초)","game.critAlign":"정렬 {n}%","game.myTime":"내 기록","game.bestTime":"최고 기록 {t}","game.btnNext":"다음 스테이지 →","game.btnRetry":"다시 도전","game.btnStages":"스테이지 목록","game.freeClearBadge":"주차 성공!","game.freeClearTitle":"감각이 좋아요!","game.freeTime":"걸린 시간","game.freeSub":"접촉 {c}회 · 정렬 {p}%","game.btnFreeAgain":"한 번 더","game.btnFreeSetup":"유형 바꾸기","game.btnMenu":"메인으로","game.failBadge":"쿵!","game.failTitle":"충돌 발생!","game.failText":"차량이 장애물에 닿았어요. 천천히, 거울과 센서를 보며 다시 도전해 보세요.","game.pauseTitle":"일시정지","game.pauseStage":"스테이지 {n} · {name}","game.btnResume":"계속하기","game.landscapeOff":"가로 모드 고정 해제","game.btnRestart":"처음부터","game.landscapeOnToast":"가로 모드로 고정했어요","game.landscapeOffToast":"가로 모드 고정을 껐어요","game.landscapeFallback":"이 화면에서는 기기를 가로로 돌리면 자동으로 가로 모드로 전환돼요","game.tipPrevLocked":"이전 스테이지를 먼저 클리어하면 열려요","unit.sec":"초","game.hudStage":"스테이지 {n}","game.missionFront":"전면 주차","game.missionFrontSub":"앞으로 진입","game.missionRear":"후면 주차","game.missionRearSub":"후진으로 진입","game.missionParallel":"평행 주차","game.missionParallelSub":"후진으로 끼워 넣기","set.svmScale":"어라운드뷰 크기","set.svmScaleSub":"작게 줄이거나 크게 키워 조작계와 겹치지 않게 맞춰요","svm.header":"360° 어라운드뷰","set.svmPos":"어라운드뷰 위치","set.svmPosSub":"자동 배치 · 1인칭 내비게이션 자리 · 헤더를 끌어 직접 이동","set.svmPosAuto":"자동","set.svmPosNav":"내비게이션 자리","set.svmPosCustom":"직접 이동","set.svmPosReset":"위치 초기화","set.svmPosResetTip":"어라운드뷰 위치를 초기화했어요","game.svmDragTitle":"헤더를 끌어서 어라운드뷰 옮기기","game.wheelCenter":"핸들 중앙!","hero.dragHint":"↔ 360° 드래그해서 둘러보기","hero.showroomAria":"3D 차량 360° 미리보기 — 드래그해서 회전","game.settingsAria":"설정 열기","game.svmResizeAria":"어라운드뷰 크기 조절","set.formulaTip":"초보자 주차 공식 팁","set.formulaTipSub":"상황에 맞는 주차 공식을 게임 화면에 보여줘요","formula.tipTitle":"주차 공식","formula.pill":"공식","formula.bubble":"팁","formula.openTip":"주차 공식 팁 열기","formula.collapse":"접기","formula.expand":"펼치기","formula.off":"끄기","set.resTitle":"그래픽 해상도","set.resSub":"높을수록 선명하고, 낮추면 더 부드럽게 움직여요","set.resAria":"그래픽 해상도 선택","set.resLow":"낮음 0.75x","set.resNormal":"보통 1.0x","set.resHigh":"높음 1.5x","set.resUltra":"최고 DPR","set.fovTitle":"카메라 시야(줌)","set.fovSub":"높일수록 가까이, 낮을수록 넓게 보여요 · 게임 중 두 손가락으로도 조절","set.fovAria":"카메라 시야(줌) 조절","set.fovNear":"가까이","set.fovNormal":"보통","set.fovWide":"넓게","game.fovToast":"카메라 시야 {pct}%","set.wheelTitle":"핸들 크기","set.wheelSub":"작게 줄이거나 크게 키워 손에 맞게 조절해요 · 게임 중에도 바로 적용","set.wheelAria":"핸들 크기 조절"},"en":{"doc.title":"Safe Parking Practice Every Day","common.back":"Back","common.close":"Close","common.cancel":"Cancel","common.save":"Save","common.delete":"Delete","common.warn":"Caution","hero.kicker":"Real-world parking simulator","hero.title":"Park <em>safely</em>, <span class=\"nw\">every day</span>","hero.sub":"Feel a real automatic car — turn the wheel and press the pedals with your fingers to learn how to park.","menu.vehicleTitle":"Choose your car","menu.vehicleSub":"Size and turning radius differ","menu.colorTitle":"Car color","menu.stageMode":"Stage mode","menu.stageModeSub":"100 stages to conquer","menu.freeMode":"Free practice","menu.freeModeSub":"No locks — repeat any type and width","menu.settings":"Settings","menu.settingsSub":"Controls layout, guide, sounds","menu.autosave":"Records save automatically on this device","menu.landscape":"Lock landscape","menu.vehicleMeta":"Length {l}m · Turning {r}m","menu.colorAria":"{name} color","veh.light":"Compact","veh.lightSub":"Small and nimble","veh.sedan":"Compact sedan","veh.sedanSub":"The most standard feel","veh.suv":"SUV","veh.suvSub":"Long and wide","color.red":"Red","color.white":"White","color.black":"Black","color.silver":"Silver","color.blue":"Blue","color.yellow":"Yellow","color.mint":"Mint","color.deepgreen":"Deep green","profile.cardLabel":"Driver profile","profile.openAria":"Open driver profile","profile.openAriaSlot":"Open driver profile · {slot}","profile.switch":"Switch ›","profile.slot":"Profile {n}","profile.defaultNick":"Driver {n}","profile.title":"Driver profile","profile.pick":"Choose profile","profile.pickSub":"· Tap once to switch instantly","profile.nickname":"Nickname","profile.avatarTitle":"Driver icon","profile.statsTitle":"Driving stats","profile.resetBtn":"Reset profile records","profile.resetTitle":"Reset profile records","profile.resetOk":"Reset","profile.note":"{slot} nickname and icon are saved on this device when you tap Save. Tap “Reset profile records” to clear {slot}'s stages, stars, stats and settings; other profiles stay as they are.","profile.resetConfirm":"Reset all of {slot}'s nickname, avatar, stage records, stars, stats and settings? Other profiles stay as they are. This cannot be undone.","profile.saveTip":"{slot} saved","profile.switchTip":"Switched to {slot}","profile.resetTip":"{slot} records reset","profile.slotAria":"{slot}, {nick}, {stars} stars","profile.av.sedan":"Sedan","profile.av.suv":"SUV","profile.av.sport":"Sports car","profile.av.rookie":"Rookie","profile.av.safety":"Safe driver","profile.av.star":"Parking master","profile.st.cleared":"Stages cleared","profile.st.stars":"Stars earned","profile.st.attempts":"Total attempts","profile.st.successes":"Successful parks","profile.st.clean":"Clean parks","profile.st.best":"Best clear time","profile.st.pref":"Favorite car","profile.times":"{n}×","rank.0":"Parking rookie","rank.1":"Parking beginner","rank.2":"Parking trainee","rank.3":"Parking pro","rank.4":"Parking master","rank.5":"Legendary parking master","stages.title":"Stage mode","stages.sub":"100 stages · Clear one to unlock the next","stages.subUnlocked":"100 stages · All stages unlocked","stages.tabChapter":"By stage (1–100)","stages.tabSituation":"By situation","stages.viewAria":"Stage view mode","stages.chapAria":"Stage sections","stages.sitAria":"Situation categories","stages.unlockTip":"Want to practice any situation right away? Unlock every stage in Settings!","stages.unlockTipDone":"All stages are unlocked","stages.unlockTipGo":"Settings →","stages.unlockTipAria":"Want to practice any situation right away? Unlock every stage in Settings — open Settings","stages.unlockTipAriaDone":"All stages are unlocked — open Settings","stages.note":"3 stars = no contact · within time · neatly aligned","stages.locked":"Locked","stages.stageAria":"Stage {n} {name}","stages.stageAriaLocked":"Stage {n} {name} locked","stages.countUnit":"{n} stages","stages.nextAllTitle":"All {t} stages cleared!","stages.nextAllSub":"Try stage {t} again","stages.nextAllGo":"Try again →","stages.nextTitle":"Continue · Stage {n} {name}","stages.nextSub":"{kind} · Not cleared yet","stages.nextGo":"Start now →","sit.garage":"Underground columns","sit.alley":"Alley · T-turn","kind.basicFwd":"Basic forward","kind.basicRev":"Basic reverse","kind.reverse":"Reverse-in parking","kind.front":"Nose-in parking","kind.parallel":"Parallel parking","kind.angled":"Angled parking","kind.t":"T-turn parking","kind.mixed":"Mixed course","kind.garage":"Underground","kind.garageLot":"Underground lot","kind.alley":"Alley parking","kind.uturn":"U-turn parking","kind.master":"Master","free.title":"Free practice","free.sub":"Bump into things? No fail — keep practicing","free.typeTitle":"Parking type","free.tReverse":"Reverse-in","free.tFront":"Nose-in","free.tParallel":"Parallel","free.tAngled":"Angled","free.tOpen":"Open lot","free.desc.reverse":"Reverse-in between two parked cars.","free.desc.front":"Drive forward into the space.","free.desc.parallel":"Back into a roadside gap alongside a car.","free.desc.angled":"Drive forward into an angled bay.","free.desc.open":"Practice freely in an open lot with no obstacles.","free.widthTitle":"Space width","free.wWide":"Wide","free.wNormal":"Normal","free.wTight":"Tight","free.carsTitle":"Nearby cars","free.carsOff":"None","free.carsOn":"Present","free.guideSub":"Choose which predicted path lines to show","free.start":"Start practice","free.hudCarsOn":" · Nearby cars","free.hudCarsOff":" · No nearby cars","set.title":"Settings","set.sub":"Change anything at any time","set.themeTitle":"Screen theme","set.themeSub":"Dark, light, or match your device","set.themeAria":"Screen theme","set.themeDark":"Dark","set.themeLight":"Light","set.themeSystem":"Match device","set.langTitle":"언어 / Language","set.langSub":"Shows the app in your chosen language","set.langAria":"Choose language","set.unlock":"Unlock all levels","set.unlockSub":"Open every stage at once and practice freely","set.unlocked":"All levels unlocked","set.unlockedSub":"All 100 stages are open · tap to lock again","set.pillLocked":"Locked","set.pillUnlocked":"Unlocked","set.unlockOffTitle":"Lock levels again","set.unlockOffText":"Lock levels again? Stages you haven't cleared will lock again; your stars and records stay.","set.unlockText":"Unlock all 100 stages at once? You can practice any stage freely, though the fun of unlocking stage by stage may fade. Your stars and records stay.","set.unlockOk":"Unlock all","set.unlockOffOk":"Lock","set.unlockDoneTip":"All 100 stages unlocked","set.unlockOffTip":"All-level unlock turned off","set.landscape":"Lock landscape","set.landscapeSub":"Go fullscreen and lock the screen to landscape","set.swap":"Swap wheel and pedals","set.swapSub":"Put the wheel on the right and the pedals on the left","set.guide":"Path guide","set.guideSub":"Choose which predicted path to show: front, rear, or both","set.guideAria":"Choose path guide direction","set.guideOff":"Off","set.guideRear":"Rear only","set.guideFront":"Front only","set.guideBoth":"Both","set.mirrors":"Rear-view mirrors","set.mirrorsSub":"Shows the rear and rear sides in small screens","set.surround":"1st-person around view","set.surroundSub":"In 1st-person view, shows 360° around your car on a small monitor","set.sound":"Proximity beeps","set.soundSub":"Beeps when you get close to an obstacle","set.autoCenter":"Auto-centering wheel","set.autoCenterSub":"While rolling, let go and the wheel slowly returns to center","set.resetAll":"Erase this profile's records & settings","set.resetConfirm":"Erase {slot}'s stage clears, stars, best times, stats, profile and settings. Other profiles stay as they are. This cannot be undone.","set.resetTip":"{slot} records and settings erased","game.pauseBack":"Pause and go back","game.guideBtn":"Guide","game.orbitReset":"Reset view","game.orbitResetAria":"Reset the view behind the car","game.camLabel":"Cam","game.camFollow":"Chase","game.camTop":"Top","game.camCockpit":"1st-person","game.camTitle":"View: {cur} (tap for {next})","game.camAria":"Change view: currently {cur}","game.camAriaShort":"Change view","game.camToast.follow":"Chase view","game.camToast.top":"Top view","game.camToast.cockpit":"1st-person view","game.svmOffAria":"Turn off around view","game.svmOnAria":"Turn on around view","game.svmOffTitle":"Around view off","game.svmOnTitle":"Around view on","game.svmToastOn":"Around view ON","game.svmToastOff":"Around view OFF","game.gearGroup":"Select gear","game.gearP":"P gear","game.gearR":"R gear","game.gearN":"N gear","game.gearD":"D gear","game.gearSlider":"Gear slider","game.sensor":"Proximity sensor","game.steer0":"Wheel 0°","game.steerL":"Wheel {d}° L","game.steerR":"Wheel {d}° R","game.front0":"Front wheels 0°","game.frontL":"Front {d}° L","game.frontR":"Front {d}° R","game.brake":"Brake","game.accel":"Gas","game.bannerParked":"Parked! Shift to P","game.bannerAngle":"Align the angle with the space","game.bannerDeeper":"A little deeper, please","game.contact1":"Bump! You touched — slow down and try again!","game.contact2":"Touched again! Careful now","game.rearLabel":"R REAR","game.starsAria":"{n} out of 3 stars","game.clearBadge":"Mission clear!","game.clearTitle":"Parked successfully!","game.clearTitleLast":"All stages complete!","game.critClean":"No contact","game.critTime":"Time {t} (par {p}s)","game.critAlign":"Alignment {n}%","game.myTime":"Your time","game.bestTime":"Best {t}","game.btnNext":"Next stage →","game.btnRetry":"Try again","game.btnStages":"Stage list","game.freeClearBadge":"Parked!","game.freeClearTitle":"Nice feel!","game.freeTime":"Time","game.freeSub":"{c} contacts · {p}% aligned","game.btnFreeAgain":"Once more","game.btnFreeSetup":"Change type","game.btnMenu":"Main menu","game.failBadge":"Bump!","game.failTitle":"Collision!","game.failText":"Your car touched an obstacle. Slow down, check the mirrors and sensors, and try again.","game.pauseTitle":"Paused","game.pauseStage":"Stage {n} · {name}","game.btnResume":"Resume","game.landscapeOff":"Unlock landscape","game.btnRestart":"Restart","game.landscapeOnToast":"Locked to landscape","game.landscapeOffToast":"Landscape lock off","game.landscapeFallback":"On this screen, rotate your device sideways to switch to landscape automatically","game.tipPrevLocked":"Clear the previous stage first to unlock","unit.sec":"s","game.hudStage":"Stage {n}","game.missionFront":"Front-in parking","game.missionFrontSub":"Drive in forward","game.missionRear":"Reverse-in parking","game.missionRearSub":"Back in","game.missionParallel":"Parallel parking","game.missionParallelSub":"Back into the gap","set.svmScale":"Around view size","set.svmScaleSub":"Shrink or enlarge it to fit around the controls","svm.header":"360° AROUND VIEW","set.svmPos":"Around view position","set.svmPosSub":"Auto placement · 1st-person nav spot · drag the header to move it","set.svmPosAuto":"Auto","set.svmPosNav":"Nav spot","set.svmPosCustom":"Drag","set.svmPosReset":"Reset position","set.svmPosResetTip":"Around view position reset","game.svmDragTitle":"Drag the header to move the around view","game.wheelCenter":"Wheel centered!","hero.dragHint":"↔ 360° Drag to spin","hero.showroomAria":"3D car 360° preview — drag to rotate","game.settingsAria":"Open settings","game.svmResizeAria":"Resize around view","set.formulaTip":"Beginner parking formula tips","set.formulaTipSub":"Show situation-matched parking formulas during play","formula.tipTitle":"Parking formula","formula.pill":"Formula","formula.bubble":"Tip","formula.openTip":"Open parking formula tip","formula.collapse":"Hide","formula.expand":"Show","formula.off":"Off","set.resTitle":"Graphics resolution","set.resSub":"Higher is sharper; lower runs smoother","set.resAria":"Choose graphics resolution","set.resLow":"Low 0.75x","set.resNormal":"Normal 1.0x","set.resHigh":"High 1.5x","set.resUltra":"Ultra DPR","set.fovTitle":"Camera view (zoom)","set.fovSub":"Higher zooms in, lower shows more · pinch with two fingers in game","set.fovAria":"Adjust camera zoom","set.fovNear":"Close","set.fovNormal":"Normal","set.fovWide":"Wide","game.fovToast":"Camera zoom {pct}%","set.wheelTitle":"Wheel size","set.wheelSub":"Shrink or enlarge the steering wheel to fit your hand · applies instantly in game","set.wheelAria":"Adjust wheel size"},"ja":{"doc.title":"今日も無事故の駐車練習","common.back":"戻る","common.close":"閉じる","common.cancel":"キャンセル","common.save":"保存","common.delete":"削除","common.warn":"注意","hero.kicker":"実践駐車シミュレーター","hero.title":"今日も<em>無事故</em> <span class=\"nw\">駐車練習</span>","hero.sub":"本物のオートマの感覚そのまま。指でハンドルを回し、ペダルを踏んで駐車のコツを身につけましょう。","menu.vehicleTitle":"車を選ぶ","menu.vehicleSub":"車体サイズと最小回転半径が変わります","menu.colorTitle":"車の色","menu.stageMode":"ステージモード","menu.stageModeSub":"100ステージに挑戦","menu.freeMode":"自由練習モード","menu.freeModeSub":"ロックなしで好きなタイプ・幅を繰り返し","menu.settings":"設定","menu.settingsSub":"ハンドル・ペダル左右、ガイド、効果音","menu.autosave":"記録はこの端末に自動保存","menu.landscape":"横向きで固定","menu.vehicleMeta":"全長 {l}m・最小回転半径 {r}m","menu.colorAria":"{name}の色","veh.light":"軽自動車","veh.lightSub":"小さくて小回りが利く","veh.sedan":"準中型セダン","veh.sedanSub":"もっとも標準的な感覚","veh.suv":"SUV","veh.suvSub":"長くて広い","color.red":"レッド","color.white":"ホワイト","color.black":"ブラック","color.silver":"シルバー","color.blue":"ブルー","color.yellow":"イエロー","color.mint":"ミント","color.deepgreen":"ディープグリーン","profile.cardLabel":"ドライバープロフィール","profile.openAria":"ドライバープロフィールを開く","profile.openAriaSlot":"ドライバープロフィールを開く・{slot}","profile.switch":"切替 ›","profile.slot":"プロフィール {n}","profile.defaultNick":"ドライバー {n}","profile.title":"ドライバープロフィール","profile.pick":"プロフィールを選択","profile.pickSub":"・1回押すとすぐ切り替わります","profile.nickname":"ニックネーム","profile.avatarTitle":"ドライバーアイコン","profile.statsTitle":"累計走行統計","profile.resetBtn":"プロフィール記録をリセット","profile.resetTitle":"プロフィール記録をリセット","profile.resetOk":"リセット","profile.note":"{slot}のニックネームとアイコンは「保存」を押すとこの端末に保存されます。「プロフィール記録をリセット」を押すと{slot}のステージ・星・統計・設定が初期化され、他のプロフィールはそのまま残ります。","profile.resetConfirm":"{slot}のニックネーム・アバター・ステージ記録・星・統計・設定をすべて初期化しますか？他のプロフィールの記録はそのまま残ります。元に戻せません。","profile.saveTip":"{slot}を保存しました","profile.switchTip":"{slot}に切り替えました","profile.resetTip":"{slot}の記録を初期化しました","profile.slotAria":"{slot}、{nick}、星{stars}個","profile.av.sedan":"セダン","profile.av.suv":"SUV","profile.av.sport":"スポーツカー","profile.av.rookie":"ルーキー","profile.av.safety":"安全運転","profile.av.star":"駐車の達人","profile.st.cleared":"クリアステージ","profile.st.stars":"獲得した星","profile.st.attempts":"駐車の試行回数","profile.st.successes":"駐車成功","profile.st.clean":"無接触成功","profile.st.best":"最速クリア記録","profile.st.pref":"よく乗る車種","profile.times":"{n}回","rank.0":"駐車ビギナー","rank.1":"駐車入門者","rank.2":"駐車練習生","rank.3":"駐車上手","rank.4":"駐車の達人","rank.5":"伝説の駐車達人","stages.title":"ステージモード","stages.sub":"100ステージ・クリアすると次が開きます","stages.subUnlocked":"100ステージ・すべて解放済み","stages.tabChapter":"ステージ順 (1〜100)","stages.tabSituation":"シーン別おすすめ","stages.viewAria":"ステージ表示方法","stages.chapAria":"ステージ区間","stages.sitAria":"シーン別おすすめカテゴリ","stages.unlockTip":"好きなシーンからすぐ練習したいなら、設定ですべてのステージを解放できます！","stages.unlockTipDone":"すべてのステージが解放されています","stages.unlockTipGo":"設定 →","stages.unlockTipAria":"好きなシーンからすぐ練習したいなら、設定ですべてのステージを解放できます — 設定を開く","stages.unlockTipAriaDone":"すべてのステージが解放されています — 設定を開く","stages.note":"星3つ＝無接触・制限時間内・正確な位置合わせ","stages.locked":"ロック中","stages.stageAria":"ステージ{n} {name}","stages.stageAriaLocked":"ステージ{n} {name} ロック中","stages.countUnit":"{n}ステージ","stages.nextAllTitle":"全{t}ステージクリア！","stages.nextAllSub":"ステージ{t}にもう一度挑戦しましょう","stages.nextAllGo":"もう一度 →","stages.nextTitle":"続きから・ステージ{n} {name}","stages.nextSub":"{kind}・まだクリアしていないステージです","stages.nextGo":"今すぐ開始 →","sit.garage":"地下の柱","sit.alley":"路地・T字","kind.basicFwd":"基本の直進","kind.basicRev":"基本の後進","kind.reverse":"後ろ向き駐車","kind.front":"前向き駐車","kind.parallel":"並列駐車","kind.angled":"斜め駐車","kind.t":"T字駐車","kind.mixed":"複合駐車","kind.garage":"地下駐車","kind.garageLot":"地下駐車場","kind.alley":"路地駐車","kind.uturn":"Uターン駐車","kind.master":"マスター","free.title":"自由練習","free.sub":"ぶつかっても失敗なしで練習を続けられます","free.typeTitle":"駐車タイプ","free.tReverse":"後ろ向き","free.tFront":"前向き","free.tParallel":"並列","free.tAngled":"斜め","free.tOpen":"広い空き地","free.desc.reverse":"両隣の車の間へ後進で入る後ろ向き駐車です。","free.desc.front":"前から入って停める前向き駐車です。","free.desc.parallel":"道路沿いに後進で並べる並列駐車です。","free.desc.angled":"斜めのマスへ前から入ります。","free.desc.open":"障害物のない広い空き地で自由に感覚を身につけましょう。","free.widthTitle":"マスの幅の難易度","free.wWide":"余裕","free.wNormal":"普通","free.wTight":"狭い","free.carsTitle":"周囲の車","free.carsOff":"なし","free.carsOn":"あり","free.guideSub":"予想線を表示する方向を選びます","free.start":"練習開始","free.hudCarsOn":"・周囲の車あり","free.hudCarsOff":"・周囲の車なし","set.title":"設定","set.sub":"いつでも変更できます","set.themeTitle":"画面テーマ","set.themeSub":"ダーク・ライト、または端末に合わせる","set.themeAria":"画面テーマの選択","set.themeDark":"ダーク","set.themeLight":"ライト","set.themeSystem":"端末に合わせる","set.langTitle":"言語 / Language","set.langSub":"アプリの表示言語を選べます","set.langAria":"言語の選択","set.unlock":"すべてのレベルを解放","set.unlockSub":"すべてのステージを一気に開いて自由に練習できます","set.unlocked":"すべてのレベルが解放済み","set.unlockedSub":"100ステージすべて解放中・押すと解除できます","set.pillLocked":"ロック","set.pillUnlocked":"解放済み","set.unlockOffTitle":"すべてのレベル解放を解除","set.unlockOffText":"すべてのレベルの解放を解除しますか？クリアしていないステージは再びロックされますが、星と記録はそのまま残ります。","set.unlockText":"100ステージすべてを一度に解放しますか？どのステージも自由に選んで練習できますが、順番に解放していく楽しみは減るかもしれません。星と記録はそのまま残ります。","set.unlockOk":"すべて解放","set.unlockOffOk":"解除","set.unlockDoneTip":"100ステージすべてを解放しました","set.unlockOffTip":"すべてのレベルの解放を解除しました","set.landscape":"横向きで固定","set.landscapeSub":"全画面にして画面を横向きに固定します","set.swap":"ハンドル・ペダルを左右反転","set.swapSub":"ハンドルを右、ペダルを左に置きます","set.guide":"予想軌跡ガイド","set.guideSub":"前方・後方のうち表示する予想軌跡を選びます","set.guideAria":"予想軌跡ガイドの方向を選択","set.guideOff":"オフ","set.guideRear":"後方のみ","set.guideFront":"前方のみ","set.guideBoth":"前後方","set.mirrors":"ルームミラー・サイドミラー","set.mirrorsSub":"車の後方と左右後方を小さな画面に映します","set.surround":"一人称アラウンドビュー","set.surroundSub":"一人称視点で自車周囲360°を小さなモニターに表示します","set.sound":"接近警告音","set.soundSub":"障害物に近づくとビー音で知らせます","set.autoCenter":"ハンドルの自動復帰","set.autoCenterSub":"車が転がると、手を離したハンドルがゆっくり中央に戻ります","set.resetAll":"現在のプロフィールの記録・設定を消去","set.resetConfirm":"{slot}のステージクリア記録・星・最高記録・累計統計・プロフィールと設定をすべて消去します。他のプロフィールの記録はそのまま残ります。元に戻せません。","set.resetTip":"{slot}の記録と設定を消去しました","game.pauseBack":"一時停止して戻る","game.guideBtn":"ガイド","game.orbitReset":"視点リセット","game.orbitResetAria":"視点を車の後ろの基本方向に戻す","game.camLabel":"視点","game.camFollow":"追従","game.camTop":"トップ","game.camCockpit":"一人称運転席","game.camTitle":"視点：{cur}（押すと{next}）","game.camAria":"視点切替：現在{cur}視点","game.camAriaShort":"視点切替","game.camToast.follow":"追従視点","game.camToast.top":"トップ視点","game.camToast.cockpit":"一人称運転席視点","game.svmOffAria":"一人称アラウンドビューを消す","game.svmOnAria":"一人称アラウンドビューを点ける","game.svmOffTitle":"アラウンドビューを消す","game.svmOnTitle":"アラウンドビューを点ける","game.svmToastOn":"アラウンドビュー ON","game.svmToastOff":"アラウンドビュー OFF","game.gearGroup":"ギア段を選択","game.gearP":"Pギア","game.gearR":"Rギア","game.gearN":"Nギア","game.gearD":"Dギア","game.gearSlider":"ギアスライダー","game.sensor":"近接センサー","game.steer0":"ハンドル 0°","game.steerL":"ハンドル左 {d}°","game.steerR":"ハンドル右 {d}°","game.front0":"前輪 0°","game.frontL":"前輪左 {d}°","game.frontR":"前輪右 {d}°","game.brake":"ブレーキ","game.accel":"アクセル","game.bannerParked":"駐車位置OK！ギアをPに","game.bannerAngle":"角度をマスに合わせてください","game.bannerDeeper":"もう少し奥へ入れてください","game.contact1":"ゴツン！接触しました——ゆっくりもう一度！","game.contact2":"また接触！気をつけて","game.rearLabel":"R 後方","game.starsAria":"星3つ中{n}個","game.clearBadge":"ミッションクリア！","game.clearTitle":"駐車成功！","game.clearTitleLast":"全ステージ制覇！","game.critClean":"無接触","game.critTime":"時間 {t}（基準{p}秒）","game.critAlign":"位置合わせ {n}%","game.myTime":"あなたの記録","game.bestTime":"最高記録 {t}","game.btnNext":"次のステージ →","game.btnRetry":"もう一度挑戦","game.btnStages":"ステージ一覧","game.freeClearBadge":"駐車成功！","game.freeClearTitle":"いい感覚です！","game.freeTime":"かかった時間","game.freeSub":"接触{c}回・位置合わせ{p}%","game.btnFreeAgain":"もう一回","game.btnFreeSetup":"タイプ変更","game.btnMenu":"メインへ","game.failBadge":"ゴツン！","game.failTitle":"衝突発生！","game.failText":"車が障害物に当たりました。ゆっくり、ミラーとセンサーを見ながらもう一度挑戦しましょう。","game.pauseTitle":"一時停止","game.pauseStage":"ステージ{n}・{name}","game.btnResume":"続ける","game.landscapeOff":"横向き固定を解除","game.btnRestart":"最初から","game.landscapeOnToast":"横向きに固定しました","game.landscapeOffToast":"横向き固定を解除しました","game.landscapeFallback":"この画面では端末を横向きにすると自動で横向き表示に切り替わります","game.tipPrevLocked":"前のステージを先にクリアすると解放されます","unit.sec":"秒","game.hudStage":"ステージ{n}","game.missionFront":"前向き駐車","game.missionFrontSub":"前進で進入","game.missionRear":"後ろ向き駐車","game.missionRearSub":"バックで進入","game.missionParallel":"並列駐車","game.missionParallelSub":"バックで横入れ","set.svmScale":"アラウンドビューサイズ","set.svmScaleSub":"小さく縮めたり大きく広げたりして操作系と重ならないように調整します","svm.header":"360° アラウンドビュー","set.svmPos":"アラウンドビューの位置","set.svmPosSub":"自動配置・一人称のナビ位置・ヘッダーをドラッグして移動","set.svmPosAuto":"自動","set.svmPosNav":"ナビ位置","set.svmPosCustom":"自由移動","set.svmPosReset":"位置をリセット","set.svmPosResetTip":"アラウンドビューの位置をリセットしました","game.svmDragTitle":"ヘッダーをドラッグしてアラウンドビューを移動","game.wheelCenter":"ハンドル中央！","hero.dragHint":"↔ 360° ドラッグして回転","hero.showroomAria":"3D 車両の 360° プレビュー — ドラッグで回転","game.settingsAria":"設定を開く","game.svmResizeAria":"アラウンドビューのサイズを調整","set.formulaTip":"初心者向け駐車の公式ヒント","set.formulaTipSub":"状況に合った駐車の公式をゲーム画面に表示します","formula.tipTitle":"駐車の公式","formula.pill":"公式","formula.bubble":"ヒント","formula.openTip":"駐車の公式ヒントを開く","formula.collapse":"閉じる","formula.expand":"開く","formula.off":"オフ","set.resTitle":"グラフィック解像度","set.resSub":"高いほど鮮明、低いほど軽く動きます","set.resAria":"グラフィック解像度の選択","set.resLow":"低 0.75x","set.resNormal":"標準 1.0x","set.resHigh":"高 1.5x","set.resUltra":"最高 DPR","set.fovTitle":"カメラ視野（ズーム）","set.fovSub":"高いほど近く、低いほど広く · ゲーム中は2本指でも調整","set.fovAria":"カメラ視野（ズーム）の調整","set.fovNear":"近く","set.fovNormal":"標準","set.fovWide":"広く","game.fovToast":"カメラ視野 {pct}%","set.wheelTitle":"ハンドルサイズ","set.wheelSub":"小さくしたり大きくしたりして手に合わせます · ゲーム中もすぐ反映","set.wheelAria":"ハンドルサイズの調整"},"zh":{"doc.title":"今天也零事故停车练习","common.back":"返回","common.close":"关闭","common.cancel":"取消","common.save":"保存","common.delete":"删除","common.warn":"注意","hero.kicker":"实战停车模拟器","hero.title":"今天也<em>零事故</em> <span class=\"nw\">停车练习</span>","hero.sub":"还原真实自动挡手感，用手指转动方向盘、踩下踏板，掌握停车要领。","menu.vehicleTitle":"选择车辆","menu.vehicleSub":"车身尺寸和转弯半径不同","menu.colorTitle":"车辆颜色","menu.stageMode":"关卡模式","menu.stageModeSub":"挑战100关","menu.freeMode":"自由练习模式","menu.freeModeSub":"无锁定，自由重复喜欢的类型和宽度","menu.settings":"设置","menu.settingsSub":"方向盘·踏板左右、引导线、音效","menu.autosave":"记录会自动保存在本设备","menu.landscape":"锁定横屏","menu.vehicleMeta":"车长 {l}m · 转弯半径 {r}m","menu.colorAria":"{name}色","veh.light":"小型车","veh.lightSub":"小巧灵活","veh.sedan":"紧凑型轿车","veh.sedanSub":"最标准的驾驶感","veh.suv":"SUV","veh.suvSub":"修长宽大","color.red":"红色","color.white":"白色","color.black":"黑色","color.silver":"银色","color.blue":"蓝色","color.yellow":"黄色","color.mint":"薄荷绿","color.deepgreen":"墨绿色","profile.cardLabel":"驾驶员档案","profile.openAria":"打开驾驶员档案","profile.openAriaSlot":"打开驾驶员档案 · {slot}","profile.switch":"切换 ›","profile.slot":"档案 {n}","profile.defaultNick":"驾驶员 {n}","profile.title":"驾驶员档案","profile.pick":"选择档案","profile.pickSub":"· 点一下立即切换","profile.nickname":"昵称","profile.avatarTitle":"驾驶员图标","profile.statsTitle":"累计驾驶统计","profile.resetBtn":"重置档案记录","profile.resetTitle":"重置档案记录","profile.resetOk":"重置","profile.note":"{slot}的昵称和图标在点击“保存”后保存在本设备。点击“重置档案记录”会清空{slot}的关卡、星级、统计和设置，其他档案保持不变。","profile.resetConfirm":"要重置{slot}的昵称、头像、关卡记录、星级、统计和设置吗？其他档案的记录会保留。无法恢复。","profile.saveTip":"已保存{slot}","profile.switchTip":"已切换到{slot}","profile.resetTip":"已重置{slot}的记录","profile.slotAria":"{slot}，{nick}，{stars}颗星","profile.av.sedan":"轿车","profile.av.suv":"SUV","profile.av.sport":"跑车","profile.av.rookie":"新手","profile.av.safety":"安全驾驶","profile.av.star":"停车达人","profile.st.cleared":"已通关卡","profile.st.stars":"获得星星","profile.st.attempts":"停车尝试总数","profile.st.successes":"停车成功","profile.st.clean":"无接触成功","profile.st.best":"最快通关记录","profile.st.pref":"常用车型","profile.times":"{n}次","rank.0":"停车新手","rank.1":"停车入门","rank.2":"停车练习生","rank.3":"停车高手","rank.4":"停车达人","rank.5":"传奇停车大师","stages.title":"关卡模式","stages.sub":"共100关 · 通关后解锁下一关","stages.subUnlocked":"共100关 · 已全部解锁","stages.tabChapter":"按关卡 (1~100)","stages.tabSituation":"按场景推荐","stages.viewAria":"关卡查看方式","stages.chapAria":"关卡区间","stages.sitAria":"场景推荐分类","stages.unlockTip":"想直接练习某个场景？在设置中可以解锁全部关卡！","stages.unlockTipDone":"全部关卡已解锁","stages.unlockTipGo":"设置 →","stages.unlockTipAria":"想直接练习某个场景？在设置中可以解锁全部关卡 — 打开设置","stages.unlockTipAriaDone":"全部关卡已解锁 — 打开设置","stages.note":"三星 = 无接触 · 限时内 · 停正","stages.locked":"未解锁","stages.stageAria":"第{n}关 {name}","stages.stageAriaLocked":"第{n}关 {name} 未解锁","stages.countUnit":"{n}关","stages.nextAllTitle":"全部{t}关通关！","stages.nextAllSub":"再挑战一次第{t}关吧","stages.nextAllGo":"再次挑战 →","stages.nextTitle":"继续挑战 · 第{n}关 {name}","stages.nextSub":"{kind} · 尚未通关的关卡","stages.nextGo":"立即开始 →","sit.garage":"地下车库立柱","sit.alley":"胡同·T字","kind.basicFwd":"基础直行","kind.basicRev":"基础倒车","kind.reverse":"倒车入库","kind.front":"正向入库","kind.parallel":"侧方停车","kind.angled":"斜列停车","kind.t":"T字停车","kind.mixed":"综合停车","kind.garage":"地下停车","kind.garageLot":"地下车库","kind.alley":"胡同停车","kind.uturn":"掉头停车","kind.master":"大师","free.title":"自由练习","free.sub":"碰到也没关系，可以一直练","free.typeTitle":"停车类型","free.tReverse":"倒车入库","free.tFront":"正向入库","free.tParallel":"侧方停车","free.tAngled":"斜列停车","free.tOpen":"空旷场地","free.desc.reverse":"从两侧车辆之间倒车入库。","free.desc.front":"车头朝前驶入车位。","free.desc.parallel":"沿路边倒车停入车位的侧方停车。","free.desc.angled":"车头朝前驶入斜列车位。","free.desc.open":"在无障碍的空旷场地自由练习手感。","free.widthTitle":"车位宽度难度","free.wWide":"宽松","free.wNormal":"普通","free.wTight":"狭窄","free.carsTitle":"周围车辆","free.carsOff":"无","free.carsOn":"有","free.guideSub":"选择要显示的预计轨迹线方向","free.start":"开始练习","free.hudCarsOn":" · 有周围车辆","free.hudCarsOff":" · 无周围车辆","set.title":"设置","set.sub":"随时都可以更改","set.themeTitle":"界面主题","set.themeSub":"深色、浅色，或跟随设备","set.themeAria":"选择界面主题","set.themeDark":"深色","set.themeLight":"浅色","set.themeSystem":"跟随设备","set.langTitle":"语言 / Language","set.langSub":"用所选语言显示应用文字","set.langAria":"选择语言","set.unlock":"解锁全部关卡","set.unlockSub":"一次打开全部关卡，自由练习","set.unlocked":"全部关卡已解锁","set.unlockedSub":"100关全部开放 · 点击可取消","set.pillLocked":"未解锁","set.pillUnlocked":"已解锁","set.unlockOffTitle":"取消全部解锁","set.unlockOffText":"要取消全部解锁吗？未通关的关卡会重新锁定，已有星级和记录保持不变。","set.unlockText":"要一次解锁全部100关吗？所有关卡都能自由选择练习，但逐关解锁的乐趣可能会减少。已有星级和记录保持不变。","set.unlockOk":"全部解锁","set.unlockOffOk":"取消解锁","set.unlockDoneTip":"已解锁全部100关","set.unlockOffTip":"已取消全部解锁","set.landscape":"锁定横屏","set.landscapeSub":"全屏并锁定为横屏方向","set.swap":"左右对调方向盘和踏板","set.swapSub":"方向盘放右侧，踏板放左侧","set.guide":"预计轨迹引导线","set.guideSub":"选择显示前方、后方或前后方的预计轨迹","set.guideAria":"选择预计轨迹引导线方向","set.guideOff":"关闭","set.guideRear":"仅后方","set.guideFront":"仅前方","set.guideBoth":"前后方","set.mirrors":"车内后视镜·侧后视镜","set.mirrorsSub":"用小画面显示车后及左右后方","set.surround":"第一视角环视","set.surroundSub":"第一视角下用小显示器显示车身周围360°","set.sound":"接近警告音","set.soundSub":"靠近障碍物时发出提示音","set.autoCenter":"方向盘自动回正","set.autoCenterSub":"车辆滚动时松开手，方向盘会慢慢回到中间","set.resetAll":"清除当前档案的记录和设置","set.resetConfirm":"将清除{slot}的关卡通关记录、星级、最佳成绩、累计统计、档案和设置。其他档案的记录会保留。无法恢复。","set.resetTip":"已清除{slot}的记录和设置","game.pauseBack":"暂停并返回","game.guideBtn":"引导","game.orbitReset":"重置视角","game.orbitResetAria":"将视角重置到车辆后方的默认方向","game.camLabel":"视角","game.camFollow":"跟随","game.camTop":"俯视","game.camCockpit":"第一视角驾驶座","game.camTitle":"视角：{cur}（点击切换到{next}）","game.camAria":"切换视角：当前{cur}","game.camAriaShort":"切换视角","game.camToast.follow":"跟随视角","game.camToast.top":"俯视视角","game.camToast.cockpit":"第一视角","game.svmOffAria":"关闭环视","game.svmOnAria":"打开环视","game.svmOffTitle":"关闭环视","game.svmOnTitle":"打开环视","game.svmToastOn":"环视 ON","game.svmToastOff":"环视 OFF","game.gearGroup":"选择挡位","game.gearP":"P挡","game.gearR":"R挡","game.gearN":"N挡","game.gearD":"D挡","game.gearSlider":"挡位滑杆","game.sensor":"接近传感器","game.steer0":"方向盘 0°","game.steerL":"方向盘左 {d}°","game.steerR":"方向盘右 {d}°","game.front0":"前轮 0°","game.frontL":"前轮左 {d}°","game.frontR":"前轮右 {d}°","game.brake":"刹车","game.accel":"油门","game.bannerParked":"位置已停好！请挂P挡","game.bannerAngle":"请把角度对准车位","game.bannerDeeper":"请再往里一点","game.contact1":"咚！碰到了——慢一点再来！","game.contact2":"又碰了！小心点","game.rearLabel":"R 后方","game.starsAria":"星级：{n}/3","game.clearBadge":"任务完成！","game.clearTitle":"停车成功！","game.clearTitleLast":"全部关卡通关！","game.critClean":"无接触","game.critTime":"时间 {t}（标准{p}秒）","game.critAlign":"对齐 {n}%","game.myTime":"我的成绩","game.bestTime":"最佳成绩 {t}","game.btnNext":"下一关 →","game.btnRetry":"再挑战","game.btnStages":"关卡列表","game.freeClearBadge":"停车成功！","game.freeClearTitle":"手感不错！","game.freeTime":"用时","game.freeSub":"接触{c}次 · 对齐 {p}%","game.btnFreeAgain":"再来一次","game.btnFreeSetup":"更换类型","game.btnMenu":"返回主菜单","game.failBadge":"咚！","game.failTitle":"发生碰撞！","game.failText":"车辆碰到了障碍物。慢慢来，参考后视镜和传感器再试一次。","game.pauseTitle":"暂停","game.pauseStage":"第{n}关 · {name}","game.btnResume":"继续","game.landscapeOff":"取消锁定横屏","game.btnRestart":"从头开始","game.landscapeOnToast":"已锁定为横屏","game.landscapeOffToast":"已取消锁定横屏","game.landscapeFallback":"在此设备上横握手机即可自动切换为横屏","game.tipPrevLocked":"先通关上一关即可解锁","unit.sec":"秒","game.hudStage":"第{n}关","game.missionFront":"前向停车","game.missionFrontSub":"前进驶入","game.missionRear":"倒车入库","game.missionRearSub":"倒车驶入","game.missionParallel":"侧方停车","game.missionParallelSub":"倒车入位","set.svmScale":"环视大小","set.svmScaleSub":"缩小或放大，避免与操作区重叠","svm.header":"360° 环视","set.svmPos":"环视位置","set.svmPosSub":"自动摆放 · 第一视角导航位 · 拖动标题栏自由移动","set.svmPosAuto":"自动","set.svmPosNav":"导航位置","set.svmPosCustom":"自由拖动","set.svmPosReset":"重置位置","set.svmPosResetTip":"已重置环视位置","game.svmDragTitle":"拖动标题栏移动环视","game.wheelCenter":"方向盘回正！","hero.dragHint":"↔ 360° 拖动旋转查看","hero.showroomAria":"3D 车辆 360° 预览 — 拖动旋转","game.settingsAria":"打开设置","game.svmResizeAria":"调整环视大小","set.formulaTip":"新手停车公式提示","set.formulaTipSub":"在游戏中显示与场景匹配的停车公式","formula.tipTitle":"停车公式","formula.pill":"公式","formula.bubble":"提示","formula.openTip":"打开停车公式提示","formula.collapse":"收起","formula.expand":"展开","formula.off":"关闭","set.resTitle":"画面分辨率","set.resSub":"越高越清晰，调低运行更流畅","set.resAria":"选择画面分辨率","set.resLow":"低 0.75x","set.resNormal":"标准 1.0x","set.resHigh":"高 1.5x","set.resUltra":"最高 DPR","set.fovTitle":"镜头视野(缩放)","set.fovSub":"数值越高越近、越低视野越宽 · 游戏中也可双指缩放","set.fovAria":"调整镜头缩放","set.fovNear":"近","set.fovNormal":"标准","set.fovWide":"宽","game.fovToast":"镜头缩放 {pct}%","set.wheelTitle":"方向盘大小","set.wheelSub":"可缩小或放大方向盘，调到顺手的大小 · 游戏中也会立即应用","set.wheelAria":"调整方向盘大小"}};
-var STAGE_L10N = {"en":{"1":["First start","Shift to <b>D</b>, release the brake and the car creeps forward slowly. Stop in the yellow bay and hit <b>P</b>!"],"2":["Reverse feel","Use <b>R</b> and back in slowly into the yellow bay, then hit <b>P</b>!"],"3":["Reverse-in, empty bay","No cars beside it. Back into the yellow bay and hit <b>P</b>!"],"4":["Reverse-in between cars","Back in between the two parked cars. Match the angle and take it slow!"],"5":["Tight reverse-in","The space got a little tighter. Pull close to the side line and try backing in."],"6":["Very tight reverse-in","A very narrow space. Line up straight and slide in at once."],"7":["Nose-in parking","This time drive in forward. Line up the front in the yellow bay and hit <b>P</b>!"],"8":["Tight nose-in","Nose into a narrow bay! Match your entry angle carefully."],"9":["Parallel parking basics","Line up beside a parked car and reverse at <b>45°</b>. Counter-steer to line up the front."],"10":["Roadside parallel","Real roadside width. Stop ahead of the car beside you and back in slowly."],"11":["Tight parallel","The gap front and back is very tight. Back and forth a few times to ease in."],"12":["Angled parking 60°","Angled bays are entered forward. Glide in along the angle of the bay!"],"13":["Angled parking 45°","A steeper 45° bay. Take it slow so you don't hit the car beside you!"],"14":["T-course","Back into the bay at the end of the T alley! The alley is narrow, so move slowly."],"15":["Narrow alley parking","Pass between cars in a narrow alley and park in the end bay! Watch the sensors and move slowly."],"16":["Open outdoor lot","A wide space. Back in slowly between the parked cars and hit <b>P</b>!"],"17":["Double-row lot","A big lot packed with cars above and below. Reverse into the middle space on the top row!"],"18":["Reverse-in · inner bay","The fourth space in from six. Line up straight and back in slowly!"],"19":["Reverse-in · start right","Start on the right heading left. Back neatly into the second space!"],"20":["Nose-in · wide bay","Drive in forward this time! Line up in the roomy bay and hit <b>P</b>."],"21":["Nose-in · six spaces","Drive forward into the fourth of six bays. Watch your entry angle."],"22":["Nose-in · tight bay","The bay got narrower. Drive in slowly without touching the car beside you!"],"23":["Reverse-in · between columns","Back in between the column and the car beside it. Aim for the middle bay."],"24":["Nose-in · by the booth","Drive past the ticket booth column into the middle bay."],"25":["Double-row · nose-in","Drive forward into the second space on the top row of the big double lot!"],"26":["Between opposite cars","Cars fill the other side too. Reverse into the middle bay between them!"],"27":["Around the island","Go around the middle island and reverse into the center bay! Take the long way slowly."],"28":["Double-row · reverse-in","Pass through the narrow lane between rows and reverse into the top middle bay!"],"29":["Reverse-in · 8-bay row","The fifth of eight spaces. Leave enough room and back in."],"30":["Mixed · nose and reverse","Drive forward between cars on the lower row! The top right is another area."],"31":["Parallel · roomy space","A generous space. Line up beside the car and reverse in at <b>45°</b>."],"32":["Parallel · from the right","Start on the right heading left! Stop beside the left car and back in."],"33":["Roadside parallel · facing cars",null],"34":["Parallel · tight gap","The gap front and back is very tight. Back and forth a few times to ease in."],"35":["Angled · 60° wide","Angled bays are entered forward. Line up the angle in this wide bay and glide in!"],"36":["Angled · 60° between cars","An angled bay between two cars. Match the bay angle and enter slowly!"],"37":["Angled · 45°","A slanted 45° bay. Slow and steady so you don't hit the car beside you!"],"38":["Angled · 45° tight","The 45° bay got tighter. Turn the front wheels early to match the angle."],"39":["Angled · reverse entry","In this angled bay the car faces the road. Back in and hit <b>P</b>!"],"40":["Roadside · long row","A roadside lined with cars. Parallel park in the gap between them!"],"41":["Parallel · approach from behind","Start on the right and stop beside the car ahead. Watch the mirrors and back in slowly!"],"42":["Angled · 45° between cars","A tight 45° bay with cars packed on both sides. Slow and in one go!"],"43":["Angled · reverse 45°","A 45° reverse-entry bay. Back in so the car faces the road!"],"44":["Parallel · narrow road",null],"45":["Street & angled lot","Pass the road beside the upper angled lot and parallel park in the roadside bay below!"],"46":["Underground lot basics","An underground lot. Reverse into the middle bay between the column and the car beside you!"],"47":["Underground · two column pairs","Dodge the entrance columns and the middle column to reverse into the tight bay!"],"48":["Underground · tight nose-in","An underground nose-in bay. Pass between the columns and drive forward!"],"49":["Underground · two column rows","Columns stand along both the top and bottom rows. Reverse into the middle bay!"],"50":["Underground · beside wall","There's a wall on the right. Avoid it and reverse into the middle bay!"],"51":["Underground · lane between walls","Take the middle lane between the walls and drive forward into the center bay!"],"52":["Underground · two-row nose-in","The lower row is nose-in. Reverse into the top middle bay!"],"53":["Underground · beside empty bay","There's an empty bay below. Reverse into the middle bay between the narrow columns!"],"54":["Underground · long double row","A long underground lot. Pass between the middle columns and reverse in!"],"55":["Underground · center block","Go around the big center block to the right and reverse into the far-right bay!"],"56":["Underground · left of block","Start at the bottom right and drive forward into the far-left bay beside the block!"],"57":["Underground · long block","Go around the lane below the long block and reverse into the top middle bay!"],"58":["Underground · entry lane","Follow the lower entry lane to the right, then swing up and reverse in!"],"59":["Underground · opposite entry","From the bottom-right lane go left and drive forward into the top bay!"],"60":["Underground · long center wall","Go around the long center wall and reverse into the top middle bay!"],"61":["Underground · short center wall","Pass beside the short center wall and reverse into the top middle bay!"],"62":["Underground · entrance columns","Columns stand on both sides of the bay entrance. Line up straight and back in slowly!"],"63":["Underground · column maze","Pass between two pairs of columns and drive forward into the middle bay!"],"64":["Underground · column gate","Pass through the open gap in the middle column row and reverse into the middle bay!"],"65":["Underground · tight double row","Both rows are tight. Pass between the center columns and reverse in!"],"66":["T-course · wide alley","Back into the bay at the end of the alley! It's wide and easy."],"67":["T-course · narrow alley","The alley got narrower. Back slowly to the end bay!"],"68":["T-course · start right","Start from the right. Back into the bay at the end of the alley."],"69":["T-course · narrow bay","The bay entrance got tighter. Match the angle so you don't touch the wall."],"70":["T-course · cars in alley","Pass between the cars parked on both sides of the alley and back into the bay!"],"71":["Alley parking · basic","Pass between cars in the narrow alley and park in the end bay! Watch the sensors and go slow."],"72":["Alley parking · between two cars","The cars are staggered. Zigzag past them to the end bay!"],"73":["Alley parking · left end","Start from the right and go to the far-left bay! Pass between the cars slowly."],"74":["U-turn · dead end","Go to the end of the dead-end road, turn around and park in the lower bay! The car faces left."],"75":["U-turn · tight turn","You must turn around in a 7m wide alley. Back and forth a few times is fine."],"76":["U-turn · cars both sides","A dead end lined with cars on both sides. Take the middle lane in and turn around."],"77":["L-course · corner","Follow the lower lane right, turn up and reverse into the far end bay!"],"78":["L-course · tight corner","An L-course with narrow lanes. You must turn the corner in one go."],"79":["U-turn · narrow alley","Pass between cars along the alley, turn around at the dead end and park in the lower bay!"],"80":["T-turn · between parked cars","Cars stand on both sides of the alley. Pass between them and back into the bay!"],"81":["T-turn · narrow alley end","Both the alley and the bay are narrow. Pass between the cars and back in slowly!"],"82":["Alley parking · tight end bay","An alley with five parked cars. Take it carefully to the tight end bay!"],"83":["U-turn · tight bay","Turn around in a 7m alley and park in the tight bay. Back and forth a few times is fine."],"84":["Mixed · alley into T-turn","From the lower lane find the narrow alley going up and drive forward into the end bay!"],"85":["Mixed · long narrow alley","A long alley with five cars. Go slowly to the end bay."],"86":["Master · tight reverse-in","Bay width 2.3m, with columns too. Especially in an SUV, back in straight and slow!"],"87":["Master · tight nose-in","Drive forward into a narrow bay! Match your entry angle precisely."],"88":["Master · narrowest parallel","An 18cm front-back gap parallel park! Get the angle in one go."],"89":["Master · narrowest angled 45°","A 45° bay only 2.3m wide! Turn the front wheels early and enter in one go."],"90":["Master · column maze","Columns crowd both rows. Reverse into the middle bay!"],"91":["Master · narrowest T-turn","Bay width 4.1m and a narrow alley. Back in precisely without touching the wall!"],"92":["Master · narrowest alley","An ultra-narrow alley made by five cars. Slowly to the last bay."],"93":["Master · narrowest U-turn","Pass a 4.7m lane, turn around at the wide turning area and park in the tight bay."],"94":["Master · narrowest angled reverse","A narrow reverse-entry 60° bay! Line up so the car faces the road."],"95":["Master · tight double row","Both rows are 2.4m wide with columns! Reverse into the middle bay."],"96":["Master · parallel from behind","Start on the right and try the tight parallel bay! Back in slowly beside the car ahead."],"97":["Master · block maze","Go around the center block and reverse into the far-right bay! Master the underground maze."],"98":["Master · column gate","Pass the gate of five columns and reverse into the middle bay! Find the open gap."],"99":["Master · T-turn column alley","Avoid the two columns in the alley and back into the bay! The final gate."],"100":["Master · final underground lot","Stage 100 final test! Pass between the top/bottom columns and the center columns and reverse in precisely!"]},"ja":{"1":["まずは発進","<b>D</b>に入れてブレーキを離すと、クリープでゆっくり進みます。黄色いマスに停めて<b>P</b>！"],"2":["後進の感覚","<b>R</b>でゆっくり後進して黄色いマスに入り、<b>P</b>！"],"3":["空きマスに後ろ向き駐車","隣のマスに車はありません。後進で黄色いマスに合わせて入れ、<b>P</b>！"],"4":["車の間に後ろ向き駐車","両隣の車の間へ後進で入ります。角度を合わせてゆっくり！"],"5":["狭い後ろ向き駐車","マスが少し狭くなりました。隣のラインにぴったり寄せて後進してみましょう。"],"6":["とても狭い後ろ向き駐車","とても狭いマスです。まっすぐ横並びになって、一気に入れましょう。"],"7":["前向き駐車","今度は前から入ります。黄色いマスに前を合わせて<b>P</b>！"],"8":["狭い前向き駐車","狭いマスへ前から進入！進入角度をよく合わせましょう。"],"9":["並列駐車入門","隣の車と横並びになったら<b>45°</b>で後進！ハンドルを反対に切って前を合わせます。"],"10":["道路沿いの並列駐車","実際の路肩の幅です。隣の車の前で止まってからゆっくり後進します。"],"11":["狭い並列駐車","前後の間隔がとても狭いです。何度か行き来して少しずつ合わせてもOK。"],"12":["斜め駐車 60°","斜めのマスは前から入ります。マスの角度に合わせてスムーズに！"],"13":["斜め駐車 45°","もっと傾いた45°のマスです。隣の車にぶつからないようゆっくり！"],"14":["T字コース","T字路地の奥のマスまで後進で！路地が狭いのでゆっくり動きましょう。"],"15":["狭い路地の駐車","狭い路地の車の間を通って一番奥のマスへ！センサーを見ながらゆっくり。"],"16":["広い屋外駐車場","広いマスです。隣の車の間へゆっくり後進して<b>P</b>！"],"17":["二列駐車場","上下どちらにも車がびっしりの大型駐車場です。上の中央のマスに後ろ向き駐車！"],"18":["後ろ向き駐車・奥のマス","6マスのうち奥から4番目のマスです。まっすぐ合わせてゆっくり後進！"],"19":["後ろ向き駐車・右から発進","右から左へ向かって発進します。2番目のマスへ後進でスッと！"],"20":["前向き駐車・広いマス","今度は前から進入！余裕のあるマスに前を合わせて<b>P</b>。"],"21":["前向き駐車・6マス","6マス並びの4番目へ前から進入します。進入角度を確認しましょう。"],"22":["前向き駐車・狭いマス","マスの幅が狭くなりました。隣の車に当たらないようゆっくり進入！"],"23":["後ろ向き駐車・柱の間","柱と隣の車の間へ後進で入ります。中央のマスを狙いましょう。"],"24":["前向き駐車・料金所の横","料金所の柱を越えて中央のマスへ前から進入します。"],"25":["二列駐車場・前向き","二列の大型駐車場、上の2番目のマスへ前から進入！"],"26":["向かい側の車の間","向かい側にも車がいっぱいです。両側の車の間、中央のマスへ後ろ向き駐車！"],"27":["駐車場の島を避ける","中央の安全島を回って中央のマスへ後進！遠回りをゆっくり。"],"28":["二列駐車場・後ろ向き","上下の車の間の狭い通路を通り、上の中央のマスへ後ろ向き駐車！"],"29":["後ろ向き駐車・8マス大型","8マス並びの5番目です。十分な距離を取って後進しましょう。"],"30":["複合・後ろ向きと前向き","下の列の車の間へ前から進入！上の右側は別のエリアです。"],"31":["並列駐車・余裕のマス","余裕のあるマスです。隣の車と横並びになり<b>45°</b>で後進。"],"32":["並列駐車・右から","右から左へ向かって発進！左の車の横に止めて後進で入ります。"],"33":["道路沿い並列・向かい合う車",null],"34":["並列駐車・狭い前後","前後の車の間隔がとても狭いです。何度か行き来して少しずつ合わせてもOK。"],"35":["斜め駐車・60°広め","斜めのマスは前から入ります。広いマスに角度を合わせてスムーズに！"],"36":["斜め駐車・60°車の間","両隣の車の間の斜めマスです。マスの角度に合わせてゆっくり進入！"],"37":["斜め駐車・45°","傾いた45°のマスです。隣の車にぶつからないようゆっくり！"],"38":["斜め駐車・45°狭め","45°のマスが狭くなりました。前輪を早めに切って角度を合わせます。"],"39":["斜め駐車・後進進入","この斜めマスは車が道路の方を向いています。後進で入れて<b>P</b>！"],"40":["道路沿い駐車・長い車列","車が長く連なる道路沿いです。前後の車の間の1マスに並列駐車！"],"41":["並列駐車・後ろから接近","右から発進して前の車の横に止まります。ミラーを見ながらゆっくり後進！"],"42":["斜め駐車・45°車の間","45°の狭いマスに両隣とも車がびっしり。ゆっくり一発で！"],"43":["斜め駐車・後進45°","45°の後進進入マスです。車が道路の方を向くように後進で！"],"44":["並列駐車・狭い道路",null],"45":["通りと斜め駐車場","上の斜め駐車場の横の道を通り、下の道路沿いのマスに並列駐車！"],"46":["地下駐車場入門","地下駐車場です。柱と隣の車の間の中央のマスへ後ろ向き駐車！"],"47":["地下駐車場・柱2対","入口の柱と中央の柱を避けて狭いマスへ後ろ向き駐車！"],"48":["地下駐車場・狭いマス前向き","地下の前向き駐車マスです。柱の間を通って前から進入！"],"49":["地下駐車場・二列の柱","上下の列どちらにも柱が立っています。中央のマスへ後ろ向き駐車！"],"50":["地下駐車場・壁際のマス","右側に壁があります。壁を避けて中央のマスへ後ろ向き駐車！"],"51":["地下駐車場・壁の間の通路","両側の壁の間の中央通路から出て、中央のマスへ前から進入！"],"52":["地下駐車場・二列前向き","下の列は前から入るマスです。上の中央のマスへ後ろ向き駐車！"],"53":["地下駐車場・空きマスの横","下に空きマスがあります。狭い柱の間の中央のマスへ後ろ向き駐車！"],"54":["地下駐車場・長い二列","長い地下駐車場です。中央の柱の間を通って後ろ向き駐車！"],"55":["地下駐車場・中央ブロック","中央の大きなブロックを右に回り込み、右端のマスへ後ろ向き駐車！"],"56":["地下駐車場・ブロック左側","右下から発進し、ブロック左端のマスへ前から進入！"],"57":["地下駐車場・長いブロック","長いブロックの下の通路を回って上の中央のマスへ後ろ向き駐車！"],"58":["地下駐車場・進入通路","下の進入通路に沿って右へ出てから上へ回り、後ろ向き駐車！"],"59":["地下駐車場・逆方向進入","右下の通路から左へ出て、上のマスへ前から進入！"],"60":["地下駐車場・長い中央壁","中央の長い壁を回って上の中央のマスへ後ろ向き駐車！"],"61":["地下駐車場・短い中央壁","短い中央の壁の横を通って上の中央のマスへ後ろ向き駐車！"],"62":["地下駐車場・入口の柱","マスの入口両脇に柱があります。正面を合わせてゆっくり後進！"],"63":["地下駐車場・柱の迷路","2組の柱の間を通って中央のマスへ前から進入！"],"64":["地下駐車場・柱の関門","中央の柱列の開いた隙間を通り、中央のマスへ後ろ向き駐車！"],"65":["地下駐車場・狭い二列","上下とも狭いマスです。中央の柱の間を通って後ろ向き駐車！"],"66":["T字コース・広い路地","路地の奥のベイまで後進で！路地が広くて余裕があります。"],"67":["T字コース・狭い路地","路地が狭くなりました。ゆっくり奥のマスまで後進！"],"68":["T字コース・右から発進","右から発進します。路地の奥のベイへ後進で入ります。"],"69":["T字コース・狭いベイ","ベイの入口が狭くなりました。壁に当たらないよう角度を合わせます。"],"70":["T字コース・車のある路地","路地の両側に止まった車の間を通ってベイまで後進！"],"71":["路地駐車・基本","狭い路地の車の間を通って奥のマスへ！センサーを見てゆっくり。"],"72":["路地駐車・2台の間","車が互い違いに止まっています。ジグザグに避けて奥のマスまで！"],"73":["路地駐車・左端","右から発進して左端のマスまで！車の間を通ってゆっくり。"],"74":["Uターン・行き止まり","行き止まりの奥まで行き、Uターンして下のマスへ駐車！車は左向きです。"],"75":["Uターン・狭い転回","幅7mの路地でUターンします。前後に何度か動かしてもOK。"],"76":["Uターン・両側駐車","両側に車が並ぶ行き止まりです。中央の通路から入ってUターン。"],"77":["L字コース・角","下の通路を右へ進み、上に曲がって一番奥のマスへ後ろ向き駐車！"],"78":["L字コース・狭い転回","通路の狭いL字コースです。角を一発で曲がる必要があります。"],"79":["Uターン・狭い路地","車の間の路地を通って行き止まりの奥でUターンし、下のマスへ駐車！"],"80":["T字・駐車車両の間","路地の両側に車が止まっています。間を通ってベイまで後進！"],"81":["T字・狭い路地の奥","路地もベイも狭いです。車の間を通ってゆっくり後進！"],"82":["路地駐車・狭い奥のマス","車が5台も並ぶ路地です。狭い奥のマスまで慎重に！"],"83":["Uターン・狭いマス","幅7mの路地でUターンして狭いマスへ駐車。前後に何度か動かしてもOK。"],"84":["複合・路地からT字へ","下の通路から上へ伸びる狭い路地を見つけ、路地奥のベイへ前から進入！"],"85":["複合・長い狭い路地","車が5台ある長い路地です。奥のマスまでゆっくり進みます。"],"86":["マスター・狭い後ろ向き","マス幅2.3m、柱もあります。SUVはとくに正面を合わせてゆっくり後進！"],"87":["マスター・狭い前向き","狭いマスへ前から進入！進入角度を正確に合わせます。"],"88":["マスター・並列最狭","前後18cmの超狭い並列駐車！一発で角度を決めます。"],"89":["マスター・斜め45°最狭","45°の幅2.3mのマス！前輪を早めに切って一気に進入。"],"90":["マスター・柱の迷路","上下の列とも柱がびっしり。中央のマスへ後ろ向き駐車！"],"91":["マスター・T字最狭","ベイ幅4.1m、路地も狭いです。壁に当たらないよう正確に後進！"],"92":["マスター・路地最狭","車5台が作る超狭い路地です。最後のマスまでゆっくり。"],"93":["マスター・Uターン最狭","幅4.7mの通路を通り、広い転回所でUターンして狭いマスへ駐車。"],"94":["マスター・斜め後進最狭","後進進入60°の狭いマス！車が道路の方を向くよう角度を合わせます。"],"95":["マスター・狭い二列","上下とも2.4mの狭いマスに柱もあり！中央のマスへ後ろ向き駐車。"],"96":["マスター・並列後ろから接近","右から発進して狭い並列マスに挑戦！前の車の横からゆっくり後進。"],"97":["マスター・ブロック迷路","中央のブロックを回り、右端のマスへ後ろ向き駐車！地下迷路を攻略。"],"98":["マスター・柱の関門","5本の柱の関門を抜けて中央のマスへ後ろ向き駐車！開いた隙間を探そう。"],"99":["マスター・T字柱の路地","路地内の2本の柱を避けてベイまで後進！最後の関門です。"],"100":["マスター・最終地下駐車場","ステージ100の最終試験！上下の柱と中央の柱の間を通り、正確に後ろ向き駐車！"]},"zh":{"1":["起步","挂入<b>D</b>挡松开刹车，车辆会慢慢蠕行前进。停进黄色车位后挂<b>P</b>！"],"2":["倒车手感","挂<b>R</b>挡慢慢倒车进入黄色车位后挂<b>P</b>！"],"3":["空位倒车入库","旁边车位没有车。倒车对准黄色车位停好，挂<b>P</b>！"],"4":["车间倒车入库","从两侧车辆之间倒车入库，对准角度慢慢来！"],"5":["窄位倒车入库","车位变窄了。贴近旁边车道停下再倒车试试。"],"6":["超窄倒车入库","车位非常窄。直线并排停好后一次倒入。"],"7":["正向入库","这次车头朝前驶入。对准黄色车位停好挂<b>P</b>！"],"8":["窄位正向入库","驶入狭窄车位！要把握好驶入角度。"],"9":["侧方停车入门","与旁车并排后以<b>45°</b>倒车！反打方向盘对准车头。"],"10":["路边侧方停车","真实的道路宽度。在旁车前方停下后慢慢倒车进入。"],"11":["窄位侧方停车","前后间距很小。可以多次前后挪动一点点调整。"],"12":["斜列停车 60°","斜列车位车头朝前驶入。顺着车位角度平稳进入！"],"13":["斜列停车 45°","更倾斜的45°车位。慢慢来，别碰到旁边车辆！"],"14":["T字路线","倒车进入T字胡同尽头的车位！胡同很窄，慢慢移动。"],"15":["窄胡同停车","穿过狭窄胡同里的车辆，停进最里面的车位！看着传感器慢慢开。"],"16":["宽敞露天停车场","车位很宽。从旁边车辆之间慢慢倒入，挂<b>P</b>！"],"17":["双排停车场","上下两排都停满车的大停车场。倒车进入上排中间车位！"],"18":["倒车入库 · 靠里车位","六个车位中靠里的第四个。直线对准后慢慢倒入！"],"19":["倒车入库 · 右侧出发","从右侧向左侧出发。倒车进入第二个车位！"],"20":["正向入库 · 宽车位","这次车头朝前进入！在宽敞车位里对准方向挂<b>P</b>。"],"21":["正向入库 · 六连车位","驶入六连车位的第四个。注意驶入角度。"],"22":["正向入库 · 窄车位","车位变窄了。慢慢驶入，别碰到旁边的车！"],"23":["倒车入库 · 立柱之间","从立柱和旁车之间倒入。瞄准中间车位。"],"24":["正向入库 · 收费亭旁","绕过收费亭立柱，车头朝前进入中间车位。"],"25":["双排停车场 · 正向","驶入双排大停车场上面第二格！"],"26":["对面车辆之间","对面也停满车。倒车进入两车之间的中间车位！"],"27":["绕开停车场安全岛","绕过中央安全岛，倒车进入中间车位！慢慢绕远路。"],"28":["双排停车场 · 倒车","穿过上下车辆之间的窄道，倒车进入上排中间车位！"],"29":["倒车入库 · 八连大车位","八连车位的第五个。留足距离倒车。"],"30":["综合 · 正向与倒车","车头朝前驶入下排车辆之间的车位！右上角是另一片区域。"],"31":["侧方停车 · 宽裕车位","车位很宽裕。与旁车并排后以<b>45°</b>倒入。"],"32":["侧方停车 · 从右侧","从右侧向左侧出发！停在左侧车辆旁倒车进入。"],"33":["路边侧方 · 对向车辆",null],"34":["侧方停车 · 前后狭窄","前后车距很小。可以多次前后挪动调整。"],"35":["斜列停车 · 60° 宽敞","斜列车位车头朝前进入。在宽敞车位里对准角度平稳驶入！"],"36":["斜列停车 · 60° 车之间","两侧车辆之间的斜列车位。顺着车位角度慢慢驶入！"],"37":["斜列停车 · 45°","倾斜的45°车位。慢慢来，别碰到旁边的车！"],"38":["斜列停车 · 45° 狭窄","45°车位变窄了。提前打方向对准角度。"],"39":["斜列停车 · 倒车进入","这个斜列车位车辆朝向道路。倒车进入后挂<b>P</b>！"],"40":["路边停车 · 长车队","路边排着长队车辆。在前车后车之间侧方停车！"],"41":["侧方停车 · 从后方接近","从右侧出发停在前面车辆旁。看着后视镜慢慢倒车！"],"42":["斜列停车 · 45° 车之间","45°窄车位两侧都停满车。慢慢一次停入！"],"43":["斜列停车 · 倒车 45°","45°倒车入库车位。倒车让车头朝向道路！"],"44":["侧方停车 · 窄路",null],"45":["街道与斜列停车场","经过上方斜列停车场旁的道路，在下方路边车位侧方停车！"],"46":["地下停车场入门","地下车库。倒车进入立柱和旁车之间的中间车位！"],"47":["地下停车场 · 两对立柱","避开入口立柱和中间立柱，倒车进入窄车位！"],"48":["地下停车场 · 窄位正向","地下车头朝前车位。穿过立柱之间驶入！"],"49":["地下停车场 · 两排立柱","上下两排都立着立柱。倒车进入中间车位！"],"50":["地下停车场 · 靠墙车位","右侧有墙。避开墙倒车进入中间车位！"],"51":["地下停车场 · 墙间通道","从两侧墙之间的中间通道驶出，车头朝前进入中间车位！"],"52":["地下停车场 · 两排正向","下排是正向车位。倒车进入上排中间车位！"],"53":["地下停车场 · 空位旁","下方有空车位。倒车进入窄立柱之间的中间车位！"],"54":["地下停车场 · 狭长双排","狭长的地下车库。穿过中间立柱倒车入库！"],"55":["地下停车场 · 中央立柱区","绕过中央大立柱区向右，倒车进入最右侧车位！"],"56":["地下停车场 · 立柱区左侧","从右下方出发，车头朝前驶入立柱区左侧尽头的车位！"],"57":["地下停车场 · 长立柱区","绕过狭长立柱区下方的通道，倒车进入上排中间车位！"],"58":["地下停车场 · 入口通道","沿下方入口通道向右出去后绕上去倒车入库！"],"59":["地下停车场 · 反向进入","从右下通道向左出去，车头朝前进入上排车位！"],"60":["地下停车场 · 长中央墙","绕过中央长墙，倒车进入上排中间车位！"],"61":["地下停车场 · 短中央墙","从短中央墙旁经过，倒车进入上排中间车位！"],"62":["地下停车场 · 入口立柱","车位入口两侧有立柱。正对车位慢慢倒车！"],"63":["地下停车场 · 立柱迷宫","穿过两对立柱之间，车头朝前进入中间车位！"],"64":["地下停车场 · 立柱关口","穿过中间立柱排的开口，倒车进入中间车位！"],"65":["地下停车场 · 狭窄双排","上下两排都很窄。穿过中央立柱之间倒车入库！"],"66":["T字路线 · 宽胡同","倒车进入胡同尽头的车位！胡同宽敞轻松。"],"67":["T字路线 · 窄胡同","胡同变窄了。慢慢倒到尽头的车位！"],"68":["T字路线 · 右侧出发","从右侧出发。倒车进入胡同尽头的车位。"],"69":["T字路线 · 窄车位","车位入口变窄了。对准角度别碰到墙。"],"70":["T字路线 · 有车的胡同","从胡同两侧停放的车辆之间通过，倒车进入车位！"],"71":["胡同停车 · 基础","穿过窄胡同里的车辆停进尽头车位！看着传感器慢慢开。"],"72":["胡同停车 · 两车之间","车辆交错停放。之字形绕过去到达尽头车位！"],"73":["胡同停车 · 最左端","从右侧出发到最左边车位！慢慢穿过车辆之间。"],"74":["掉头 · 死胡同","开到死胡同尽头，掉头后停进下方车位！车头朝左。"],"75":["掉头 · 窄处转弯","要在宽7米的胡同里掉头。可以前后多次调整。"],"76":["掉头 · 两侧停车","两侧停满车的死胡同。从中间通道进去掉头。"],"77":["L字路线 · 拐角","沿下方通道向右，再向上拐，倒车进入最里面车位！"],"78":["L字路线 · 窄处转弯","通道狭窄的L字路线。必须一次拐过弯角。"],"79":["掉头 · 窄胡同","穿过车辆间的胡同，在死胡同尽头掉头后停入下方车位！"],"80":["T字 · 停放车辆之间","胡同两侧都有车。从中间穿过后倒车进入车位！"],"81":["T字 · 窄胡同尽头","胡同和车位都窄。穿过车辆之间慢慢倒车！"],"82":["胡同停车 · 窄尽头车位","停着五辆车的胡同。小心驶向狭窄的尽头车位！"],"83":["掉头 · 窄车位","在宽7米的胡同里掉头后停进窄车位。可以前后多次调整。"],"84":["综合 · 胡同转T字","从下方通道找到向上的窄胡同，车头朝前进入尽头车位！"],"85":["综合 · 狭长窄胡同","有五辆车的狭长胡同。慢慢驶向尽头车位。"],"86":["大师 · 窄位倒车","车位宽2.3米，还有立柱。SUV更要正对车位慢慢倒车！"],"87":["大师 · 窄位正向","车头朝前驶入窄车位！要精确对准驶入角度。"],"88":["大师 · 极限侧方","前后仅18厘米的超窄侧方停车！一次把握好角度。"],"89":["大师 · 斜列45°极限","45°车位宽仅2.3米！提前打方向一次驶入。"],"90":["大师 · 立柱迷宫","上下两排立柱密集。倒车进入中间车位！"],"91":["大师 · T字极限","车位宽4.1米，胡同也窄。精准倒车别碰墙！"],"92":["大师 · 胡同极限","五辆车夹出的超窄胡同。慢慢开到最后一个车位。"],"93":["大师 · 掉头极限","穿过宽4.7米的通道，在宽敞掉头区掉头后停进窄车位。"],"94":["大师 · 斜列倒车极限","倒车进入的60°窄车位！对准角度让车头朝向道路。"],"95":["大师 · 狭窄双排","上下两排都是2.4米窄位还有立柱！倒车进入中间车位。"],"96":["大师 · 侧方从后方接近","从右侧出发挑战窄侧方车位！在旁车旁慢慢倒车。"],"97":["大师 · 立柱区迷宫","绕过中央立柱区，倒车进入最右侧车位！攻克地下迷宫。"],"98":["大师 · 立柱关口","穿过五根立柱的关口，倒车进入中间车位！找到开口。"],"99":["大师 · T字立柱胡同","避开胡同里的两根立柱倒车进入车位！最后一道关卡。"],"100":["大师 · 最终地下停车场","第100关最终考试！穿过上下立柱和中央立柱之间，精准倒车入库！"]}};
+var I18N = {"ko":{"doc.title":"오늘도 무사고 주차연습","common.back":"뒤로 가기","common.close":"닫기","common.cancel":"취소","common.save":"저장","common.delete":"지우기","common.warn":"주의","hero.kicker":"실전 주차 시뮬레이터","hero.title":"오늘도 <em>무사고</em> <span class=\"nw\">주차연습</span>","hero.sub":"실제 오토 감각 그대로, 손가락으로 핸들을 돌리고 페달을 밟아 주차 공식을 익혀요.","menu.vehicleTitle":"내 차 고르기","menu.vehicleSub":"차체 크기·회전 반경이 달라요","menu.colorTitle":"차량 색상","menu.stageMode":"스테이지 모드","menu.stageModeSub":"100단계 도전","menu.freeMode":"자유 연습 모드","menu.freeModeSub":"잠금 없이 원하는 유형·폭으로 반복","menu.settings":"설정","menu.settingsSub":"핸들·페달 좌우, 가이드, 효과음","menu.autosave":"기록은 이 기기에 자동 저장","menu.landscape":"가로 모드 고정","menu.vehicleMeta":"전장 {l}m · 회전 {r}m","menu.colorAria":"{name} 색상","veh.light":"경차","veh.lightSub":"작고 회전이 빨라요","veh.sedan":"준중형 세단","veh.sedanSub":"가장 표준적인 감각","veh.suv":"SUV","veh.suvSub":"길고 넓어요","color.red":"레드","color.white":"화이트","color.black":"블랙","color.silver":"실버","color.blue":"블루","color.yellow":"옐로우","color.mint":"민트","color.deepgreen":"딥그린","profile.cardLabel":"운전자 프로필","profile.openAria":"운전자 프로필 열기","profile.openAriaSlot":"운전자 프로필 열기 · {slot}","profile.switch":"전환 ›","profile.slot":"프로필 {n}","profile.defaultNick":"드라이버 {n}","profile.title":"운전자 프로필","profile.pick":"프로필 선택","profile.pickSub":"· 한 번 누르면 바로 전환돼요","profile.nickname":"닉네임","profile.avatarTitle":"운전자 아이콘","profile.statsTitle":"누적 주행 통계","profile.resetBtn":"프로필 기록 초기화","profile.resetTitle":"프로필 기록 초기화","profile.resetOk":"초기화","profile.note":"{slot}의 닉네임과 아이콘은 저장을 누르면 이 기기에 저장돼요. 「프로필 기록 초기화」를 누르면 {slot}의 스테이지·별점·통계·설정이 초기화되고, 다른 프로필은 그대로 유지됩니다.","profile.resetConfirm":"{slot}의 닉네임·아바타·스테이지 기록·별점·통계·설정을 모두 초기화할까요? 다른 프로필 기록은 그대로 유지됩니다. 되돌릴 수 없어요.","profile.saveTip":"{slot}을 저장했어요","profile.switchTip":"{slot}로 전환했어요","profile.resetTip":"{slot} 기록을 초기화했어요","profile.slotAria":"{slot}, {nick}, 별 {stars}개","profile.av.sedan":"세단","profile.av.suv":"SUV","profile.av.sport":"스포츠카","profile.av.rookie":"루키","profile.av.safety":"안전운전","profile.av.star":"주차 달인","profile.st.cleared":"클리어 단계","profile.st.stars":"획득 별","profile.st.attempts":"총 주차 시도","profile.st.successes":"주차 성공","profile.st.clean":"무접촉 성공","profile.st.best":"최단 클리어 기록","profile.st.pref":"선호 차종","profile.times":"{n}회","rank.0":"주차 새내기","rank.1":"주차 입문자","rank.2":"주차 연습생","rank.3":"주차 고수","rank.4":"주차 달인","rank.5":"전설의 주차 달인","stages.title":"스테이지 모드","stages.sub":"100단계 · 클리어하면 다음 단계가 열려요","stages.subUnlocked":"100단계 · 모든 단계가 해금됐어요","stages.tabChapter":"단계별 (1~100)","stages.tabSituation":"상황별 추천","stages.viewAria":"스테이지 보기 방식","stages.chapAria":"스테이지 구간","stages.sitAria":"상황별 추천 카테고리","stages.unlockTip":"원하는 상황부터 바로 연습하고 싶다면, 설정에서 모든 단계를 해금할 수 있어요!","stages.unlockTipDone":"모든 단계가 해금되어 있어요","stages.unlockTipGo":"설정 →","stages.unlockTipAria":"원하는 상황부터 바로 연습하고 싶다면, 설정에서 모든 단계를 해금할 수 있어요 — 설정 열기","stages.unlockTipAriaDone":"모든 단계가 해금되어 있어요 — 설정 열기","stages.note":"별 3개 = 무접촉 · 시간 안에 · 정렬 정확하게","stages.locked":"잠김","stages.stageAria":"스테이지 {n} {name}","stages.stageAriaLocked":"스테이지 {n} {name} 잠김","stages.countUnit":"{n}단계","stages.nextAllTitle":"전체 {t}단계 클리어!","stages.nextAllSub":"스테이지 {t}을 다시 도전해 보세요","stages.nextAllGo":"다시 도전 →","stages.nextTitle":"이어서 도전 · 스테이지 {n} {name}","stages.nextSub":"{kind} · 아직 클리어하지 않은 단계예요","stages.nextGo":"바로 시작 →","sit.garage":"지하 기둥","sit.alley":"골목·T자","kind.basicFwd":"기초 직진","kind.basicRev":"기초 후진","kind.reverse":"후면 주차","kind.front":"전면 주차","kind.parallel":"평행 주차","kind.angled":"사선 주차","kind.t":"T자 주차","kind.mixed":"복합 주차","kind.garage":"지하 주차","kind.garageLot":"지하 주차장","kind.alley":"골목 주차","kind.uturn":"U턴 주차","kind.master":"마스터","free.title":"자유 연습","free.sub":"충돌해도 실패 없이 계속 연습해요","free.typeTitle":"주차 유형","free.tReverse":"후면 주차","free.tFront":"전면 주차","free.tParallel":"평행 주차","free.tAngled":"사선 주차","free.tOpen":"넓은 공터","free.desc.reverse":"양옆 차 사이로 후진해 들어가는 후면 주차예요.","free.desc.front":"앞으로 진입해 세우는 전면 주차예요.","free.desc.parallel":"도로변에 나란히 후진으로 끼워 넣는 평행 주차예요.","free.desc.angled":"비스듬한 사선 칸에 앞으로 들어가요.","free.desc.open":"장애물 없는 넓은 공터에서 자유롭게 감각을 익혀요.","free.widthTitle":"칸 폭 난이도","free.wWide":"여유","free.wNormal":"보통","free.wTight":"좁음","free.carsTitle":"주변 차량","free.carsOff":"없음","free.carsOn":"있음","free.guideSub":"진행 방향 예상선을 표시할 방향을 골라요","free.start":"연습 시작","free.hudCarsOn":" · 주변 차량 있음","free.hudCarsOff":" · 주변 차량 없음","set.title":"설정","set.sub":"언제든 바꿀 수 있어요","set.themeTitle":"화면 테마","set.themeSub":"다크·라이트, 또는 기기 설정에 맞춰요","set.themeAria":"화면 테마 선택","set.themeDark":"다크","set.themeLight":"라이트","set.themeSystem":"기기 설정 따름","set.langTitle":"언어 / Language","set.langSub":"앱 문구를 선택한 언어로 보여줘요","set.langAria":"언어 선택","set.unlock":"모든 레벨 해금","set.unlockSub":"모든 단계를 한 번에 열어 자유롭게 연습할 수 있어요","set.unlocked":"모든 레벨 해금됨","set.unlockedSub":"100단계 모두 열려 있어요 · 누르면 해제할 수 있어요","set.pillLocked":"잠금","set.pillUnlocked":"해금됨","set.unlockOffTitle":"모든 레벨 해금 해제","set.unlockOffText":"모든 레벨 해금을 해제할까요? 클리어하지 않은 단계는 다시 잠기며, 기존 별점과 기록은 그대로 유지됩니다.","set.unlockText":"모든 100단계를 한 번에 해금할까요? 모든 스테이지를 자유롭게 선택해 연습할 수 있지만, 단계별 해금 도전의 재미가 줄어들 수 있어요. 기존 별점과 기록은 그대로 유지됩니다.","set.unlockOk":"모두 해금","set.unlockOffOk":"해제","set.unlockDoneTip":"모든 100단계를 해금했어요","set.unlockOffTip":"모든 레벨 해금을 해제했어요","set.landscape":"가로 모드 고정","set.landscapeSub":"전체화면으로 켜고 화면을 가로 방향으로 고정해요","set.swap":"핸들·페달 좌우 바꾸기","set.swapSub":"핸들을 오른쪽에, 페달을 왼쪽에 놓아요","set.guide":"예상 궤적 가이드","set.guideSub":"전방·후방 중 표시할 예상 궤적을 골라요","set.guideAria":"예상 궤적 가이드 방향 선택","set.guideOff":"끄기","set.guideRear":"후방만","set.guideFront":"전방만","set.guideBoth":"전·후방","set.mirrors":"룸미러·사이드미러","set.mirrorsSub":"차 뒤와 좌우 뒤쪽을 작은 화면으로 비춰요","set.surround":"1인칭 어라운드뷰","set.surroundSub":"1인칭 시점에서 내 차 주변 360°를 작은 모니터로 보여줘요","set.sound":"근접 경고음","set.soundSub":"장애물에 가까워지면 삐 소리로 알려줘요","set.autoCenter":"핸들 자동 복원","set.autoCenterSub":"차가 굴러갈 때 손을 떼면 핸들이 천천히 중앙으로 돌아와요","set.resetAll":"현재 프로필 기록·설정 지우기","set.resetConfirm":"{slot}의 스테이지 클리어 기록, 별점, 최고 기록, 누적 통계, 프로필과 설정을 모두 지워요. 다른 프로필의 기록은 그대로 유지돼요. 되돌릴 수 없어요.","set.resetTip":"{slot} 기록과 설정을 지웠어요","game.pauseBack":"일시정지 및 뒤로","game.guideBtn":"가이드","game.orbitReset":"시점 초기화","game.orbitResetAria":"시점을 차량 뒤 기본 방향으로 초기화","game.camLabel":"시점","game.camFollow":"추적","game.camTop":"탑뷰","game.camCockpit":"1인칭 운전석","game.camTitle":"시점: {cur} (누르면 {next})","game.camAria":"시점 바꾸기: 현재 {cur} 시점","game.camAriaShort":"시점 바꾸기","game.camToast.follow":"추적 시점","game.camToast.top":"탑뷰 시점","game.camToast.cockpit":"1인칭 운전석 시점","game.svmOffAria":"1인칭 어라운드뷰 끄기","game.svmOnAria":"1인칭 어라운드뷰 켜기","game.svmOffTitle":"어라운드뷰 끄기","game.svmOnTitle":"어라운드뷰 켜기","game.svmToastOn":"어라운드뷰 ON","game.svmToastOff":"어라운드뷰 OFF","game.gearGroup":"기어 단 선택","game.gearP":"P 기어","game.gearR":"R 기어","game.gearN":"N 기어","game.gearD":"D 기어","game.gearSlider":"기어 슬라이더","game.sensor":"근접 센서","game.steer0":"핸들 0°","game.steerL":"핸들 좌 {d}°","game.steerR":"핸들 우 {d}°","game.front0":"앞바퀴 0°","game.frontL":"앞바퀴 좌 {d}°","game.frontR":"앞바퀴 우 {d}°","game.brake":"브레이크","game.accel":"가속","game.bannerParked":"주차 위치 완료! 기어를 P에 넣으세요","game.bannerAngle":"각도를 칸에 맞춰 주세요","game.bannerDeeper":"조금 더 안쪽으로 들어가세요","game.contact1":"쿵! 접촉했어요 — 천천히 다시!","game.contact2":"또 접촉! 조심조심","game.rearLabel":"R 후방","game.starsAria":"별점 3점 만점에 {n}점","game.clearBadge":"미션 클리어!","game.clearTitle":"주차 성공!","game.clearTitleLast":"전체 스테이지 완주!","game.critClean":"무접촉","game.critTime":"시간 {t} (기준 {p}초)","game.critAlign":"정렬 {n}%","game.myTime":"내 기록","game.bestTime":"최고 기록 {t}","game.btnNext":"다음 스테이지 →","game.btnRetry":"다시 도전","game.btnStages":"스테이지 목록","game.freeClearBadge":"주차 성공!","game.freeClearTitle":"감각이 좋아요!","game.freeTime":"걸린 시간","game.freeSub":"접촉 {c}회 · 정렬 {p}%","game.btnFreeAgain":"한 번 더","game.btnFreeSetup":"유형 바꾸기","game.btnMenu":"메인으로","game.failBadge":"쿵!","game.failTitle":"충돌 발생!","game.failText":"차량이 장애물에 닿았어요. 천천히, 거울과 센서를 보며 다시 도전해 보세요.","game.pauseTitle":"일시정지","game.pauseStage":"스테이지 {n} · {name}","game.btnResume":"계속하기","game.landscapeOff":"가로 모드 고정 해제","game.btnRestart":"처음부터","game.landscapeOnToast":"가로 모드로 고정했어요","game.landscapeOffToast":"가로 모드 고정을 껐어요","game.landscapeFallback":"이 화면에서는 기기를 가로로 돌리면 자동으로 가로 모드로 전환돼요","game.tipPrevLocked":"이전 스테이지를 먼저 클리어하면 열려요","unit.sec":"초","game.hudStage":"스테이지 {n}","game.missionFront":"전면 주차","game.missionFrontSub":"앞으로 진입","game.missionRear":"후면 주차","game.missionRearSub":"후진으로 진입","game.missionParallel":"평행 주차","game.missionParallelSub":"후진으로 끼워 넣기","set.svmScale":"어라운드뷰 크기","set.svmScaleSub":"작게 줄이거나 크게 키워 조작계와 겹치지 않게 맞춰요","svm.header":"360° 어라운드뷰","set.svmPos":"어라운드뷰 위치","set.svmPosSub":"자동 배치 · 1인칭 내비게이션 자리 · 헤더를 끌어 직접 이동","set.svmPosAuto":"자동","set.svmPosNav":"내비게이션 자리","set.svmPosCustom":"직접 이동","set.svmPosReset":"위치 초기화","set.svmPosResetTip":"어라운드뷰 위치를 초기화했어요","game.svmDragTitle":"헤더를 끌어서 어라운드뷰 옮기기","game.wheelCenter":"핸들 중앙!","hero.dragHint":"↔ 360° 드래그해서 둘러보기","hero.showroomAria":"3D 차량 360° 미리보기 — 드래그해서 회전","game.settingsAria":"설정 열기","game.svmResizeAria":"어라운드뷰 크기 조절","set.formulaTip":"초보자 주차 공식 팁","set.formulaTipSub":"상황에 맞는 주차 공식을 게임 화면에 보여줘요","formula.tipTitle":"주차 공식","formula.pill":"공식","formula.bubble":"팁","formula.openTip":"주차 공식 팁 열기","formula.collapse":"접기","formula.expand":"펼치기","formula.off":"끄기","set.resTitle":"그래픽 해상도","set.resSub":"높을수록 선명하고, 낮추면 더 부드럽게 움직여요","set.resAria":"그래픽 해상도 선택","set.resLow":"낮음 0.75x","set.resNormal":"보통 1.0x","set.resHigh":"높음 1.5x","set.resUltra":"최고 DPR","set.fovTitle":"카메라 시야(줌)","set.fovSub":"높일수록 가까이, 낮을수록 넓게 보여요 · 게임 중 두 손가락으로도 조절","set.fovAria":"카메라 시야(줌) 조절","set.fovNear":"가까이","set.fovNormal":"보통","set.fovWide":"넓게","game.fovToast":"카메라 시야 {pct}%","set.wheelTitle":"핸들 크기","set.wheelSub":"작게 줄이거나 크게 키워 손에 맞게 조절해요 · 게임 중에도 바로 적용","set.wheelAria":"핸들 크기 조절","slot.front":"전면\n주차","slot.rear":"후면\n주차","slot.parallel":"평행\n주차","set.gearTitle":"기어 크기","set.gearSub":"작게 줄이거나 크게 키워 손에 맞게 조절해요 · 게임 중에도 바로 적용","set.gearAria":"기어 크기 조절","set.gearPos":"기어 패널 위치","set.gearPosSub":"속도 표시부를 끌어 원하는 위치로 옮겨요","set.gearPosReset":"위치 초기화","set.gearPosResetTip":"기어 패널 위치를 초기화했어요","game.gearDragTitle":"속도 표시부를 끌어서 기어 패널 옮기기","slot.nose":"전방","game.missionParallelSubR":"후진으로 끼워 넣기 · 차 앞 →","game.missionParallelSubL":"후진으로 끼워 넣기 · 차 앞 ←"},"en":{"doc.title":"Safe Parking Practice Every Day","common.back":"Back","common.close":"Close","common.cancel":"Cancel","common.save":"Save","common.delete":"Delete","common.warn":"Caution","hero.kicker":"Real-world parking simulator","hero.title":"Park <em>safely</em>, <span class=\"nw\">every day</span>","hero.sub":"Feel a real automatic car — turn the wheel and press the pedals with your fingers to learn how to park.","menu.vehicleTitle":"Choose your car","menu.vehicleSub":"Size and turning radius differ","menu.colorTitle":"Car color","menu.stageMode":"Stage mode","menu.stageModeSub":"100 stages to conquer","menu.freeMode":"Free practice","menu.freeModeSub":"No locks — repeat any type and width","menu.settings":"Settings","menu.settingsSub":"Controls layout, guide, sounds","menu.autosave":"Records save automatically on this device","menu.landscape":"Lock landscape","menu.vehicleMeta":"Length {l}m · Turning {r}m","menu.colorAria":"{name} color","veh.light":"Compact","veh.lightSub":"Small and nimble","veh.sedan":"Compact sedan","veh.sedanSub":"The most standard feel","veh.suv":"SUV","veh.suvSub":"Long and wide","color.red":"Red","color.white":"White","color.black":"Black","color.silver":"Silver","color.blue":"Blue","color.yellow":"Yellow","color.mint":"Mint","color.deepgreen":"Deep green","profile.cardLabel":"Driver profile","profile.openAria":"Open driver profile","profile.openAriaSlot":"Open driver profile · {slot}","profile.switch":"Switch ›","profile.slot":"Profile {n}","profile.defaultNick":"Driver {n}","profile.title":"Driver profile","profile.pick":"Choose profile","profile.pickSub":"· Tap once to switch instantly","profile.nickname":"Nickname","profile.avatarTitle":"Driver icon","profile.statsTitle":"Driving stats","profile.resetBtn":"Reset profile records","profile.resetTitle":"Reset profile records","profile.resetOk":"Reset","profile.note":"{slot} nickname and icon are saved on this device when you tap Save. Tap “Reset profile records” to clear {slot}'s stages, stars, stats and settings; other profiles stay as they are.","profile.resetConfirm":"Reset all of {slot}'s nickname, avatar, stage records, stars, stats and settings? Other profiles stay as they are. This cannot be undone.","profile.saveTip":"{slot} saved","profile.switchTip":"Switched to {slot}","profile.resetTip":"{slot} records reset","profile.slotAria":"{slot}, {nick}, {stars} stars","profile.av.sedan":"Sedan","profile.av.suv":"SUV","profile.av.sport":"Sports car","profile.av.rookie":"Rookie","profile.av.safety":"Safe driver","profile.av.star":"Parking master","profile.st.cleared":"Stages cleared","profile.st.stars":"Stars earned","profile.st.attempts":"Total attempts","profile.st.successes":"Successful parks","profile.st.clean":"Clean parks","profile.st.best":"Best clear time","profile.st.pref":"Favorite car","profile.times":"{n}×","rank.0":"Parking rookie","rank.1":"Parking beginner","rank.2":"Parking trainee","rank.3":"Parking pro","rank.4":"Parking master","rank.5":"Legendary parking master","stages.title":"Stage mode","stages.sub":"100 stages · Clear one to unlock the next","stages.subUnlocked":"100 stages · All stages unlocked","stages.tabChapter":"By stage (1–100)","stages.tabSituation":"By situation","stages.viewAria":"Stage view mode","stages.chapAria":"Stage sections","stages.sitAria":"Situation categories","stages.unlockTip":"Want to practice any situation right away? Unlock every stage in Settings!","stages.unlockTipDone":"All stages are unlocked","stages.unlockTipGo":"Settings →","stages.unlockTipAria":"Want to practice any situation right away? Unlock every stage in Settings — open Settings","stages.unlockTipAriaDone":"All stages are unlocked — open Settings","stages.note":"3 stars = no contact · within time · neatly aligned","stages.locked":"Locked","stages.stageAria":"Stage {n} {name}","stages.stageAriaLocked":"Stage {n} {name} locked","stages.countUnit":"{n} stages","stages.nextAllTitle":"All {t} stages cleared!","stages.nextAllSub":"Try stage {t} again","stages.nextAllGo":"Try again →","stages.nextTitle":"Continue · Stage {n} {name}","stages.nextSub":"{kind} · Not cleared yet","stages.nextGo":"Start now →","sit.garage":"Underground columns","sit.alley":"Alley · T-turn","kind.basicFwd":"Basic forward","kind.basicRev":"Basic reverse","kind.reverse":"Reverse-in parking","kind.front":"Nose-in parking","kind.parallel":"Parallel parking","kind.angled":"Angled parking","kind.t":"T-turn parking","kind.mixed":"Mixed course","kind.garage":"Underground","kind.garageLot":"Underground lot","kind.alley":"Alley parking","kind.uturn":"U-turn parking","kind.master":"Master","free.title":"Free practice","free.sub":"Bump into things? No fail — keep practicing","free.typeTitle":"Parking type","free.tReverse":"Reverse-in","free.tFront":"Nose-in","free.tParallel":"Parallel","free.tAngled":"Angled","free.tOpen":"Open lot","free.desc.reverse":"Reverse-in between two parked cars.","free.desc.front":"Drive forward into the space.","free.desc.parallel":"Back into a roadside gap alongside a car.","free.desc.angled":"Drive forward into an angled bay.","free.desc.open":"Practice freely in an open lot with no obstacles.","free.widthTitle":"Space width","free.wWide":"Wide","free.wNormal":"Normal","free.wTight":"Tight","free.carsTitle":"Nearby cars","free.carsOff":"None","free.carsOn":"Present","free.guideSub":"Choose which predicted path lines to show","free.start":"Start practice","free.hudCarsOn":" · Nearby cars","free.hudCarsOff":" · No nearby cars","set.title":"Settings","set.sub":"Change anything at any time","set.themeTitle":"Screen theme","set.themeSub":"Dark, light, or match your device","set.themeAria":"Screen theme","set.themeDark":"Dark","set.themeLight":"Light","set.themeSystem":"Match device","set.langTitle":"언어 / Language","set.langSub":"Shows the app in your chosen language","set.langAria":"Choose language","set.unlock":"Unlock all levels","set.unlockSub":"Open every stage at once and practice freely","set.unlocked":"All levels unlocked","set.unlockedSub":"All 100 stages are open · tap to lock again","set.pillLocked":"Locked","set.pillUnlocked":"Unlocked","set.unlockOffTitle":"Lock levels again","set.unlockOffText":"Lock levels again? Stages you haven't cleared will lock again; your stars and records stay.","set.unlockText":"Unlock all 100 stages at once? You can practice any stage freely, though the fun of unlocking stage by stage may fade. Your stars and records stay.","set.unlockOk":"Unlock all","set.unlockOffOk":"Lock","set.unlockDoneTip":"All 100 stages unlocked","set.unlockOffTip":"All-level unlock turned off","set.landscape":"Lock landscape","set.landscapeSub":"Go fullscreen and lock the screen to landscape","set.swap":"Swap wheel and pedals","set.swapSub":"Put the wheel on the right and the pedals on the left","set.guide":"Path guide","set.guideSub":"Choose which predicted path to show: front, rear, or both","set.guideAria":"Choose path guide direction","set.guideOff":"Off","set.guideRear":"Rear only","set.guideFront":"Front only","set.guideBoth":"Both","set.mirrors":"Rear-view mirrors","set.mirrorsSub":"Shows the rear and rear sides in small screens","set.surround":"1st-person around view","set.surroundSub":"In 1st-person view, shows 360° around your car on a small monitor","set.sound":"Proximity beeps","set.soundSub":"Beeps when you get close to an obstacle","set.autoCenter":"Auto-centering wheel","set.autoCenterSub":"While rolling, let go and the wheel slowly returns to center","set.resetAll":"Erase this profile's records & settings","set.resetConfirm":"Erase {slot}'s stage clears, stars, best times, stats, profile and settings. Other profiles stay as they are. This cannot be undone.","set.resetTip":"{slot} records and settings erased","game.pauseBack":"Pause and go back","game.guideBtn":"Guide","game.orbitReset":"Reset view","game.orbitResetAria":"Reset the view behind the car","game.camLabel":"Cam","game.camFollow":"Chase","game.camTop":"Top","game.camCockpit":"1st-person","game.camTitle":"View: {cur} (tap for {next})","game.camAria":"Change view: currently {cur}","game.camAriaShort":"Change view","game.camToast.follow":"Chase view","game.camToast.top":"Top view","game.camToast.cockpit":"1st-person view","game.svmOffAria":"Turn off around view","game.svmOnAria":"Turn on around view","game.svmOffTitle":"Around view off","game.svmOnTitle":"Around view on","game.svmToastOn":"Around view ON","game.svmToastOff":"Around view OFF","game.gearGroup":"Select gear","game.gearP":"P gear","game.gearR":"R gear","game.gearN":"N gear","game.gearD":"D gear","game.gearSlider":"Gear slider","game.sensor":"Proximity sensor","game.steer0":"Wheel 0°","game.steerL":"Wheel {d}° L","game.steerR":"Wheel {d}° R","game.front0":"Front wheels 0°","game.frontL":"Front {d}° L","game.frontR":"Front {d}° R","game.brake":"Brake","game.accel":"Gas","game.bannerParked":"Parked! Shift to P","game.bannerAngle":"Align the angle with the space","game.bannerDeeper":"A little deeper, please","game.contact1":"Bump! You touched — slow down and try again!","game.contact2":"Touched again! Careful now","game.rearLabel":"R REAR","game.starsAria":"{n} out of 3 stars","game.clearBadge":"Mission clear!","game.clearTitle":"Parked successfully!","game.clearTitleLast":"All stages complete!","game.critClean":"No contact","game.critTime":"Time {t} (par {p}s)","game.critAlign":"Alignment {n}%","game.myTime":"Your time","game.bestTime":"Best {t}","game.btnNext":"Next stage →","game.btnRetry":"Try again","game.btnStages":"Stage list","game.freeClearBadge":"Parked!","game.freeClearTitle":"Nice feel!","game.freeTime":"Time","game.freeSub":"{c} contacts · {p}% aligned","game.btnFreeAgain":"Once more","game.btnFreeSetup":"Change type","game.btnMenu":"Main menu","game.failBadge":"Bump!","game.failTitle":"Collision!","game.failText":"Your car touched an obstacle. Slow down, check the mirrors and sensors, and try again.","game.pauseTitle":"Paused","game.pauseStage":"Stage {n} · {name}","game.btnResume":"Resume","game.landscapeOff":"Unlock landscape","game.btnRestart":"Restart","game.landscapeOnToast":"Locked to landscape","game.landscapeOffToast":"Landscape lock off","game.landscapeFallback":"On this screen, rotate your device sideways to switch to landscape automatically","game.tipPrevLocked":"Clear the previous stage first to unlock","unit.sec":"s","game.hudStage":"Stage {n}","game.missionFront":"Front-in parking","game.missionFrontSub":"Drive in forward","game.missionRear":"Reverse-in parking","game.missionRearSub":"Back in","game.missionParallel":"Parallel parking","game.missionParallelSub":"Back into the gap","set.svmScale":"Around view size","set.svmScaleSub":"Shrink or enlarge it to fit around the controls","svm.header":"360° AROUND VIEW","set.svmPos":"Around view position","set.svmPosSub":"Auto placement · 1st-person nav spot · drag the header to move it","set.svmPosAuto":"Auto","set.svmPosNav":"Nav spot","set.svmPosCustom":"Drag","set.svmPosReset":"Reset position","set.svmPosResetTip":"Around view position reset","game.svmDragTitle":"Drag the header to move the around view","game.wheelCenter":"Wheel centered!","hero.dragHint":"↔ 360° Drag to spin","hero.showroomAria":"3D car 360° preview — drag to rotate","game.settingsAria":"Open settings","game.svmResizeAria":"Resize around view","set.formulaTip":"Beginner parking formula tips","set.formulaTipSub":"Show situation-matched parking formulas during play","formula.tipTitle":"Parking formula","formula.pill":"Formula","formula.bubble":"Tip","formula.openTip":"Open parking formula tip","formula.collapse":"Hide","formula.expand":"Show","formula.off":"Off","set.resTitle":"Graphics resolution","set.resSub":"Higher is sharper; lower runs smoother","set.resAria":"Choose graphics resolution","set.resLow":"Low 0.75x","set.resNormal":"Normal 1.0x","set.resHigh":"High 1.5x","set.resUltra":"Ultra DPR","set.fovTitle":"Camera view (zoom)","set.fovSub":"Higher zooms in, lower shows more · pinch with two fingers in game","set.fovAria":"Adjust camera zoom","set.fovNear":"Close","set.fovNormal":"Normal","set.fovWide":"Wide","game.fovToast":"Camera zoom {pct}%","set.wheelTitle":"Wheel size","set.wheelSub":"Shrink or enlarge the steering wheel to fit your hand · applies instantly in game","set.wheelAria":"Adjust wheel size","slot.front":"FRONT\nIN","slot.rear":"REVERSE\nIN","slot.parallel":"PARALLEL","set.gearTitle":"Gear size","set.gearSub":"Shrink or enlarge the gear panel to fit your hand · applies instantly in game","set.gearAria":"Adjust gear size","set.gearPos":"Gear panel position","set.gearPosSub":"Drag the speed display to move the panel anywhere","set.gearPosReset":"Reset position","set.gearPosResetTip":"Gear panel position reset","game.gearDragTitle":"Drag the speed display to move the gear panel","slot.nose":"FRONT","game.missionParallelSubR":"Back into the gap · nose →","game.missionParallelSubL":"Back into the gap · nose ←"},"ja":{"doc.title":"今日も無事故の駐車練習","common.back":"戻る","common.close":"閉じる","common.cancel":"キャンセル","common.save":"保存","common.delete":"削除","common.warn":"注意","hero.kicker":"実践駐車シミュレーター","hero.title":"今日も<em>無事故</em> <span class=\"nw\">駐車練習</span>","hero.sub":"本物のオートマの感覚そのまま。指でハンドルを回し、ペダルを踏んで駐車のコツを身につけましょう。","menu.vehicleTitle":"車を選ぶ","menu.vehicleSub":"車体サイズと最小回転半径が変わります","menu.colorTitle":"車の色","menu.stageMode":"ステージモード","menu.stageModeSub":"100ステージに挑戦","menu.freeMode":"自由練習モード","menu.freeModeSub":"ロックなしで好きなタイプ・幅を繰り返し","menu.settings":"設定","menu.settingsSub":"ハンドル・ペダル左右、ガイド、効果音","menu.autosave":"記録はこの端末に自動保存","menu.landscape":"横向きで固定","menu.vehicleMeta":"全長 {l}m・最小回転半径 {r}m","menu.colorAria":"{name}の色","veh.light":"軽自動車","veh.lightSub":"小さくて小回りが利く","veh.sedan":"準中型セダン","veh.sedanSub":"もっとも標準的な感覚","veh.suv":"SUV","veh.suvSub":"長くて広い","color.red":"レッド","color.white":"ホワイト","color.black":"ブラック","color.silver":"シルバー","color.blue":"ブルー","color.yellow":"イエロー","color.mint":"ミント","color.deepgreen":"ディープグリーン","profile.cardLabel":"ドライバープロフィール","profile.openAria":"ドライバープロフィールを開く","profile.openAriaSlot":"ドライバープロフィールを開く・{slot}","profile.switch":"切替 ›","profile.slot":"プロフィール {n}","profile.defaultNick":"ドライバー {n}","profile.title":"ドライバープロフィール","profile.pick":"プロフィールを選択","profile.pickSub":"・1回押すとすぐ切り替わります","profile.nickname":"ニックネーム","profile.avatarTitle":"ドライバーアイコン","profile.statsTitle":"累計走行統計","profile.resetBtn":"プロフィール記録をリセット","profile.resetTitle":"プロフィール記録をリセット","profile.resetOk":"リセット","profile.note":"{slot}のニックネームとアイコンは「保存」を押すとこの端末に保存されます。「プロフィール記録をリセット」を押すと{slot}のステージ・星・統計・設定が初期化され、他のプロフィールはそのまま残ります。","profile.resetConfirm":"{slot}のニックネーム・アバター・ステージ記録・星・統計・設定をすべて初期化しますか？他のプロフィールの記録はそのまま残ります。元に戻せません。","profile.saveTip":"{slot}を保存しました","profile.switchTip":"{slot}に切り替えました","profile.resetTip":"{slot}の記録を初期化しました","profile.slotAria":"{slot}、{nick}、星{stars}個","profile.av.sedan":"セダン","profile.av.suv":"SUV","profile.av.sport":"スポーツカー","profile.av.rookie":"ルーキー","profile.av.safety":"安全運転","profile.av.star":"駐車の達人","profile.st.cleared":"クリアステージ","profile.st.stars":"獲得した星","profile.st.attempts":"駐車の試行回数","profile.st.successes":"駐車成功","profile.st.clean":"無接触成功","profile.st.best":"最速クリア記録","profile.st.pref":"よく乗る車種","profile.times":"{n}回","rank.0":"駐車ビギナー","rank.1":"駐車入門者","rank.2":"駐車練習生","rank.3":"駐車上手","rank.4":"駐車の達人","rank.5":"伝説の駐車達人","stages.title":"ステージモード","stages.sub":"100ステージ・クリアすると次が開きます","stages.subUnlocked":"100ステージ・すべて解放済み","stages.tabChapter":"ステージ順 (1〜100)","stages.tabSituation":"シーン別おすすめ","stages.viewAria":"ステージ表示方法","stages.chapAria":"ステージ区間","stages.sitAria":"シーン別おすすめカテゴリ","stages.unlockTip":"好きなシーンからすぐ練習したいなら、設定ですべてのステージを解放できます！","stages.unlockTipDone":"すべてのステージが解放されています","stages.unlockTipGo":"設定 →","stages.unlockTipAria":"好きなシーンからすぐ練習したいなら、設定ですべてのステージを解放できます — 設定を開く","stages.unlockTipAriaDone":"すべてのステージが解放されています — 設定を開く","stages.note":"星3つ＝無接触・制限時間内・正確な位置合わせ","stages.locked":"ロック中","stages.stageAria":"ステージ{n} {name}","stages.stageAriaLocked":"ステージ{n} {name} ロック中","stages.countUnit":"{n}ステージ","stages.nextAllTitle":"全{t}ステージクリア！","stages.nextAllSub":"ステージ{t}にもう一度挑戦しましょう","stages.nextAllGo":"もう一度 →","stages.nextTitle":"続きから・ステージ{n} {name}","stages.nextSub":"{kind}・まだクリアしていないステージです","stages.nextGo":"今すぐ開始 →","sit.garage":"地下の柱","sit.alley":"路地・T字","kind.basicFwd":"基本の直進","kind.basicRev":"基本の後進","kind.reverse":"後ろ向き駐車","kind.front":"前向き駐車","kind.parallel":"並列駐車","kind.angled":"斜め駐車","kind.t":"T字駐車","kind.mixed":"複合駐車","kind.garage":"地下駐車","kind.garageLot":"地下駐車場","kind.alley":"路地駐車","kind.uturn":"Uターン駐車","kind.master":"マスター","free.title":"自由練習","free.sub":"ぶつかっても失敗なしで練習を続けられます","free.typeTitle":"駐車タイプ","free.tReverse":"後ろ向き","free.tFront":"前向き","free.tParallel":"並列","free.tAngled":"斜め","free.tOpen":"広い空き地","free.desc.reverse":"両隣の車の間へ後進で入る後ろ向き駐車です。","free.desc.front":"前から入って停める前向き駐車です。","free.desc.parallel":"道路沿いに後進で並べる並列駐車です。","free.desc.angled":"斜めのマスへ前から入ります。","free.desc.open":"障害物のない広い空き地で自由に感覚を身につけましょう。","free.widthTitle":"マスの幅の難易度","free.wWide":"余裕","free.wNormal":"普通","free.wTight":"狭い","free.carsTitle":"周囲の車","free.carsOff":"なし","free.carsOn":"あり","free.guideSub":"予想線を表示する方向を選びます","free.start":"練習開始","free.hudCarsOn":"・周囲の車あり","free.hudCarsOff":"・周囲の車なし","set.title":"設定","set.sub":"いつでも変更できます","set.themeTitle":"画面テーマ","set.themeSub":"ダーク・ライト、または端末に合わせる","set.themeAria":"画面テーマの選択","set.themeDark":"ダーク","set.themeLight":"ライト","set.themeSystem":"端末に合わせる","set.langTitle":"言語 / Language","set.langSub":"アプリの表示言語を選べます","set.langAria":"言語の選択","set.unlock":"すべてのレベルを解放","set.unlockSub":"すべてのステージを一気に開いて自由に練習できます","set.unlocked":"すべてのレベルが解放済み","set.unlockedSub":"100ステージすべて解放中・押すと解除できます","set.pillLocked":"ロック","set.pillUnlocked":"解放済み","set.unlockOffTitle":"すべてのレベル解放を解除","set.unlockOffText":"すべてのレベルの解放を解除しますか？クリアしていないステージは再びロックされますが、星と記録はそのまま残ります。","set.unlockText":"100ステージすべてを一度に解放しますか？どのステージも自由に選んで練習できますが、順番に解放していく楽しみは減るかもしれません。星と記録はそのまま残ります。","set.unlockOk":"すべて解放","set.unlockOffOk":"解除","set.unlockDoneTip":"100ステージすべてを解放しました","set.unlockOffTip":"すべてのレベルの解放を解除しました","set.landscape":"横向きで固定","set.landscapeSub":"全画面にして画面を横向きに固定します","set.swap":"ハンドル・ペダルを左右反転","set.swapSub":"ハンドルを右、ペダルを左に置きます","set.guide":"予想軌跡ガイド","set.guideSub":"前方・後方のうち表示する予想軌跡を選びます","set.guideAria":"予想軌跡ガイドの方向を選択","set.guideOff":"オフ","set.guideRear":"後方のみ","set.guideFront":"前方のみ","set.guideBoth":"前後方","set.mirrors":"ルームミラー・サイドミラー","set.mirrorsSub":"車の後方と左右後方を小さな画面に映します","set.surround":"一人称アラウンドビュー","set.surroundSub":"一人称視点で自車周囲360°を小さなモニターに表示します","set.sound":"接近警告音","set.soundSub":"障害物に近づくとビー音で知らせます","set.autoCenter":"ハンドルの自動復帰","set.autoCenterSub":"車が転がると、手を離したハンドルがゆっくり中央に戻ります","set.resetAll":"現在のプロフィールの記録・設定を消去","set.resetConfirm":"{slot}のステージクリア記録・星・最高記録・累計統計・プロフィールと設定をすべて消去します。他のプロフィールの記録はそのまま残ります。元に戻せません。","set.resetTip":"{slot}の記録と設定を消去しました","game.pauseBack":"一時停止して戻る","game.guideBtn":"ガイド","game.orbitReset":"視点リセット","game.orbitResetAria":"視点を車の後ろの基本方向に戻す","game.camLabel":"視点","game.camFollow":"追従","game.camTop":"トップ","game.camCockpit":"一人称運転席","game.camTitle":"視点：{cur}（押すと{next}）","game.camAria":"視点切替：現在{cur}視点","game.camAriaShort":"視点切替","game.camToast.follow":"追従視点","game.camToast.top":"トップ視点","game.camToast.cockpit":"一人称運転席視点","game.svmOffAria":"一人称アラウンドビューを消す","game.svmOnAria":"一人称アラウンドビューを点ける","game.svmOffTitle":"アラウンドビューを消す","game.svmOnTitle":"アラウンドビューを点ける","game.svmToastOn":"アラウンドビュー ON","game.svmToastOff":"アラウンドビュー OFF","game.gearGroup":"ギア段を選択","game.gearP":"Pギア","game.gearR":"Rギア","game.gearN":"Nギア","game.gearD":"Dギア","game.gearSlider":"ギアスライダー","game.sensor":"近接センサー","game.steer0":"ハンドル 0°","game.steerL":"ハンドル左 {d}°","game.steerR":"ハンドル右 {d}°","game.front0":"前輪 0°","game.frontL":"前輪左 {d}°","game.frontR":"前輪右 {d}°","game.brake":"ブレーキ","game.accel":"アクセル","game.bannerParked":"駐車位置OK！ギアをPに","game.bannerAngle":"角度をマスに合わせてください","game.bannerDeeper":"もう少し奥へ入れてください","game.contact1":"ゴツン！接触しました——ゆっくりもう一度！","game.contact2":"また接触！気をつけて","game.rearLabel":"R 後方","game.starsAria":"星3つ中{n}個","game.clearBadge":"ミッションクリア！","game.clearTitle":"駐車成功！","game.clearTitleLast":"全ステージ制覇！","game.critClean":"無接触","game.critTime":"時間 {t}（基準{p}秒）","game.critAlign":"位置合わせ {n}%","game.myTime":"あなたの記録","game.bestTime":"最高記録 {t}","game.btnNext":"次のステージ →","game.btnRetry":"もう一度挑戦","game.btnStages":"ステージ一覧","game.freeClearBadge":"駐車成功！","game.freeClearTitle":"いい感覚です！","game.freeTime":"かかった時間","game.freeSub":"接触{c}回・位置合わせ{p}%","game.btnFreeAgain":"もう一回","game.btnFreeSetup":"タイプ変更","game.btnMenu":"メインへ","game.failBadge":"ゴツン！","game.failTitle":"衝突発生！","game.failText":"車が障害物に当たりました。ゆっくり、ミラーとセンサーを見ながらもう一度挑戦しましょう。","game.pauseTitle":"一時停止","game.pauseStage":"ステージ{n}・{name}","game.btnResume":"続ける","game.landscapeOff":"横向き固定を解除","game.btnRestart":"最初から","game.landscapeOnToast":"横向きに固定しました","game.landscapeOffToast":"横向き固定を解除しました","game.landscapeFallback":"この画面では端末を横向きにすると自動で横向き表示に切り替わります","game.tipPrevLocked":"前のステージを先にクリアすると解放されます","unit.sec":"秒","game.hudStage":"ステージ{n}","game.missionFront":"前向き駐車","game.missionFrontSub":"前進で進入","game.missionRear":"後ろ向き駐車","game.missionRearSub":"バックで進入","game.missionParallel":"並列駐車","game.missionParallelSub":"バックで横入れ","set.svmScale":"アラウンドビューサイズ","set.svmScaleSub":"小さく縮めたり大きく広げたりして操作系と重ならないように調整します","svm.header":"360° アラウンドビュー","set.svmPos":"アラウンドビューの位置","set.svmPosSub":"自動配置・一人称のナビ位置・ヘッダーをドラッグして移動","set.svmPosAuto":"自動","set.svmPosNav":"ナビ位置","set.svmPosCustom":"自由移動","set.svmPosReset":"位置をリセット","set.svmPosResetTip":"アラウンドビューの位置をリセットしました","game.svmDragTitle":"ヘッダーをドラッグしてアラウンドビューを移動","game.wheelCenter":"ハンドル中央！","hero.dragHint":"↔ 360° ドラッグして回転","hero.showroomAria":"3D 車両の 360° プレビュー — ドラッグで回転","game.settingsAria":"設定を開く","game.svmResizeAria":"アラウンドビューのサイズを調整","set.formulaTip":"初心者向け駐車の公式ヒント","set.formulaTipSub":"状況に合った駐車の公式をゲーム画面に表示します","formula.tipTitle":"駐車の公式","formula.pill":"公式","formula.bubble":"ヒント","formula.openTip":"駐車の公式ヒントを開く","formula.collapse":"閉じる","formula.expand":"開く","formula.off":"オフ","set.resTitle":"グラフィック解像度","set.resSub":"高いほど鮮明、低いほど軽く動きます","set.resAria":"グラフィック解像度の選択","set.resLow":"低 0.75x","set.resNormal":"標準 1.0x","set.resHigh":"高 1.5x","set.resUltra":"最高 DPR","set.fovTitle":"カメラ視野（ズーム）","set.fovSub":"高いほど近く、低いほど広く · ゲーム中は2本指でも調整","set.fovAria":"カメラ視野（ズーム）の調整","set.fovNear":"近く","set.fovNormal":"標準","set.fovWide":"広く","game.fovToast":"カメラ視野 {pct}%","set.wheelTitle":"ハンドルサイズ","set.wheelSub":"小さくしたり大きくしたりして手に合わせます · ゲーム中もすぐ反映","set.wheelAria":"ハンドルサイズの調整","slot.front":"前向き\n駐車","slot.rear":"後ろ向き\n駐車","slot.parallel":"縦列\n駐車","set.gearTitle":"ギアの大きさ","set.gearSub":"小さく・大きくして手に合う大きさに · ゲーム中もすぐ反映","set.gearAria":"ギアサイズの調整","set.gearPos":"ギアパネルの位置","set.gearPosSub":"速度表示をドラッグして好きな位置へ動かせます","set.gearPosReset":"位置をリセット","set.gearPosResetTip":"ギアパネルの位置をリセットしました","game.gearDragTitle":"速度表示をドラッグしてギアパネルを移動","slot.nose":"前方","game.missionParallelSubR":"バックで横入れ · 車の前 →","game.missionParallelSubL":"バックで横入れ · 車の前 ←"},"zh":{"doc.title":"今天也零事故停车练习","common.back":"返回","common.close":"关闭","common.cancel":"取消","common.save":"保存","common.delete":"删除","common.warn":"注意","hero.kicker":"实战停车模拟器","hero.title":"今天也<em>零事故</em> <span class=\"nw\">停车练习</span>","hero.sub":"还原真实自动挡手感，用手指转动方向盘、踩下踏板，掌握停车要领。","menu.vehicleTitle":"选择车辆","menu.vehicleSub":"车身尺寸和转弯半径不同","menu.colorTitle":"车辆颜色","menu.stageMode":"关卡模式","menu.stageModeSub":"挑战100关","menu.freeMode":"自由练习模式","menu.freeModeSub":"无锁定，自由重复喜欢的类型和宽度","menu.settings":"设置","menu.settingsSub":"方向盘·踏板左右、引导线、音效","menu.autosave":"记录会自动保存在本设备","menu.landscape":"锁定横屏","menu.vehicleMeta":"车长 {l}m · 转弯半径 {r}m","menu.colorAria":"{name}色","veh.light":"小型车","veh.lightSub":"小巧灵活","veh.sedan":"紧凑型轿车","veh.sedanSub":"最标准的驾驶感","veh.suv":"SUV","veh.suvSub":"修长宽大","color.red":"红色","color.white":"白色","color.black":"黑色","color.silver":"银色","color.blue":"蓝色","color.yellow":"黄色","color.mint":"薄荷绿","color.deepgreen":"墨绿色","profile.cardLabel":"驾驶员档案","profile.openAria":"打开驾驶员档案","profile.openAriaSlot":"打开驾驶员档案 · {slot}","profile.switch":"切换 ›","profile.slot":"档案 {n}","profile.defaultNick":"驾驶员 {n}","profile.title":"驾驶员档案","profile.pick":"选择档案","profile.pickSub":"· 点一下立即切换","profile.nickname":"昵称","profile.avatarTitle":"驾驶员图标","profile.statsTitle":"累计驾驶统计","profile.resetBtn":"重置档案记录","profile.resetTitle":"重置档案记录","profile.resetOk":"重置","profile.note":"{slot}的昵称和图标在点击“保存”后保存在本设备。点击“重置档案记录”会清空{slot}的关卡、星级、统计和设置，其他档案保持不变。","profile.resetConfirm":"要重置{slot}的昵称、头像、关卡记录、星级、统计和设置吗？其他档案的记录会保留。无法恢复。","profile.saveTip":"已保存{slot}","profile.switchTip":"已切换到{slot}","profile.resetTip":"已重置{slot}的记录","profile.slotAria":"{slot}，{nick}，{stars}颗星","profile.av.sedan":"轿车","profile.av.suv":"SUV","profile.av.sport":"跑车","profile.av.rookie":"新手","profile.av.safety":"安全驾驶","profile.av.star":"停车达人","profile.st.cleared":"已通关卡","profile.st.stars":"获得星星","profile.st.attempts":"停车尝试总数","profile.st.successes":"停车成功","profile.st.clean":"无接触成功","profile.st.best":"最快通关记录","profile.st.pref":"常用车型","profile.times":"{n}次","rank.0":"停车新手","rank.1":"停车入门","rank.2":"停车练习生","rank.3":"停车高手","rank.4":"停车达人","rank.5":"传奇停车大师","stages.title":"关卡模式","stages.sub":"共100关 · 通关后解锁下一关","stages.subUnlocked":"共100关 · 已全部解锁","stages.tabChapter":"按关卡 (1~100)","stages.tabSituation":"按场景推荐","stages.viewAria":"关卡查看方式","stages.chapAria":"关卡区间","stages.sitAria":"场景推荐分类","stages.unlockTip":"想直接练习某个场景？在设置中可以解锁全部关卡！","stages.unlockTipDone":"全部关卡已解锁","stages.unlockTipGo":"设置 →","stages.unlockTipAria":"想直接练习某个场景？在设置中可以解锁全部关卡 — 打开设置","stages.unlockTipAriaDone":"全部关卡已解锁 — 打开设置","stages.note":"三星 = 无接触 · 限时内 · 停正","stages.locked":"未解锁","stages.stageAria":"第{n}关 {name}","stages.stageAriaLocked":"第{n}关 {name} 未解锁","stages.countUnit":"{n}关","stages.nextAllTitle":"全部{t}关通关！","stages.nextAllSub":"再挑战一次第{t}关吧","stages.nextAllGo":"再次挑战 →","stages.nextTitle":"继续挑战 · 第{n}关 {name}","stages.nextSub":"{kind} · 尚未通关的关卡","stages.nextGo":"立即开始 →","sit.garage":"地下车库立柱","sit.alley":"胡同·T字","kind.basicFwd":"基础直行","kind.basicRev":"基础倒车","kind.reverse":"倒车入库","kind.front":"正向入库","kind.parallel":"侧方停车","kind.angled":"斜列停车","kind.t":"T字停车","kind.mixed":"综合停车","kind.garage":"地下停车","kind.garageLot":"地下车库","kind.alley":"胡同停车","kind.uturn":"掉头停车","kind.master":"大师","free.title":"自由练习","free.sub":"碰到也没关系，可以一直练","free.typeTitle":"停车类型","free.tReverse":"倒车入库","free.tFront":"正向入库","free.tParallel":"侧方停车","free.tAngled":"斜列停车","free.tOpen":"空旷场地","free.desc.reverse":"从两侧车辆之间倒车入库。","free.desc.front":"车头朝前驶入车位。","free.desc.parallel":"沿路边倒车停入车位的侧方停车。","free.desc.angled":"车头朝前驶入斜列车位。","free.desc.open":"在无障碍的空旷场地自由练习手感。","free.widthTitle":"车位宽度难度","free.wWide":"宽松","free.wNormal":"普通","free.wTight":"狭窄","free.carsTitle":"周围车辆","free.carsOff":"无","free.carsOn":"有","free.guideSub":"选择要显示的预计轨迹线方向","free.start":"开始练习","free.hudCarsOn":" · 有周围车辆","free.hudCarsOff":" · 无周围车辆","set.title":"设置","set.sub":"随时都可以更改","set.themeTitle":"界面主题","set.themeSub":"深色、浅色，或跟随设备","set.themeAria":"选择界面主题","set.themeDark":"深色","set.themeLight":"浅色","set.themeSystem":"跟随设备","set.langTitle":"语言 / Language","set.langSub":"用所选语言显示应用文字","set.langAria":"选择语言","set.unlock":"解锁全部关卡","set.unlockSub":"一次打开全部关卡，自由练习","set.unlocked":"全部关卡已解锁","set.unlockedSub":"100关全部开放 · 点击可取消","set.pillLocked":"未解锁","set.pillUnlocked":"已解锁","set.unlockOffTitle":"取消全部解锁","set.unlockOffText":"要取消全部解锁吗？未通关的关卡会重新锁定，已有星级和记录保持不变。","set.unlockText":"要一次解锁全部100关吗？所有关卡都能自由选择练习，但逐关解锁的乐趣可能会减少。已有星级和记录保持不变。","set.unlockOk":"全部解锁","set.unlockOffOk":"取消解锁","set.unlockDoneTip":"已解锁全部100关","set.unlockOffTip":"已取消全部解锁","set.landscape":"锁定横屏","set.landscapeSub":"全屏并锁定为横屏方向","set.swap":"左右对调方向盘和踏板","set.swapSub":"方向盘放右侧，踏板放左侧","set.guide":"预计轨迹引导线","set.guideSub":"选择显示前方、后方或前后方的预计轨迹","set.guideAria":"选择预计轨迹引导线方向","set.guideOff":"关闭","set.guideRear":"仅后方","set.guideFront":"仅前方","set.guideBoth":"前后方","set.mirrors":"车内后视镜·侧后视镜","set.mirrorsSub":"用小画面显示车后及左右后方","set.surround":"第一视角环视","set.surroundSub":"第一视角下用小显示器显示车身周围360°","set.sound":"接近警告音","set.soundSub":"靠近障碍物时发出提示音","set.autoCenter":"方向盘自动回正","set.autoCenterSub":"车辆滚动时松开手，方向盘会慢慢回到中间","set.resetAll":"清除当前档案的记录和设置","set.resetConfirm":"将清除{slot}的关卡通关记录、星级、最佳成绩、累计统计、档案和设置。其他档案的记录会保留。无法恢复。","set.resetTip":"已清除{slot}的记录和设置","game.pauseBack":"暂停并返回","game.guideBtn":"引导","game.orbitReset":"重置视角","game.orbitResetAria":"将视角重置到车辆后方的默认方向","game.camLabel":"视角","game.camFollow":"跟随","game.camTop":"俯视","game.camCockpit":"第一视角驾驶座","game.camTitle":"视角：{cur}（点击切换到{next}）","game.camAria":"切换视角：当前{cur}","game.camAriaShort":"切换视角","game.camToast.follow":"跟随视角","game.camToast.top":"俯视视角","game.camToast.cockpit":"第一视角","game.svmOffAria":"关闭环视","game.svmOnAria":"打开环视","game.svmOffTitle":"关闭环视","game.svmOnTitle":"打开环视","game.svmToastOn":"环视 ON","game.svmToastOff":"环视 OFF","game.gearGroup":"选择挡位","game.gearP":"P挡","game.gearR":"R挡","game.gearN":"N挡","game.gearD":"D挡","game.gearSlider":"挡位滑杆","game.sensor":"接近传感器","game.steer0":"方向盘 0°","game.steerL":"方向盘左 {d}°","game.steerR":"方向盘右 {d}°","game.front0":"前轮 0°","game.frontL":"前轮左 {d}°","game.frontR":"前轮右 {d}°","game.brake":"刹车","game.accel":"油门","game.bannerParked":"位置已停好！请挂P挡","game.bannerAngle":"请把角度对准车位","game.bannerDeeper":"请再往里一点","game.contact1":"咚！碰到了——慢一点再来！","game.contact2":"又碰了！小心点","game.rearLabel":"R 后方","game.starsAria":"星级：{n}/3","game.clearBadge":"任务完成！","game.clearTitle":"停车成功！","game.clearTitleLast":"全部关卡通关！","game.critClean":"无接触","game.critTime":"时间 {t}（标准{p}秒）","game.critAlign":"对齐 {n}%","game.myTime":"我的成绩","game.bestTime":"最佳成绩 {t}","game.btnNext":"下一关 →","game.btnRetry":"再挑战","game.btnStages":"关卡列表","game.freeClearBadge":"停车成功！","game.freeClearTitle":"手感不错！","game.freeTime":"用时","game.freeSub":"接触{c}次 · 对齐 {p}%","game.btnFreeAgain":"再来一次","game.btnFreeSetup":"更换类型","game.btnMenu":"返回主菜单","game.failBadge":"咚！","game.failTitle":"发生碰撞！","game.failText":"车辆碰到了障碍物。慢慢来，参考后视镜和传感器再试一次。","game.pauseTitle":"暂停","game.pauseStage":"第{n}关 · {name}","game.btnResume":"继续","game.landscapeOff":"取消锁定横屏","game.btnRestart":"从头开始","game.landscapeOnToast":"已锁定为横屏","game.landscapeOffToast":"已取消锁定横屏","game.landscapeFallback":"在此设备上横握手机即可自动切换为横屏","game.tipPrevLocked":"先通关上一关即可解锁","unit.sec":"秒","game.hudStage":"第{n}关","game.missionFront":"前向停车","game.missionFrontSub":"前进驶入","game.missionRear":"倒车入库","game.missionRearSub":"倒车驶入","game.missionParallel":"侧方停车","game.missionParallelSub":"倒车入位","set.svmScale":"环视大小","set.svmScaleSub":"缩小或放大，避免与操作区重叠","svm.header":"360° 环视","set.svmPos":"环视位置","set.svmPosSub":"自动摆放 · 第一视角导航位 · 拖动标题栏自由移动","set.svmPosAuto":"自动","set.svmPosNav":"导航位置","set.svmPosCustom":"自由拖动","set.svmPosReset":"重置位置","set.svmPosResetTip":"已重置环视位置","game.svmDragTitle":"拖动标题栏移动环视","game.wheelCenter":"方向盘回正！","hero.dragHint":"↔ 360° 拖动旋转查看","hero.showroomAria":"3D 车辆 360° 预览 — 拖动旋转","game.settingsAria":"打开设置","game.svmResizeAria":"调整环视大小","set.formulaTip":"新手停车公式提示","set.formulaTipSub":"在游戏中显示与场景匹配的停车公式","formula.tipTitle":"停车公式","formula.pill":"公式","formula.bubble":"提示","formula.openTip":"打开停车公式提示","formula.collapse":"收起","formula.expand":"展开","formula.off":"关闭","set.resTitle":"画面分辨率","set.resSub":"越高越清晰，调低运行更流畅","set.resAria":"选择画面分辨率","set.resLow":"低 0.75x","set.resNormal":"标准 1.0x","set.resHigh":"高 1.5x","set.resUltra":"最高 DPR","set.fovTitle":"镜头视野(缩放)","set.fovSub":"数值越高越近、越低视野越宽 · 游戏中也可双指缩放","set.fovAria":"调整镜头缩放","set.fovNear":"近","set.fovNormal":"标准","set.fovWide":"宽","game.fovToast":"镜头缩放 {pct}%","set.wheelTitle":"方向盘大小","set.wheelSub":"可缩小或放大方向盘，调到顺手的大小 · 游戏中也会立即应用","set.wheelAria":"调整方向盘大小","slot.front":"车头\n朝前","slot.rear":"倒车\n入库","slot.parallel":"侧方\n停车","set.gearTitle":"挡位面板大小","set.gearSub":"缩小或放大挡位面板，调到手感合适 · 游戏中也会即时生效","set.gearAria":"调整挡位面板大小","set.gearPos":"挡位面板位置","set.gearPosSub":"拖动速度显示区，把面板移到想要的位置","set.gearPosReset":"重置位置","set.gearPosResetTip":"已重置挡位面板位置","game.gearDragTitle":"拖动速度显示区以移动挡位面板","slot.nose":"车头","game.missionParallelSubR":"倒车入位 · 车头 →","game.missionParallelSubL":"倒车入位 · 车头 ←"}};
+var STAGE_L10N = {"en":{"1":["First start","Shift to <b>D</b>, release the brake and the car creeps forward slowly. Stop in the yellow bay and hit <b>P</b>!"],"2":["Reverse feel","Use <b>R</b> and back in slowly into the yellow bay, then hit <b>P</b>!"],"3":["Reverse-in, empty bay","No cars beside it. Back into the yellow bay and hit <b>P</b>!"],"4":["Reverse-in between cars","Back in between the two parked cars. Match the angle and take it slow!"],"5":["Tight reverse-in","The space got a little tighter. Pull close to the side line and try backing in."],"6":["Very tight reverse-in","A very narrow space. Line up straight and slide in at once."],"7":["Nose-in parking","This time drive in forward. Line up the front in the yellow bay and hit <b>P</b>!"],"8":["Tight nose-in","Nose into a narrow bay! Match your entry angle carefully."],"9":["Parallel parking basics","Line up beside a parked car and reverse at <b>45°</b>. Counter-steer to line up the front."],"10":["Roadside parallel","Real roadside width. Stop ahead of the car beside you and back in slowly."],"11":["Tight parallel","The gap front and back is very tight. Back and forth a few times to ease in."],"12":["Angled parking 60°","Angled bays are entered forward. Glide in along the angle of the bay!"],"13":["Angled parking 45°","A steeper 45° bay. Take it slow so you don't hit the car beside you!"],"14":["T-course","Back into the bay at the end of the T alley! The alley is narrow, so move slowly."],"15":["Narrow alley parking","Pass between cars in a narrow alley and park in the end bay! Watch the sensors and move slowly."],"16":["Open outdoor lot","A wide space. Back in slowly between the parked cars and hit <b>P</b>!"],"17":["Double-row lot","A big lot packed with cars above and below. Reverse into the middle space on the top row!"],"18":["Reverse-in · inner bay","The fourth space in from six. Line up straight and back in slowly!"],"19":["Reverse-in · start right","Start on the right heading left. Back neatly into the second space!"],"20":["Nose-in · wide bay","Drive in forward this time! Line up in the roomy bay and hit <b>P</b>."],"21":["Nose-in · six spaces","Drive forward into the fourth of six bays. Watch your entry angle."],"22":["Nose-in · tight bay","The bay got narrower. Drive in slowly without touching the car beside you!"],"23":["Reverse-in · between columns","Back in between the column and the car beside it. Aim for the middle bay."],"24":["Nose-in · by the booth","Drive past the ticket booth column into the middle bay."],"25":["Double-row · nose-in","Drive forward into the second space on the top row of the big double lot!"],"26":["Between opposite cars","Cars fill the other side too. Reverse into the middle bay between them!"],"27":["Around the island","Go around the middle island and reverse into the center bay! Take the long way slowly."],"28":["Double-row · reverse-in","Pass through the narrow lane between rows and reverse into the top middle bay!"],"29":["Reverse-in · 8-bay row","The fifth of eight spaces. Leave enough room and back in."],"30":["Mixed · nose and reverse","Drive forward between cars on the lower row! The top right is another area."],"31":["Parallel · roomy space","A generous space. Line up beside the car and reverse in at <b>45°</b>."],"32":["Parallel · from the right","Start on the right heading left! Stop beside the left car and back in."],"33":["Roadside parallel · facing cars",null],"34":["Parallel · tight gap","The gap front and back is very tight. Back and forth a few times to ease in."],"35":["Angled · 60° wide","Angled bays are entered forward. Line up the angle in this wide bay and glide in!"],"36":["Angled · 60° between cars","An angled bay between two cars. Match the bay angle and enter slowly!"],"37":["Angled · 45°","A slanted 45° bay. Slow and steady so you don't hit the car beside you!"],"38":["Angled · 45° tight","The 45° bay got tighter. Turn the front wheels early to match the angle."],"39":["Angled · reverse entry","In this angled bay the car faces the road. Back in and hit <b>P</b>!"],"40":["Roadside · long row","A roadside lined with cars. Parallel park in the gap between them!"],"41":["Parallel · approach from behind","Start on the right and stop beside the car ahead. Watch the mirrors and back in slowly!"],"42":["Angled · 45° between cars","A tight 45° bay with cars packed on both sides. Slow and in one go!"],"43":["Angled · reverse 45°","A 45° reverse-entry bay. Back in so the car faces the road!"],"44":["Parallel · narrow road",null],"45":["Street & angled lot","Pass the road beside the upper angled lot and parallel park in the roadside bay below!"],"46":["Underground lot basics","An underground lot. Reverse into the middle bay between the column and the car beside you!"],"47":["Underground · two column pairs","Dodge the entrance columns and the middle column to reverse into the tight bay!"],"48":["Underground · tight nose-in","An underground nose-in bay. Pass between the columns and drive forward!"],"49":["Underground · two column rows","Columns stand along both the top and bottom rows. Reverse into the middle bay!"],"50":["Underground · beside wall","There's a wall on the right. Avoid it and reverse into the middle bay!"],"51":["Underground · lane between walls","Take the middle lane between the walls and drive forward into the center bay!"],"52":["Underground · two-row nose-in","The lower row is nose-in. Reverse into the top middle bay!"],"53":["Underground · beside empty bay","There's an empty bay below. Reverse into the middle bay between the narrow columns!"],"54":["Underground · long double row","A long underground lot. Pass between the middle columns and reverse in!"],"55":["Underground · center block","Go around the big center block to the right and reverse into the far-right bay!"],"56":["Underground · left of block","Start at the bottom right and drive forward into the far-left bay beside the block!"],"57":["Underground · long block","Go around the lane below the long block and reverse into the top middle bay!"],"58":["Underground · entry lane","Follow the lower entry lane to the right, then swing up and reverse in!"],"59":["Underground · opposite entry","From the bottom-right lane go left and drive forward into the top bay!"],"60":["Underground · long center wall","Go around the long center wall and reverse into the top middle bay!"],"61":["Underground · short center wall","Pass beside the short center wall and reverse into the top middle bay!"],"62":["Underground · entrance columns","Columns stand on both sides of the bay entrance. Line up straight and back in slowly!"],"63":["Underground · column maze","Pass between two pairs of columns and drive forward into the middle bay!"],"64":["Underground · column gate","Pass through the open gap in the middle column row and reverse into the middle bay!"],"65":["Underground · tight double row","Both rows are tight. Pass between the center columns and reverse in!"],"66":["T-course · wide alley","Back into the bay at the end of the alley! It's wide and easy."],"67":["T-course · narrow alley","The alley got narrower. Back slowly to the end bay!"],"68":["T-course · start right","Start from the right. Back into the bay at the end of the alley."],"69":["T-course · narrow bay","The bay entrance got tighter. Match the angle so you don't touch the wall."],"70":["T-course · cars in alley","Pass between the cars parked on both sides of the alley and back into the bay!"],"71":["Alley parking · basic","Pass between cars in the narrow alley and park in the end bay! Watch the sensors and go slow."],"72":["Alley parking · between two cars","The cars are staggered. Zigzag past them to the end bay!"],"73":["Alley parking · left end","Start from the right and go to the far-left bay! Pass between the cars slowly."],"74":["U-turn · dead end","Go to the end of the dead-end road, turn around and park in the lower bay! The car faces left."],"75":["U-turn · tight turn","You must turn around in a 7m wide alley. Back and forth a few times is fine."],"76":["U-turn · cars both sides","A dead end lined with cars on both sides. Take the middle lane in and turn around."],"77":["L-course · corner","Follow the lower lane right, turn up and reverse into the far end bay!"],"78":["L-course · tight corner","An L-course with narrow lanes. You must turn the corner in one go."],"79":["U-turn · narrow alley","Pass between cars along the alley, turn around at the dead end and park in the lower bay!"],"80":["T-turn · between parked cars","Cars stand on both sides of the alley. Pass between them and back into the bay!"],"81":["T-turn · narrow alley end","Both the alley and the bay are narrow. Pass between the cars and back in slowly!"],"82":["Alley parking · tight end bay","An alley with five parked cars. Take it carefully to the tight end bay!"],"83":["U-turn · tight bay","Turn around in a 7m alley and park in the tight bay. Back and forth a few times is fine."],"84":["Mixed · alley into T-turn","From the lower lane find the narrow alley going up and drive forward into the end bay!"],"85":["Mixed · long narrow alley","A long alley with five cars. Go slowly to the end bay."],"86":["Master · tight reverse-in","Bay width 2.3m, with columns too. Especially in an SUV, back in straight and slow!"],"87":["Master · tight nose-in","Drive forward into a narrow bay! Match your entry angle precisely."],"88":["Master · narrowest parallel","Master parallel parking! The front-back room is snug — set the angle slowly."],"89":["Master · narrowest angled 45°","A 45° bay only 2.3m wide! Turn the front wheels early and enter in one go."],"90":["Master · column maze","Columns crowd both rows. Reverse into the middle bay!"],"91":["Master · narrowest T-turn","Bay width 4.1m and a narrow alley. Back in precisely without touching the wall!"],"92":["Master · narrowest alley","An ultra-narrow alley made by five cars. Slowly to the last bay."],"93":["Master · narrowest U-turn","Pass a 4.7m lane, turn around at the wide turning area and park in the tight bay."],"94":["Master · narrowest angled reverse","A narrow reverse-entry 60° bay! Line up so the car faces the road."],"95":["Master · tight double row","Both rows are 2.4m wide with columns! Reverse into the middle bay."],"96":["Master · parallel from behind","Start on the right and try the tight parallel bay! Back in slowly beside the car ahead."],"97":["Master · block maze","Go around the center block and reverse into the far-right bay! Master the underground maze."],"98":["Master · column gate","Pass the gate of five columns and reverse into the middle bay! Find the open gap."],"99":["Master · T-turn column alley","Avoid the two columns in the alley and back into the bay! The final gate."],"100":["Master · final underground lot","Stage 100 final test! Pass between the top/bottom columns and the center columns and reverse in precisely!"]},"ja":{"1":["まずは発進","<b>D</b>に入れてブレーキを離すと、クリープでゆっくり進みます。黄色いマスに停めて<b>P</b>！"],"2":["後進の感覚","<b>R</b>でゆっくり後進して黄色いマスに入り、<b>P</b>！"],"3":["空きマスに後ろ向き駐車","隣のマスに車はありません。後進で黄色いマスに合わせて入れ、<b>P</b>！"],"4":["車の間に後ろ向き駐車","両隣の車の間へ後進で入ります。角度を合わせてゆっくり！"],"5":["狭い後ろ向き駐車","マスが少し狭くなりました。隣のラインにぴったり寄せて後進してみましょう。"],"6":["とても狭い後ろ向き駐車","とても狭いマスです。まっすぐ横並びになって、一気に入れましょう。"],"7":["前向き駐車","今度は前から入ります。黄色いマスに前を合わせて<b>P</b>！"],"8":["狭い前向き駐車","狭いマスへ前から進入！進入角度をよく合わせましょう。"],"9":["並列駐車入門","隣の車と横並びになったら<b>45°</b>で後進！ハンドルを反対に切って前を合わせます。"],"10":["道路沿いの並列駐車","実際の路肩の幅です。隣の車の前で止まってからゆっくり後進します。"],"11":["狭い並列駐車","前後の間隔がとても狭いです。何度か行き来して少しずつ合わせてもOK。"],"12":["斜め駐車 60°","斜めのマスは前から入ります。マスの角度に合わせてスムーズに！"],"13":["斜め駐車 45°","もっと傾いた45°のマスです。隣の車にぶつからないようゆっくり！"],"14":["T字コース","T字路地の奥のマスまで後進で！路地が狭いのでゆっくり動きましょう。"],"15":["狭い路地の駐車","狭い路地の車の間を通って一番奥のマスへ！センサーを見ながらゆっくり。"],"16":["広い屋外駐車場","広いマスです。隣の車の間へゆっくり後進して<b>P</b>！"],"17":["二列駐車場","上下どちらにも車がびっしりの大型駐車場です。上の中央のマスに後ろ向き駐車！"],"18":["後ろ向き駐車・奥のマス","6マスのうち奥から4番目のマスです。まっすぐ合わせてゆっくり後進！"],"19":["後ろ向き駐車・右から発進","右から左へ向かって発進します。2番目のマスへ後進でスッと！"],"20":["前向き駐車・広いマス","今度は前から進入！余裕のあるマスに前を合わせて<b>P</b>。"],"21":["前向き駐車・6マス","6マス並びの4番目へ前から進入します。進入角度を確認しましょう。"],"22":["前向き駐車・狭いマス","マスの幅が狭くなりました。隣の車に当たらないようゆっくり進入！"],"23":["後ろ向き駐車・柱の間","柱と隣の車の間へ後進で入ります。中央のマスを狙いましょう。"],"24":["前向き駐車・料金所の横","料金所の柱を越えて中央のマスへ前から進入します。"],"25":["二列駐車場・前向き","二列の大型駐車場、上の2番目のマスへ前から進入！"],"26":["向かい側の車の間","向かい側にも車がいっぱいです。両側の車の間、中央のマスへ後ろ向き駐車！"],"27":["駐車場の島を避ける","中央の安全島を回って中央のマスへ後進！遠回りをゆっくり。"],"28":["二列駐車場・後ろ向き","上下の車の間の狭い通路を通り、上の中央のマスへ後ろ向き駐車！"],"29":["後ろ向き駐車・8マス大型","8マス並びの5番目です。十分な距離を取って後進しましょう。"],"30":["複合・後ろ向きと前向き","下の列の車の間へ前から進入！上の右側は別のエリアです。"],"31":["並列駐車・余裕のマス","余裕のあるマスです。隣の車と横並びになり<b>45°</b>で後進。"],"32":["並列駐車・右から","右から左へ向かって発進！左の車の横に止めて後進で入ります。"],"33":["道路沿い並列・向かい合う車",null],"34":["並列駐車・狭い前後","前後の車の間隔がとても狭いです。何度か行き来して少しずつ合わせてもOK。"],"35":["斜め駐車・60°広め","斜めのマスは前から入ります。広いマスに角度を合わせてスムーズに！"],"36":["斜め駐車・60°車の間","両隣の車の間の斜めマスです。マスの角度に合わせてゆっくり進入！"],"37":["斜め駐車・45°","傾いた45°のマスです。隣の車にぶつからないようゆっくり！"],"38":["斜め駐車・45°狭め","45°のマスが狭くなりました。前輪を早めに切って角度を合わせます。"],"39":["斜め駐車・後進進入","この斜めマスは車が道路の方を向いています。後進で入れて<b>P</b>！"],"40":["道路沿い駐車・長い車列","車が長く連なる道路沿いです。前後の車の間の1マスに並列駐車！"],"41":["並列駐車・後ろから接近","右から発進して前の車の横に止まります。ミラーを見ながらゆっくり後進！"],"42":["斜め駐車・45°車の間","45°の狭いマスに両隣とも車がびっしり。ゆっくり一発で！"],"43":["斜め駐車・後進45°","45°の後進進入マスです。車が道路の方を向くように後進で！"],"44":["並列駐車・狭い道路",null],"45":["通りと斜め駐車場","上の斜め駐車場の横の道を通り、下の道路沿いのマスに並列駐車！"],"46":["地下駐車場入門","地下駐車場です。柱と隣の車の間の中央のマスへ後ろ向き駐車！"],"47":["地下駐車場・柱2対","入口の柱と中央の柱を避けて狭いマスへ後ろ向き駐車！"],"48":["地下駐車場・狭いマス前向き","地下の前向き駐車マスです。柱の間を通って前から進入！"],"49":["地下駐車場・二列の柱","上下の列どちらにも柱が立っています。中央のマスへ後ろ向き駐車！"],"50":["地下駐車場・壁際のマス","右側に壁があります。壁を避けて中央のマスへ後ろ向き駐車！"],"51":["地下駐車場・壁の間の通路","両側の壁の間の中央通路から出て、中央のマスへ前から進入！"],"52":["地下駐車場・二列前向き","下の列は前から入るマスです。上の中央のマスへ後ろ向き駐車！"],"53":["地下駐車場・空きマスの横","下に空きマスがあります。狭い柱の間の中央のマスへ後ろ向き駐車！"],"54":["地下駐車場・長い二列","長い地下駐車場です。中央の柱の間を通って後ろ向き駐車！"],"55":["地下駐車場・中央ブロック","中央の大きなブロックを右に回り込み、右端のマスへ後ろ向き駐車！"],"56":["地下駐車場・ブロック左側","右下から発進し、ブロック左端のマスへ前から進入！"],"57":["地下駐車場・長いブロック","長いブロックの下の通路を回って上の中央のマスへ後ろ向き駐車！"],"58":["地下駐車場・進入通路","下の進入通路に沿って右へ出てから上へ回り、後ろ向き駐車！"],"59":["地下駐車場・逆方向進入","右下の通路から左へ出て、上のマスへ前から進入！"],"60":["地下駐車場・長い中央壁","中央の長い壁を回って上の中央のマスへ後ろ向き駐車！"],"61":["地下駐車場・短い中央壁","短い中央の壁の横を通って上の中央のマスへ後ろ向き駐車！"],"62":["地下駐車場・入口の柱","マスの入口両脇に柱があります。正面を合わせてゆっくり後進！"],"63":["地下駐車場・柱の迷路","2組の柱の間を通って中央のマスへ前から進入！"],"64":["地下駐車場・柱の関門","中央の柱列の開いた隙間を通り、中央のマスへ後ろ向き駐車！"],"65":["地下駐車場・狭い二列","上下とも狭いマスです。中央の柱の間を通って後ろ向き駐車！"],"66":["T字コース・広い路地","路地の奥のベイまで後進で！路地が広くて余裕があります。"],"67":["T字コース・狭い路地","路地が狭くなりました。ゆっくり奥のマスまで後進！"],"68":["T字コース・右から発進","右から発進します。路地の奥のベイへ後進で入ります。"],"69":["T字コース・狭いベイ","ベイの入口が狭くなりました。壁に当たらないよう角度を合わせます。"],"70":["T字コース・車のある路地","路地の両側に止まった車の間を通ってベイまで後進！"],"71":["路地駐車・基本","狭い路地の車の間を通って奥のマスへ！センサーを見てゆっくり。"],"72":["路地駐車・2台の間","車が互い違いに止まっています。ジグザグに避けて奥のマスまで！"],"73":["路地駐車・左端","右から発進して左端のマスまで！車の間を通ってゆっくり。"],"74":["Uターン・行き止まり","行き止まりの奥まで行き、Uターンして下のマスへ駐車！車は左向きです。"],"75":["Uターン・狭い転回","幅7mの路地でUターンします。前後に何度か動かしてもOK。"],"76":["Uターン・両側駐車","両側に車が並ぶ行き止まりです。中央の通路から入ってUターン。"],"77":["L字コース・角","下の通路を右へ進み、上に曲がって一番奥のマスへ後ろ向き駐車！"],"78":["L字コース・狭い転回","通路の狭いL字コースです。角を一発で曲がる必要があります。"],"79":["Uターン・狭い路地","車の間の路地を通って行き止まりの奥でUターンし、下のマスへ駐車！"],"80":["T字・駐車車両の間","路地の両側に車が止まっています。間を通ってベイまで後進！"],"81":["T字・狭い路地の奥","路地もベイも狭いです。車の間を通ってゆっくり後進！"],"82":["路地駐車・狭い奥のマス","車が5台も並ぶ路地です。狭い奥のマスまで慎重に！"],"83":["Uターン・狭いマス","幅7mの路地でUターンして狭いマスへ駐車。前後に何度か動かしてもOK。"],"84":["複合・路地からT字へ","下の通路から上へ伸びる狭い路地を見つけ、路地奥のベイへ前から進入！"],"85":["複合・長い狭い路地","車が5台ある長い路地です。奥のマスまでゆっくり進みます。"],"86":["マスター・狭い後ろ向き","マス幅2.3m、柱もあります。SUVはとくに正面を合わせてゆっくり後進！"],"87":["マスター・狭い前向き","狭いマスへ前から進入！進入角度を正確に合わせます。"],"88":["マスター・並列最狭","マスター並列駐車！前後の余裕は控えめなので、ゆっくり角度を合わせます。"],"89":["マスター・斜め45°最狭","45°の幅2.3mのマス！前輪を早めに切って一気に進入。"],"90":["マスター・柱の迷路","上下の列とも柱がびっしり。中央のマスへ後ろ向き駐車！"],"91":["マスター・T字最狭","ベイ幅4.1m、路地も狭いです。壁に当たらないよう正確に後進！"],"92":["マスター・路地最狭","車5台が作る超狭い路地です。最後のマスまでゆっくり。"],"93":["マスター・Uターン最狭","幅4.7mの通路を通り、広い転回所でUターンして狭いマスへ駐車。"],"94":["マスター・斜め後進最狭","後進進入60°の狭いマス！車が道路の方を向くよう角度を合わせます。"],"95":["マスター・狭い二列","上下とも2.4mの狭いマスに柱もあり！中央のマスへ後ろ向き駐車。"],"96":["マスター・並列後ろから接近","右から発進して狭い並列マスに挑戦！前の車の横からゆっくり後進。"],"97":["マスター・ブロック迷路","中央のブロックを回り、右端のマスへ後ろ向き駐車！地下迷路を攻略。"],"98":["マスター・柱の関門","5本の柱の関門を抜けて中央のマスへ後ろ向き駐車！開いた隙間を探そう。"],"99":["マスター・T字柱の路地","路地内の2本の柱を避けてベイまで後進！最後の関門です。"],"100":["マスター・最終地下駐車場","ステージ100の最終試験！上下の柱と中央の柱の間を通り、正確に後ろ向き駐車！"]},"zh":{"1":["起步","挂入<b>D</b>挡松开刹车，车辆会慢慢蠕行前进。停进黄色车位后挂<b>P</b>！"],"2":["倒车手感","挂<b>R</b>挡慢慢倒车进入黄色车位后挂<b>P</b>！"],"3":["空位倒车入库","旁边车位没有车。倒车对准黄色车位停好，挂<b>P</b>！"],"4":["车间倒车入库","从两侧车辆之间倒车入库，对准角度慢慢来！"],"5":["窄位倒车入库","车位变窄了。贴近旁边车道停下再倒车试试。"],"6":["超窄倒车入库","车位非常窄。直线并排停好后一次倒入。"],"7":["正向入库","这次车头朝前驶入。对准黄色车位停好挂<b>P</b>！"],"8":["窄位正向入库","驶入狭窄车位！要把握好驶入角度。"],"9":["侧方停车入门","与旁车并排后以<b>45°</b>倒车！反打方向盘对准车头。"],"10":["路边侧方停车","真实的道路宽度。在旁车前方停下后慢慢倒车进入。"],"11":["窄位侧方停车","前后间距很小。可以多次前后挪动一点点调整。"],"12":["斜列停车 60°","斜列车位车头朝前驶入。顺着车位角度平稳进入！"],"13":["斜列停车 45°","更倾斜的45°车位。慢慢来，别碰到旁边车辆！"],"14":["T字路线","倒车进入T字胡同尽头的车位！胡同很窄，慢慢移动。"],"15":["窄胡同停车","穿过狭窄胡同里的车辆，停进最里面的车位！看着传感器慢慢开。"],"16":["宽敞露天停车场","车位很宽。从旁边车辆之间慢慢倒入，挂<b>P</b>！"],"17":["双排停车场","上下两排都停满车的大停车场。倒车进入上排中间车位！"],"18":["倒车入库 · 靠里车位","六个车位中靠里的第四个。直线对准后慢慢倒入！"],"19":["倒车入库 · 右侧出发","从右侧向左侧出发。倒车进入第二个车位！"],"20":["正向入库 · 宽车位","这次车头朝前进入！在宽敞车位里对准方向挂<b>P</b>。"],"21":["正向入库 · 六连车位","驶入六连车位的第四个。注意驶入角度。"],"22":["正向入库 · 窄车位","车位变窄了。慢慢驶入，别碰到旁边的车！"],"23":["倒车入库 · 立柱之间","从立柱和旁车之间倒入。瞄准中间车位。"],"24":["正向入库 · 收费亭旁","绕过收费亭立柱，车头朝前进入中间车位。"],"25":["双排停车场 · 正向","驶入双排大停车场上面第二格！"],"26":["对面车辆之间","对面也停满车。倒车进入两车之间的中间车位！"],"27":["绕开停车场安全岛","绕过中央安全岛，倒车进入中间车位！慢慢绕远路。"],"28":["双排停车场 · 倒车","穿过上下车辆之间的窄道，倒车进入上排中间车位！"],"29":["倒车入库 · 八连大车位","八连车位的第五个。留足距离倒车。"],"30":["综合 · 正向与倒车","车头朝前驶入下排车辆之间的车位！右上角是另一片区域。"],"31":["侧方停车 · 宽裕车位","车位很宽裕。与旁车并排后以<b>45°</b>倒入。"],"32":["侧方停车 · 从右侧","从右侧向左侧出发！停在左侧车辆旁倒车进入。"],"33":["路边侧方 · 对向车辆",null],"34":["侧方停车 · 前后狭窄","前后车距很小。可以多次前后挪动调整。"],"35":["斜列停车 · 60° 宽敞","斜列车位车头朝前进入。在宽敞车位里对准角度平稳驶入！"],"36":["斜列停车 · 60° 车之间","两侧车辆之间的斜列车位。顺着车位角度慢慢驶入！"],"37":["斜列停车 · 45°","倾斜的45°车位。慢慢来，别碰到旁边的车！"],"38":["斜列停车 · 45° 狭窄","45°车位变窄了。提前打方向对准角度。"],"39":["斜列停车 · 倒车进入","这个斜列车位车辆朝向道路。倒车进入后挂<b>P</b>！"],"40":["路边停车 · 长车队","路边排着长队车辆。在前车后车之间侧方停车！"],"41":["侧方停车 · 从后方接近","从右侧出发停在前面车辆旁。看着后视镜慢慢倒车！"],"42":["斜列停车 · 45° 车之间","45°窄车位两侧都停满车。慢慢一次停入！"],"43":["斜列停车 · 倒车 45°","45°倒车入库车位。倒车让车头朝向道路！"],"44":["侧方停车 · 窄路",null],"45":["街道与斜列停车场","经过上方斜列停车场旁的道路，在下方路边车位侧方停车！"],"46":["地下停车场入门","地下车库。倒车进入立柱和旁车之间的中间车位！"],"47":["地下停车场 · 两对立柱","避开入口立柱和中间立柱，倒车进入窄车位！"],"48":["地下停车场 · 窄位正向","地下车头朝前车位。穿过立柱之间驶入！"],"49":["地下停车场 · 两排立柱","上下两排都立着立柱。倒车进入中间车位！"],"50":["地下停车场 · 靠墙车位","右侧有墙。避开墙倒车进入中间车位！"],"51":["地下停车场 · 墙间通道","从两侧墙之间的中间通道驶出，车头朝前进入中间车位！"],"52":["地下停车场 · 两排正向","下排是正向车位。倒车进入上排中间车位！"],"53":["地下停车场 · 空位旁","下方有空车位。倒车进入窄立柱之间的中间车位！"],"54":["地下停车场 · 狭长双排","狭长的地下车库。穿过中间立柱倒车入库！"],"55":["地下停车场 · 中央立柱区","绕过中央大立柱区向右，倒车进入最右侧车位！"],"56":["地下停车场 · 立柱区左侧","从右下方出发，车头朝前驶入立柱区左侧尽头的车位！"],"57":["地下停车场 · 长立柱区","绕过狭长立柱区下方的通道，倒车进入上排中间车位！"],"58":["地下停车场 · 入口通道","沿下方入口通道向右出去后绕上去倒车入库！"],"59":["地下停车场 · 反向进入","从右下通道向左出去，车头朝前进入上排车位！"],"60":["地下停车场 · 长中央墙","绕过中央长墙，倒车进入上排中间车位！"],"61":["地下停车场 · 短中央墙","从短中央墙旁经过，倒车进入上排中间车位！"],"62":["地下停车场 · 入口立柱","车位入口两侧有立柱。正对车位慢慢倒车！"],"63":["地下停车场 · 立柱迷宫","穿过两对立柱之间，车头朝前进入中间车位！"],"64":["地下停车场 · 立柱关口","穿过中间立柱排的开口，倒车进入中间车位！"],"65":["地下停车场 · 狭窄双排","上下两排都很窄。穿过中央立柱之间倒车入库！"],"66":["T字路线 · 宽胡同","倒车进入胡同尽头的车位！胡同宽敞轻松。"],"67":["T字路线 · 窄胡同","胡同变窄了。慢慢倒到尽头的车位！"],"68":["T字路线 · 右侧出发","从右侧出发。倒车进入胡同尽头的车位。"],"69":["T字路线 · 窄车位","车位入口变窄了。对准角度别碰到墙。"],"70":["T字路线 · 有车的胡同","从胡同两侧停放的车辆之间通过，倒车进入车位！"],"71":["胡同停车 · 基础","穿过窄胡同里的车辆停进尽头车位！看着传感器慢慢开。"],"72":["胡同停车 · 两车之间","车辆交错停放。之字形绕过去到达尽头车位！"],"73":["胡同停车 · 最左端","从右侧出发到最左边车位！慢慢穿过车辆之间。"],"74":["掉头 · 死胡同","开到死胡同尽头，掉头后停进下方车位！车头朝左。"],"75":["掉头 · 窄处转弯","要在宽7米的胡同里掉头。可以前后多次调整。"],"76":["掉头 · 两侧停车","两侧停满车的死胡同。从中间通道进去掉头。"],"77":["L字路线 · 拐角","沿下方通道向右，再向上拐，倒车进入最里面车位！"],"78":["L字路线 · 窄处转弯","通道狭窄的L字路线。必须一次拐过弯角。"],"79":["掉头 · 窄胡同","穿过车辆间的胡同，在死胡同尽头掉头后停入下方车位！"],"80":["T字 · 停放车辆之间","胡同两侧都有车。从中间穿过后倒车进入车位！"],"81":["T字 · 窄胡同尽头","胡同和车位都窄。穿过车辆之间慢慢倒车！"],"82":["胡同停车 · 窄尽头车位","停着五辆车的胡同。小心驶向狭窄的尽头车位！"],"83":["掉头 · 窄车位","在宽7米的胡同里掉头后停进窄车位。可以前后多次调整。"],"84":["综合 · 胡同转T字","从下方通道找到向上的窄胡同，车头朝前进入尽头车位！"],"85":["综合 · 狭长窄胡同","有五辆车的狭长胡同。慢慢驶向尽头车位。"],"86":["大师 · 窄位倒车","车位宽2.3米，还有立柱。SUV更要正对车位慢慢倒车！"],"87":["大师 · 窄位正向","车头朝前驶入窄车位！要精确对准驶入角度。"],"88":["大师 · 极限侧方","大师侧方停车！前后余量较紧，慢慢对准角度。"],"89":["大师 · 斜列45°极限","45°车位宽仅2.3米！提前打方向一次驶入。"],"90":["大师 · 立柱迷宫","上下两排立柱密集。倒车进入中间车位！"],"91":["大师 · T字极限","车位宽4.1米，胡同也窄。精准倒车别碰墙！"],"92":["大师 · 胡同极限","五辆车夹出的超窄胡同。慢慢开到最后一个车位。"],"93":["大师 · 掉头极限","穿过宽4.7米的通道，在宽敞掉头区掉头后停进窄车位。"],"94":["大师 · 斜列倒车极限","倒车进入的60°窄车位！对准角度让车头朝向道路。"],"95":["大师 · 狭窄双排","上下两排都是2.4米窄位还有立柱！倒车进入中间车位。"],"96":["大师 · 侧方从后方接近","从右侧出发挑战窄侧方车位！在旁车旁慢慢倒车。"],"97":["大师 · 立柱区迷宫","绕过中央立柱区，倒车进入最右侧车位！攻克地下迷宫。"],"98":["大师 · 立柱关口","穿过五根立柱的关口，倒车进入中间车位！找到开口。"],"99":["大师 · T字立柱胡同","避开胡同里的两根立柱倒车进入车位！最后一道关卡。"],"100":["大师 · 最终地下停车场","第100关最终考试！穿过上下立柱和中央立柱之间，精准倒车入库！"]}};
 
 var LANGS = ['ko', 'en', 'ja', 'zh'];
 var THEMES = ['dark', 'light', 'system'];
@@ -4969,12 +4994,18 @@ function updateMissionBadge(){
   var type = missionTypeOf(G.stage);
   if(MISSION_KEYS[type] == null) type = 'front';
   var ks = MISSION_KEYS[type];
+  var mainKey = ks[0], subKey = ks[1];
+  if(type === 'parallel'){
+    /* 완료 시 차 머리 방향 = 슬롯 +x(s.h). +x면 오른쪽(→), −x면 왼쪽(←) */
+    var gh = (G.stage && G.stage.slot) ? G.stage.slot.h : 0;
+    subKey = (Math.cos(gh) >= 0) ? 'game.missionParallelSubR' : 'game.missionParallelSubL';
+  }
   var ico = document.getElementById('mbIco'), main = document.getElementById('mbMain'), sub = document.getElementById('mbSub');
   if(ico) ico.innerHTML = MISSION_ICONS[type] || MISSION_ICONS.front;
-  if(main) main.textContent = t(ks[0]);
-  if(sub) sub.textContent = t(ks[1]);
+  if(main) main.textContent = t(mainKey);
+  if(sub) sub.textContent = t(subKey);
   el.className = 'mission-badge m-' + type;
-  el.setAttribute('aria-label', t(ks[0]) + ' · ' + t(ks[1]));
+  el.setAttribute('aria-label', t(mainKey) + ' · ' + t(subKey));
   var hudR = ckRectOf('.hud');
   var compact = document.documentElement.classList.contains('pm-mq-maxh450');
   el.style.top = Math.round((hudR ? hudR.b : 52) + (compact ? 3 : 4)) + 'px';
@@ -5021,7 +5052,7 @@ function defaultNick(slot){ return t('profile.defaultNick', {n: slot || activeSl
 var FOV_MIN = 0.70, FOV_MAX = 1.40;
 /* 핸들 크기 배율 범위 — 설정 슬라이더(75~130%, 5% 단위). 하단 조작부 안전 영역 크기에도 쓰인다 */
 var WHEEL_SCALE_MIN = 0.75, WHEEL_SCALE_MAX = 1.30;
-function defaultSettings(){ return {swap:false, guide:'both', guideLast:'both', sound:true, autoCenter:true, mirrors:true, camMode:'follow', surroundView:true, svmScale:1, svmPosMode:'auto', svmPosLand:null, svmPosPort:null, landscape:false, unlockAll:false, theme:'dark', lang:'ko', formulaTip:true, resMode:'high', fovZoom:1, wheelScale:1}; }
+function defaultSettings(){ return {swap:false, guide:'both', guideLast:'both', sound:true, autoCenter:true, mirrors:true, camMode:'follow', surroundView:true, svmScale:1, svmPosMode:'auto', svmPosLand:null, svmPosPort:null, landscape:false, unlockAll:false, theme:'dark', lang:'ko', formulaTip:true, resMode:'high', fovZoom:1, wheelScale:1, gearScale:1, gearPosPort:null, gearPosLand:null}; }
 
 /* ───────────────────────── 저장 & 설정 ───────────────────────── */
 function normalizeSettings(o){
@@ -5036,8 +5067,9 @@ function normalizeSettings(o){
   s.formulaTip = s.formulaTip !== false;
   var sv = parseFloat(s.svmScale); if(!isFinite(sv) || sv < 0.75 || sv > 1.4) sv = 1; s.svmScale = sv;
   var ws = parseFloat(s.wheelScale); if(!isFinite(ws)) ws = 1; ws = clamp(ws, WHEEL_SCALE_MIN, WHEEL_SCALE_MAX); s.wheelScale = Math.round(ws * 20) / 20;
+  var gs = parseFloat(s.gearScale); if(!isFinite(gs)) gs = 1; gs = clamp(gs, 0.75, 1.30); s.gearScale = Math.round(gs * 20) / 20;
   if(['auto', 'nav', 'custom'].indexOf(s.svmPosMode) < 0) s.svmPosMode = 'auto';
-  ['svmPosLand', 'svmPosPort'].forEach(function(k){
+  ['svmPosLand', 'svmPosPort', 'gearPosPort', 'gearPosLand'].forEach(function(k){
     var p = s[k];
     if(p && typeof p === 'object' && isFinite(p.x) && isFinite(p.y)) s[k] = {x: clamp(Number(p.x), 0, 1), y: clamp(Number(p.y), 0, 1)};
     else s[k] = null;
@@ -5424,6 +5456,152 @@ if(wheelScaleEl){
     syncWheelScaleUI();
     if(G.active && !G.settingsReturn && typeof relayoutGameOverlays === 'function') relayoutGameOverlays();
   });
+}
+/* 기어 패널 크기 슬라이더 — 75~130% (5% 단위, 기본 100%) */
+var GEAR_SCALE_MIN = 0.75, GEAR_SCALE_MAX = 1.30;
+var gearScaleEl = document.getElementById('gearScale'), gearScaleValEl = document.getElementById('gearScaleVal');
+function gearScaleValue(){
+  var g = parseFloat(settings.gearScale);
+  if(!isFinite(g)) g = 1;
+  return clamp(g, GEAR_SCALE_MIN, GEAR_SCALE_MAX);
+}
+function applyGearScale(){
+  document.documentElement.style.setProperty('--gear-scale', String(gearScaleValue()));
+}
+/* 기어 패널 위치 — 세로/가로 각각 비율 좌표(0~1)로 저장해 회전해도 화면 안에 머문다.
+   저장값이 없으면 CSS 기본 자리(왼쪽 위, 좌우 바꾸기면 오른쪽 위)를 그대로 쓴다. */
+function gearPosFor(port){
+  var own = port ? settings.gearPosPort : settings.gearPosLand;
+  var other = port ? settings.gearPosLand : settings.gearPosPort;
+  if(own && typeof own === 'object' && isFinite(own.x) && isFinite(own.y)) return own;
+  if(other && typeof other === 'object' && isFinite(other.x) && isFinite(other.y)) return other;
+  return null;
+}
+function layoutGearPanel(){
+  var el = document.querySelector('.ctrl-panel');
+  if(!el) return;
+  applyGearScale();
+  var sz = logicalSize(), W = sz.w, H = sz.h;
+  var pos = gearPosFor(H >= W);
+  if(!pos){
+    el.classList.remove('gear-custom');
+    el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.transformOrigin = '';
+    return;
+  }
+  var w = el.offsetWidth, h = el.offsetHeight;
+  if(!(w > 0 && h > 0)) return;   /* 게임 화면이 숨겨진 동안에는 복귀할 때 다시 계산한다 */
+  var scale = gearScaleValue();
+  var sw = w * scale, sh = h * scale;
+  var sai = safeInsets(), bx = 4, by = 4;
+  var left = bx + clamp(pos.x, 0, 1) * Math.max(0, W - sw - bx*2);
+  var top = by + clamp(pos.y, 0, 1) * Math.max(0, H - sh - by*2);
+  left = clamp(left, sai.l + 4, Math.max(sai.l + 4, W - sai.r - 4 - sw));
+  top = clamp(top, sai.t + 4, Math.max(sai.t + 4, H - sai.b - 4 - sh));
+  el.classList.add('gear-custom');
+  el.style.right = 'auto';
+  el.style.transformOrigin = '0 0';
+  el.style.left = Math.round(left) + 'px';
+  el.style.top = Math.round(top) + 'px';
+}
+function storeGearPos(left, top){
+  var el = document.querySelector('.ctrl-panel');
+  if(!el) return;
+  var sz = logicalSize(), W = sz.w, H = sz.h;
+  var scale = gearScaleValue();
+  var sw = el.offsetWidth * scale, sh = el.offsetHeight * scale;
+  if(!(sw > 0 && sh > 0)) return;
+  var bx = 4, by = 4;
+  var fx = clamp((left - bx) / Math.max(1, W - sw - bx*2), 0, 1);
+  var fy = clamp((top - by) / Math.max(1, H - sh - by*2), 0, 1);
+  var p = {x: Math.round(fx * 1000) / 1000, y: Math.round(fy * 1000) / 1000};
+  if(H >= W) settings.gearPosPort = p; else settings.gearPosLand = p;
+}
+function syncGearScaleUI(){
+  var pct = Math.round(gearScaleValue() * 100);
+  if(gearScaleEl){
+    if(Number(gearScaleEl.value) !== pct) gearScaleEl.value = String(pct);
+    var f = (pct - GEAR_SCALE_MIN * 100) / ((GEAR_SCALE_MAX - GEAR_SCALE_MIN) * 100) * 100;
+    gearScaleEl.style.setProperty('--pct', f.toFixed(1) + '%');
+    gearScaleEl.setAttribute('aria-valuetext', pct + '%');
+  }
+  if(gearScaleValEl) gearScaleValEl.textContent = pct + '%';
+  applyGearScale();
+  layoutGearPanel();
+  if(typeof fitWheel === 'function') fitWheel();
+}
+if(gearScaleEl){
+  gearScaleEl.addEventListener('input', function(){
+    var pct = clamp(Math.round((parseFloat(gearScaleEl.value) || 100) / 5) * 5, GEAR_SCALE_MIN * 100, GEAR_SCALE_MAX * 100);
+    settings.gearScale = pct / 100;
+    saveSettings();
+    syncGearScaleUI();
+    if(G.active && !G.settingsReturn && typeof relayoutGameOverlays === 'function') relayoutGameOverlays();
+  });
+}
+/* 기어 패널 끌어 옮기기 — 속도 표시부(.speedo)를 잡고 끈다 (기어 슬라이더 조작과 겹치지 않음) */
+var gearPanelDrag = null, gearPanelSaveT = 0;
+function bindGearPanelDrag(){
+  var el = document.querySelector('.ctrl-panel');
+  var handle = el ? el.querySelector('.speedo') : null;
+  if(!el || !handle) return;
+  function clampPanel(left, top){
+    var sz = logicalSize(), W = sz.w, H = sz.h, sai = safeInsets();
+    var scale = gearScaleValue();
+    var sw = el.offsetWidth * scale, sh = el.offsetHeight * scale;
+    var minL = sai.l + 4, minT = sai.t + 4;
+    var maxL = Math.max(minL, W - sai.r - 4 - sw), maxT = Math.max(minT, H - sai.b - 4 - sh);
+    return {x: clamp(left, minL, maxL), y: clamp(top, minT, maxT)};
+  }
+  handle.addEventListener('pointerdown', function(e){
+    if(!G.active || G.settingsReturn) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(gearPanelDrag) return;
+    e.preventDefault();
+    var r = flRect(el.getBoundingClientRect()), p0 = flXY(e.clientX, e.clientY);
+    gearPanelDrag = {id:e.pointerId, x0:p0.x, y0:p0.y, left0:r.left, top0:r.top, moved:false};
+    try{ handle.setPointerCapture(e.pointerId); }catch(_e){}
+    handle.classList.add('dragging');
+  });
+  handle.addEventListener('pointermove', function(e){
+    if(!gearPanelDrag || e.pointerId !== gearPanelDrag.id) return;
+    e.preventDefault();
+    var p1 = flXY(e.clientX, e.clientY);
+    var dx = p1.x - gearPanelDrag.x0, dy = p1.y - gearPanelDrag.y0;
+    if(!gearPanelDrag.moved){
+      if(Math.abs(dx) + Math.abs(dy) < 5) return;
+      gearPanelDrag.moved = true;
+      el.classList.add('dragging');
+    }
+    var cl = clampPanel(gearPanelDrag.left0 + dx, gearPanelDrag.top0 + dy);
+    el.classList.add('gear-custom');
+    el.style.right = 'auto';
+    el.style.transformOrigin = '0 0';
+    el.style.left = Math.round(cl.x) + 'px';
+    el.style.top = Math.round(cl.y) + 'px';
+    storeGearPos(cl.x, cl.y);
+    var now = performance.now();
+    if(now - gearPanelSaveT > 140){ gearPanelSaveT = now; saveSettings(); }
+  });
+  function up(e){
+    if(!gearPanelDrag) return;
+    if(e && e.pointerId !== undefined && e.pointerId !== gearPanelDrag.id) return;
+    var moved = gearPanelDrag.moved;
+    gearPanelDrag = null;
+    handle.classList.remove('dragging');
+    el.classList.remove('dragging');
+    if(moved){
+      saveSettings();
+      layoutGearPanel();
+      if(typeof fitWheel === 'function') fitWheel();
+      if(typeof relayoutGameOverlays === 'function') relayoutGameOverlays();
+    }
+  }
+  handle.addEventListener('pointerup', up);
+  handle.addEventListener('pointercancel', up);
+  handle.addEventListener('lostpointercapture', up);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  handle.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 }
 function applyI18n(){
   document.documentElement.lang = (lang === 'zh') ? 'zh-CN' : (lang === 'ja' ? 'ja' : (lang === 'en' ? 'en' : 'ko'));
@@ -5842,7 +6020,7 @@ function angledRow(o){
 function parallelScene(o){
   var curbTop = o.curbTop;
   var slotY = curbTop - 0.12 - o.slotW/2;
-  var slot = {x:o.slotX, y:slotY, h:0, w:o.slotW, l:o.slotLen};
+  var slot = {x:o.slotX, y:slotY, h:o.slotH || 0, w:o.slotW, l:o.slotLen};
   var carY = curbTop - 0.25 - 0.91;
   var cars = [], marks = [];
   if(o.neighbors){
@@ -5944,7 +6122,7 @@ function buildStages(){
 
   // 9 ─ 평행 주차 입문
   W = 30; H = 19;
-  p = parallelScene({W:W, H:H, curbTop:16.8, slotX:17, slotLen:7.4, slotW:2.6, neighbors:true, gap:0.4, seed:9});
+  p = parallelScene({W:W, H:H, curbTop:16.8, slotX:17, slotLen:7.9, slotW:2.75, neighbors:true, gap:0.5, seed:9});
   S.push({ id:9, name:'평행 주차 입문', kind:'평행 주차', par:42, W:W, H:H, seed:9,
     hint:'옆 차와 나란히 선 뒤 <b>45°</b>로 후진! 핸들을 반대로 꺾어 앞부분을 맞춰요.',
     start:{x:5.2, y:11.6, h:0}, slot:p.slot, marks:p.marks, cars:p.cars,
@@ -5953,7 +6131,7 @@ function buildStages(){
 
   // 10 ─ 도로변 평행 주차
   W = 30; H = 19;
-  p = parallelScene({W:W, H:H, curbTop:16.8, slotX:17, slotLen:6.9, slotW:2.45, neighbors:true, gap:0.34, seed:10});
+  p = parallelScene({W:W, H:H, curbTop:16.8, slotX:17, slotLen:7.4, slotW:2.6, neighbors:true, gap:0.45, seed:10});
   S.push({ id:10, name:'도로변 평행 주차', kind:'평행 주차', par:46, W:W, H:H, seed:10,
     hint:'실제 도로변 폭이에요. 옆 차 앞에서 멈춘 뒤 천천히 후진해 들어가요.',
     start:{x:5.2, y:11.7, h:0}, slot:p.slot, marks:p.marks, cars:p.cars,
@@ -5962,7 +6140,7 @@ function buildStages(){
 
   // 11 ─ 좁은 평행 주차
   W = 30; H = 19;
-  p = parallelScene({W:W, H:H, curbTop:16.8, slotX:17, slotLen:6.35, slotW:2.35, neighbors:true, gap:0.28, seed:11});
+  p = parallelScene({W:W, H:H, curbTop:16.8, slotX:17, slotLen:6.95, slotW:2.5, neighbors:true, gap:0.4, seed:11});
   S.push({ id:11, name:'좁은 평행 주차', kind:'평행 주차', par:52, W:W, H:H, seed:11,
     hint:'앞뒤 간격이 아주 좁아요. 여러 번 앞뒤로 조금씩 맞춰도 좋아요.',
     start:{x:5.2, y:11.9, h:0}, slot:p.slot, marks:p.marks, cars:p.cars,
@@ -6089,7 +6267,8 @@ function buildExtraStages(){
   // 평행 주차 — 도로변, 앞뒤 차, 마주보는 차량 열
   function parallelStage(o){
     var W = o.W, H = o.H || 19, curbTop = o.curbTop || 16.8;
-    var p = parallelScene({W:W, H:H, curbTop:curbTop, slotX:o.slotX, slotLen:o.slotLen, slotW:o.slotW, neighbors:o.neighbors !== false, gap:o.gap, seed:o.seed||o.id});
+    var slotH = (o.start && Math.cos(o.start.h) < -0.5) ? Math.PI : 0;   /* 오른쪽에서 왼쪽을 향해 출발하면 완료 시 차 머리도 왼쪽(−x) */
+    var p = parallelScene({W:W, H:H, curbTop:curbTop, slotX:o.slotX, slotLen:o.slotLen, slotW:o.slotW, neighbors:o.neighbors !== false, gap:o.gap, seed:o.seed||o.id, slotH:slotH});
     var obstacles = [
       {x:W/2, y:curbTop + (H-curbTop)/2, w:W, h:H-curbTop, kind:'curb'},
       topCurb(W)
@@ -6211,17 +6390,17 @@ function buildExtraStages(){
   /* ══════════ 31~45 · 평행·사선 마스터 ══════════ */
   S.push(parallelStage({id:31, name:'평행 주차 · 여유 칸', kind:'평행 주차', par:40, W:30, H:19,
     hint:'칸이 넉넉해요. 옆 차와 나란히 선 뒤 <b>45°</b>로 후진해 들어가요.',
-    slotX:18.5, slotLen:7.6, slotW:2.7, gap:0.5, start:{x:5.2, y:11.6, h:0}}));
+    slotX:18.5, slotLen:8.0, slotW:2.8, gap:0.55, start:{x:5.2, y:11.6, h:0}}));
   S.push(parallelStage({id:32, name:'평행 주차 · 오른쪽에서', kind:'평행 주차', par:46, W:30, H:19,
     hint:'오른쪽에서 왼쪽을 향해 출발! 왼쪽 차 옆에 서서 후진으로 들어가요.',
-    slotX:12, slotLen:6.6, slotW:2.4, gap:0.35, start:{x:25.4, y:11.6, h:PI}}));
+    slotX:12, slotLen:7.15, slotW:2.55, gap:0.45, start:{x:25.4, y:11.6, h:PI}}));
   S.push(parallelStage({id:33, name:'도로변 평행 · 마주보는 차', kind:'평행 주차', par:46, W:32, H:18,
-    curbTop:15.4, slotX:20, slotLen:6.6, slotW:2.45, gap:0.3,
+    curbTop:15.4, slotX:20, slotLen:7.2, slotW:2.6, gap:0.45,
     curbCars:[[10.5,2.7,PI],[16.0,2.7,0],[21.5,2.7,PI],[27.0,2.7,0]],
     start:{x:4.6, y:10.8, h:0}, dashY:9.0}));
   S.push(parallelStage({id:34, name:'평행 주차 · 좁은 앞뒤', kind:'평행 주차', par:58, W:30, H:19,
     hint:'앞뒤 차 간격이 아주 좁아요. 여러 번 앞뒤로 조금씩 맞춰도 좋아요.',
-    slotX:17, slotLen:6.2, slotW:2.35, gap:0.26, start:{x:5.0, y:11.7, h:0}}));
+    slotX:17, slotLen:6.85, slotW:2.5, gap:0.38, start:{x:5.0, y:11.7, h:0}}));
   S.push(angledStage({id:35, name:'사선 주차 · 60° 넓게', kind:'사선 주차', par:40, W:28, H:20,
     hint:'사선 칸은 앞으로 들어가요. 넓은 칸에 각도를 맞춰 부드럽게!',
     angleDeg:-60, pitchW:3.0, x0:8.5, n:5, target:2, occupied:[0,1,3,4],
@@ -6244,12 +6423,12 @@ function buildExtraStages(){
     start:{x:4.2, y:14.8, h:0}}));
   S.push(parallelStage({id:40, name:'도로변 주차 · 긴 차 열', kind:'평행 주차', par:48, W:34, H:19,
     hint:'차가 길게 늘어선 도로변이에요. 앞뒤 차 사이 한 칸에 평행 주차!',
-    slotX:20, slotLen:6.4, slotW:2.4, gap:0.3,
+    slotX:20, slotLen:7.05, slotW:2.55, gap:0.42,
     curbCars:[[8.4,15.64,0],[31.2,15.64,PI],[9,2.7,PI],[15,2.7,0],[21,2.7,PI],[27,2.7,0]],
     start:{x:4.8, y:11.6, h:0}}));
   S.push(parallelStage({id:41, name:'평행 주차 · 뒤에서 접근', kind:'평행 주차', par:50, W:32, H:19,
     hint:'오른쪽에서 출발해 앞쪽 차 옆에 서요. 거울을 보며 천천히 후진!',
-    slotX:14, slotLen:6.2, slotW:2.35, gap:0.25, start:{x:26.5, y:11.7, h:PI}}));
+    slotX:14, slotLen:6.85, slotW:2.5, gap:0.38, start:{x:26.5, y:11.7, h:PI}}));
   S.push(angledStage({id:42, name:'사선 주차 · 45° 차 사이', kind:'사선 주차', par:52, W:30, H:20,
     hint:'45° 좁은 칸에 차가 양옆으로 빽빽해요. 천천히 한 번에!',
     angleDeg:-45, pitchW:2.35, x0:10.33, n:5, target:2, occupied:[0,1,3,4],
@@ -6259,10 +6438,10 @@ function buildExtraStages(){
     angleDeg:45, pitchW:2.7, x0:9.34, n:5, target:2, occupied:[0,1,3,4],
     start:{x:4.0, y:14.8, h:0}}));
   S.push(parallelStage({id:44, name:'평행 주차 · 좁은 도로', kind:'평행 주차', par:56, W:30, H:17,
-    curbTop:14.6, slotX:16, slotLen:6.0, slotW:2.3, gap:0.25, start:{x:5.0, y:10.6, h:0}, dashY:5.6}));
+    curbTop:14.6, slotX:16, slotLen:6.7, slotW:2.45, gap:0.38, start:{x:5.0, y:10.6, h:0}, dashY:5.6}));
   S.push((function(){
     var W = 32, H = 21, sd = 45;
-    var p = parallelScene({W:W, H:H, curbTop:19.0, slotX:18, slotLen:6.2, slotW:2.35, neighbors:true, gap:0.3, seed:sd});
+    var p = parallelScene({W:W, H:H, curbTop:19.0, slotX:18, slotLen:6.9, slotW:2.5, neighbors:true, gap:0.42, seed:sd});
     var ar = angledRow({wallY:1.7, angleDeg:-60, pitchW:2.8, L:5.6, x0:9.3, n:5, target:0, occupied:[0,1,2,3,4], seed:sd+1});
     return {id:45, name:'거리와 사선 주차장', kind:'복합 주차', par:55, W:W, H:H, seed:sd,
       hint:'위쪽 사선 주차장 옆 도로를 지나 아래 도로변 칸에 평행 주차!',
@@ -6546,8 +6725,8 @@ function buildExtraStages(){
     pillars:[[9.55,7.8],[16.45,7.8],[3.0,2.6],[23.0,2.6]],
     start:{x:4.8, y:14.8, h:0}, aisleDash:13.2}));
   S.push(parallelStage({id:88, name:'마스터 · 평행 최협', kind:'마스터', par:68, W:30, H:19,
-    hint:'앞뒤 18cm 간격의 최협 평행 주차! 한 번에 각도를 잡아요.',
-    slotX:17, slotLen:5.9, slotW:2.25, gap:0.22, start:{x:5.0, y:11.7, h:0}}));
+    hint:'마스터 평행 주차! 앞뒤 여유가 넉넉하진 않으니 천천히 각도를 맞춰요.',
+    slotX:17, slotLen:6.6, slotW:2.42, gap:0.34, start:{x:5.0, y:11.7, h:0}}));
   S.push(angledStage({id:89, name:'마스터 · 사선 45° 최협', kind:'마스터', par:56, W:28, H:20,
     hint:'45° 칸 폭 2.3m! 앞바퀴를 일찍 꺾어 한 번에 진입해요.',
     angleDeg:-45, pitchW:2.3, x0:9.48, n:5, target:2, occupied:[0,1,3,4],
@@ -6593,7 +6772,7 @@ function buildExtraStages(){
     start:{x:4.6, y:12.0, h:0}, aisleDash:12.0}));
   S.push(parallelStage({id:96, name:'마스터 · 평행 뒤에서 접근', kind:'마스터', par:68, W:30, H:19,
     hint:'오른쪽에서 출발해 좁은 평행 칸에 도전! 앞차 옆에서 천천히 후진해요.',
-    slotX:13, slotLen:6.2, slotW:2.3, gap:0.25, start:{x:25.4, y:11.7, h:PI}}));
+    slotX:13, slotLen:6.85, slotW:2.48, gap:0.38, start:{x:25.4, y:11.7, h:PI}}));
   S.push(perpLot({id:97, name:'마스터 · 블록 미로', kind:'마스터', par:60, W:30, H:24, grass:false,
     hint:'가운데 블록을 돌아 오른쪽 끝 칸에 후진 주차! 지하 미로를 공략해요.',
     top:{pitch:2.6, x0:9.8, n:5, facing:'out', occupied:[0,1,2,3], target:4},
@@ -6642,9 +6821,9 @@ function makeFreeStage(){
   }
   if(freeSel.type==='parallel'){
     W = 30; H = 19;
-    var slotLen = v.l + (freeSel.width==='wide' ? 2.5 : (freeSel.width==='normal' ? 1.9 : 1.35));
-    var slotW = v.w + (freeSel.width==='wide' ? 0.75 : (freeSel.width==='normal' ? 0.5 : 0.3));
-    p = parallelScene({W:W, H:H, curbTop:16.8, slotX:16, slotLen:slotLen, slotW:slotW, neighbors:carsOn, gap:0.4, seed:seed});
+    var slotLen = v.l + (freeSel.width==='wide' ? 2.9 : (freeSel.width==='normal' ? 2.4 : 1.95));
+    var slotW = v.w + (freeSel.width==='wide' ? 1.0 : (freeSel.width==='normal' ? 0.75 : 0.5));
+    p = parallelScene({W:W, H:H, curbTop:16.8, slotX:16, slotLen:slotLen, slotW:slotW, neighbors:carsOn, gap:0.45, seed:seed});
     return {id:0, name:'자유 연습', par:999, W:W, H:H, seed:seed, hint:'',
       start:{x:5.0, y:11.6, h:0}, slot:p.slot, marks:p.marks, cars:p.cars,
       obstacles:[{x:W/2, y:16.8+(H-16.8)/2, w:W, h:H-16.8, kind:'curb'}, topCurb(W)],
@@ -6972,7 +7151,7 @@ function renderFree(){
   $('#freeDesc').textContent = t('free.desc.' + freeSel.type);
   renderSwitches();
 }
-function renderSettings(){ renderSwitches(); syncUnlockUI(); syncSegUI(); syncSvmScaleUI(); syncSvmPosUI(); syncFovUI(); syncWheelScaleUI(); }
+function renderSettings(){ renderSwitches(); syncUnlockUI(); syncSegUI(); syncSvmScaleUI(); syncSvmPosUI(); syncFovUI(); syncGearScaleUI(); syncWheelScaleUI(); }
 function renderSwitches(){
   $$('.set-row[data-key]').forEach(function(row){
     var key = row.dataset.key, on = !!settings[key];
@@ -7451,13 +7630,27 @@ function sensorDist(rel){
   var v = VEHICLES[vehicleId], c = G.car;
   var a = c.h + rel;
   var dx = Math.cos(a), dy = Math.sin(a);
-  var half = (Math.abs(rel) < 0.01 || Math.abs(rel - Math.PI) < 0.01) ? v.l/2 : v.w/2;
-  var d = half + 0.05, limit = half + 2.2;
-  while(d < limit){
-    if(pointBlocked(c.x + dx*d, c.y + dy*d)) return Math.max(0, d - half);
-    d += 0.07;
+  var isEnd = (Math.abs(rel) < 0.01 || Math.abs(rel - Math.PI) < 0.01);
+  var half = isEnd ? v.l/2 : v.w/2;
+  /* 차체 가장자리(전·후면은 차 폭, 좌·우는 차 길이)를 모서리 여유(0.32m)까지 여러 줄로 훑어
+     기둥·벽·연석·다른 차량 등 모든 장애물(G.colliders)을 빠짐없이 감지한다 */
+  var ext = (isEnd ? v.w/2 : v.l/2) + 0.32;
+  var ox = -dy, oy = dx;
+  var N = isEnd ? 7 : 11;
+  var step = 0.07, maxD = 2.2, best = Infinity;
+  for(var k = 0; k < N; k++){
+    var lat = -ext + 2*ext*(k/(N-1));
+    var bx = c.x + ox*lat, by = c.y + oy*lat;
+    var lim = half + Math.min(maxD, best);
+    for(var d = half + 0.03; d <= lim; d += step){
+      if(pointBlocked(bx + dx*d, by + dy*d)){
+        var gap = Math.max(0, d - half);
+        if(gap < best) best = gap;
+        break;
+      }
+    }
   }
-  return Infinity;
+  return best;
 }
 function updateSensors(){
   G.sensors.front = sensorDist(0);
@@ -7645,7 +7838,7 @@ function resizeGame(snap){
   G.ppu = clamp(Math.min(G.cssW, G.cssH) / 15, 17, 46);
   buildBackground();
   updateCamera(1, !!snap);
-  applyWheelScale(); fitWheel();
+  applyWheelScale(); applyGearScale(); layoutGearPanel(); fitWheel();
   updateMissionBadge();
   if(typeof layoutFormula === 'function') layoutFormula();
   if(G.camMode === 'cockpit' && typeof layoutSurround === 'function') layoutSurround();
@@ -8345,28 +8538,158 @@ function drawBrackets(c, l, w){
   c.moveTo(hl-ax, hw); c.lineTo(hl, hw); c.lineTo(hl, hw-ay);
   c.stroke();
 }
-/* 주차칸 진입 방향 화살표 모양 — 슬롯 로컬 좌표(중심 0, +x = 슬롯 진행축) */
-function slotArrowShape(hl, hw){
-  var sw = hw*0.30, hh = hw*0.86, neck = hl*0.20, tip = hl*0.66, tail = -hl*0.70;
-  return [[tail,-sw],[neck,-sw],[neck,-hh],[tip,0],[neck,hh],[neck,sw],[tail,sw]];
+/* ───────────────────────── 바닥 주차칸 글씨 ─────────────────────────
+   진입 방향 화살표 대신 주차 방식(전면주차/후면주차/평행주차)을 칸 안에 정방향으로 그린다.
+   P 글자는 위에, 주차 방식 글씨는 그 아래에 놓고 슬롯 폭·길이 안에 들어오도록 크기를 자동으로 맞춘다. */
+var SLOT_LABEL_KEYS = { front:'slot.front', rear:'slot.rear', parallel:'slot.parallel' };
+function slotLabelRaw(){
+  var type = missionTypeOf(G.stage);
+  return String(t(SLOT_LABEL_KEYS[type] || SLOT_LABEL_KEYS.front) || '');
 }
-function drawSlotArrow2D(c, hl, hw, dir, fill, stroke){
-  var pts = slotArrowShape(hl, hw), d = dir < 0 ? -1 : 1;
-  c.beginPath();
-  for(var i=0;i<pts.length;i++){
-    var X = pts[i][0]*d, Y = pts[i][1];
-    if(i === 0) c.moveTo(X, Y); else c.lineTo(X, Y);
+function slotLabelOneLine(){
+  var raw = slotLabelRaw();
+  return lang === 'en' ? raw.replace(/\n/g, ' ') : raw.replace(/\n/g, '');
+}
+function slotLabelLines(){ return slotLabelRaw().split('\n'); }
+function slotLabelLatin(){
+  return !/[^\x00-\x7F]/.test(slotLabelOneLine());
+}
+function slotLabelFont(px){
+  return slotLabelLatin()
+    ? '800 ' + px + 'px "Barlow Condensed", "Arial Narrow", sans-serif'
+    : '800 ' + px + 'px Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Hiragino Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+}
+var _slotMeasureCtx = null;
+function slotMeasure(str, font){
+  if(!_slotMeasureCtx){
+    try{ _slotMeasureCtx = document.createElement('canvas').getContext('2d'); }catch(e){ _slotMeasureCtx = null; }
   }
-  c.closePath();
-  c.fillStyle = fill; c.fill();
-  if(stroke){ c.strokeStyle = stroke; c.lineWidth = 0.085; c.lineJoin = 'round'; c.stroke(); }
+  if(!_slotMeasureCtx) return str.length * 0.62;
+  _slotMeasureCtx.font = font;
+  return _slotMeasureCtx.measureText(str).width;
+}
+/* 글씨 블록의 반폭/반높이를 라벨 글자 크기 1단위에 대한 비율로 계산한다 */
+function slotBlockMetrics(lines){
+  var ref = 100, pFont = 0.92;
+  var pW = slotMeasure('P', '700 ' + (ref * pFont) + 'px "Barlow Condensed", sans-serif') / ref;
+  var lineW = 0, i;
+  for(i=0;i<lines.length;i++) lineW = Math.max(lineW, slotMeasure(lines[i], slotLabelFont(ref)) / ref);
+  var pCap = 0.78 * pFont, gap = 0.16, lh = 1.04;
+  var bw = Math.max(pW, lineW), bh = pCap + gap + lines.length * lh;
+  return {xr: bw/2, yr: bh/2, pFont:pFont, pCap:pCap, gap:gap, lh:lh, n:lines.length};
+}
+/* 계수(a,b,c,d): 글씨 (오른쪽 dx, 아래 dy) → 슬롯 로컬(lx,ly) — lx = a*dx + b*dy, ly = c*dx + d*dy.
+   슬롯 반길이/반폭(hl,hw) 안에 들어가는 가장 큰 라벨 글자 크기를 고른다.
+   반환 L은 호출자가 쓰는 단위 그대로(2D는 화면 px, 3D는 m). */
+function fitSlotLabel(coef, hl, hw){
+  var one = slotLabelOneLine(), parts = slotLabelLines();
+  var cands = [{lines:[one], m: slotBlockMetrics([one])}];
+  if(parts.length > 1 && parts.join('\n') !== one) cands.push({lines:parts, m: slotBlockMetrics(parts)});
+  var best = null;
+  for(var i=0;i<cands.length;i++){
+    var m = cands[i].m;
+    var ax = Math.abs(coef.a)*m.xr + Math.abs(coef.b)*m.yr;
+    var ay = Math.abs(coef.c)*m.xr + Math.abs(coef.d)*m.yr;
+    if(!(ax > 1e-9) || !(ay > 1e-9)) continue;
+    var L = Math.min(hl / ax, hw / ay);
+    if(!best || L > best.L) best = {L:L, lines:cands[i].lines, m:m};
+  }
+  return best;
+}
+function slotLabelColors(ready){
+  return ready ? { fill:'rgba(200,255,225,.96)', stroke:'rgba(10,24,16,.82)' }
+               : { fill:'#FFDD55', stroke:'rgba(16,14,6,.86)' };
+}
+/* 평행주차는 완료 시 차 머리가 향할 방향(정답 판정 기준 = 슬롯 로컬 +x, 즉 s.h)을
+   칸 앞쪽 끝의 쐐기 화살표 + '전방' 글씨로 함께 표시한다. */
+function slotHasNoseMarker(s){ return missionTypeOf(G.stage) === 'parallel'; }
+function slotNoseText(){ return t('slot.nose'); }
+function slotLabelFrame(s){
+  var margin = Math.min(0.22, s.w*0.08);
+  var hl = s.l/2, hw = s.w/2;
+  var par = slotHasNoseMarker(s);
+  var dirZone = par ? Math.min(2.95, Math.max(2.75, s.l * 0.42)) : 0;
+  var leftB = -hl + margin, rightB = hl - (par ? dirZone : margin);
+  var cf = (leftB + rightB) / 2;
+  return { margin:margin, hl:hl, hw:hw, par:par, dirZone:dirZone, leftB:leftB, rightB:rightB, cf:cf,
+           hlUse: Math.max(0.2, (rightB - leftB) / 2), hwUse: Math.max(0.2, hw - margin) };
+}
+/* 슬롯 로컬 좌표(+x = 차 머리 방향)의 앞방향 쐐기 화살표 */
+function slotNoseArrow(hl, hw){
+  var tip = hl - 0.24;
+  var headLen = Math.min(0.92, hl * 0.34);
+  var tailLen = Math.min(0.5, hl * 0.2);
+  var bx = tip - headLen, tx = bx - tailLen;
+  return {
+    pts: [[tip,0],[bx,hw*0.86],[bx,hw*0.30],[tx,hw*0.30],[tx,-hw*0.30],[bx,-hw*0.30],[bx,-hw*0.86]],
+    tx: tx,
+    labelX: tx - 0.62,
+    labelSize: clamp(hw * 0.34, 0.40, 0.50)
+  };
+}
+/* 2D 지면(추적·탑뷰·SVM) — 현재 변환을 풀어 화면 정방향 글씨를 슬롯 안에 맞춰 그린다 */
+function drawSlotLabel2D(c, s, ready){
+  var m;
+  try{ m = c.getTransform(); }catch(e){ return; }
+  if(!m) return;
+  var det = m.a*m.d - m.b*m.c;
+  if(!det) return;
+  var ch = Math.cos(s.h), sh = Math.sin(s.h);
+  var F = slotLabelFrame(s);
+  var col = slotLabelColors(ready);
+  var cx = m.a*(s.x + ch*F.cf) + m.c*(s.y + sh*F.cf) + m.e;
+  var cy = m.b*(s.x + ch*F.cf) + m.d*(s.y + sh*F.cf) + m.f;
+  /* 화면 오른쪽/아래쪽 단위벡터를 슬롯 로컬로 옮긴다 */
+  function toLocal(dx, dy){
+    var wx = (m.d*dx - m.c*dy)/det, wy = (-m.b*dx + m.a*dy)/det;
+    return { x: wx*ch + wy*sh, y: -wx*sh + wy*ch };
+  }
+  var vx = toLocal(1, 0), vy = toLocal(0, 1);
+  var fit = fitSlotLabel({a:vx.x, b:vy.x, c:vx.y, d:vy.y}, F.hlUse, F.hwUse);
+  if(fit){
+    var L = fit.L, g = fit.m;
+    var totalH = (g.pCap + g.gap + g.n*g.lh) * L;
+    var top = -totalH/2;
+    c.save();
+    c.setTransform(1, 0, 0, 1, cx, cy);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    var pfont = g.pFont * L, py = top + g.pCap*L/2;
+    c.font = '700 ' + pfont + 'px "Barlow Condensed", sans-serif';
+    c.lineWidth = Math.max(1, pfont * 0.14); c.strokeStyle = col.stroke; c.fillStyle = col.fill;
+    c.strokeText('P', 0, py + pfont*0.02); c.fillText('P', 0, py + pfont*0.02);
+    c.font = slotLabelFont(L);
+    c.lineWidth = Math.max(1, L * 0.13);
+    var y0 = top + (g.pCap + g.gap) * L;
+    for(var i=0;i<fit.lines.length;i++){
+      var ly = y0 + (i + 0.5)*g.lh*L;
+      c.strokeText(fit.lines[i], 0, ly);
+      c.fillText(fit.lines[i], 0, ly);
+    }
+    c.restore();
+  }
+  if(F.par){
+    /* 앞방향 표식 글씨(전방/FRONT/前方/车头) — 화살표 바로 뒤, 화면 정방향 */
+    var arr = slotNoseArrow(F.hl, F.hw);
+    var lxw = s.x + ch*arr.labelX, lyw = s.y + sh*arr.labelX;
+    var ldx = m.a*lxw + m.c*lyw + m.e, ldy = m.b*lxw + m.d*lyw + m.f;
+    var Ldir = arr.labelSize * Math.sqrt(Math.abs(det));
+    if(Ldir > 3){
+      c.save();
+      c.setTransform(1, 0, 0, 1, ldx, ldy);
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.font = slotLabelFont(Ldir);
+      c.lineWidth = Math.max(1, Ldir * 0.13); c.strokeStyle = col.stroke; c.fillStyle = col.fill;
+      c.strokeText(slotNoseText(), 0, 0); c.fillText(slotNoseText(), 0, 0);
+      c.restore();
+    }
+  }
 }
 function drawSlotDynamic(c, now){
   var s = G.stage.slot;
   if(!s) return;
   var ready = G.parked && G.state !== 'fail';
   var pulse = 0.5 + 0.5*Math.sin(now*5);
-  var adir = slotEntryDir(G.stage);
+  var par = slotHasNoseMarker(s);
   c.save(); c.translate(s.x, s.y); c.rotate(s.h);
   if(ready){
     roundRectPath(c, -s.l/2, -s.w/2, s.l, s.w, 0.06);
@@ -8376,13 +8699,6 @@ function drawSlotDynamic(c, now){
     roundRectPath(c, -s.l/2, -s.w/2, s.l, s.w, 0.06);
     c.strokeStyle = '#3BE58A'; c.lineWidth = 0.14; c.globalAlpha = 0.95; c.stroke();
     c.globalAlpha = 0.3 + 0.3*pulse; c.lineWidth = 0.42; c.stroke(); c.globalAlpha = 1;
-    drawSlotArrow2D(c, s.l/2, s.w/2, adir, 'rgba(120,255,180,.16)', 'rgba(185,255,214,.55)');
-    c.fillStyle = 'rgba(190,255,215,.92)';
-    c.font = '700 ' + (s.w*0.62) + 'px "Barlow Condensed", sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.lineWidth = 0.12; c.strokeStyle = 'rgba(14,20,16,.7)'; c.lineJoin = 'round';
-    c.strokeText('P', 0, 0.02*s.w);
-    c.fillText('P', 0, 0.02*s.w);
   } else {
     roundRectPath(c, -s.l/2, -s.w/2, s.l, s.w, 0.06);
     c.fillStyle = 'rgba(255,210,63,0.09)'; c.fill();
@@ -8390,15 +8706,23 @@ function drawSlotDynamic(c, now){
     roundRectPath(c, -s.l/2, -s.w/2, s.l, s.w, 0.06); c.stroke();
     c.lineCap = 'round'; c.lineWidth = 0.2;
     drawBrackets(c, s.l, s.w);
-    drawSlotArrow2D(c, s.l/2, s.w/2, adir, 'rgba(255,210,63,.16)', 'rgba(255,210,63,.62)');
-    c.fillStyle = '#FFD23F';
-    c.font = '700 ' + (s.w*0.55) + 'px "Barlow Condensed", sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.lineWidth = 0.13; c.strokeStyle = 'rgba(18,18,12,.72)'; c.lineJoin = 'round';
-    c.strokeText('P', 0, 0.02*s.w);
-    c.fillText('P', 0, 0.02*s.w);
+  }
+  if(par){
+    /* 평행주차: 차 머리가 향할 칸 앞쪽 끝(+x)을 향하는 쐐기 화살표 */
+    var arr = slotNoseArrow(s.l/2, s.w/2);
+    c.beginPath();
+    for(var ai=0; ai<arr.pts.length; ai++){
+      if(ai === 0) c.moveTo(arr.pts[ai][0], arr.pts[ai][1]);
+      else c.lineTo(arr.pts[ai][0], arr.pts[ai][1]);
+    }
+    c.closePath();
+    c.fillStyle = ready ? 'rgba(120,255,180,.88)' : 'rgba(255,221,85,.92)';
+    c.strokeStyle = ready ? 'rgba(10,24,16,.84)' : 'rgba(16,14,6,.88)';
+    c.lineWidth = 0.10; c.lineJoin = 'round';
+    c.fill(); c.stroke();
   }
   c.restore();
+  drawSlotLabel2D(c, s, ready);
 }
 function guideColor(s){
   if(s < 1.1) return 'rgba(255,86,80,0.9)';
@@ -8606,19 +8930,26 @@ function ckGroundEllipse(c, x, y, rx, ry, ang, color){
   }
   ckFillPoly(c, pts, color, null);
 }
-function ckGroundText(c, x, y, ch, sh, txt, size, color){
-  var ux = ch, uy = sh, vx = -sh, vy = ch, scale = 8;
+/* 지면 글씨 — (ux,uy)가 글씨의 위쪽(월드 방향). flip=true면 거울상 화면(사이드·룸미러)에서도
+   글씨가 정방향으로 읽히도록 오른쪽 방향을 뒤집는다. 외곽선을 함께 그려 선명하게 한다. */
+function ckGroundText(c, x, y, ux, uy, txt, size, color, strokeCol, strokeW, flip, fontCss){
+  var rx = flip ? uy : -uy, ry = flip ? -ux : ux, scale = 8;
   var p0 = ckP(x, y, 0.01);
-  var pU = ckP(x + ux/scale, y + uy/scale, 0.01);
-  var pV = ckP(x + vx/scale, y + vy/scale, 0.01);
-  if(!p0 || !pU || !pV) return;
-  if(p0.z < 0.9) return;
+  var pR = ckP(x + rx/scale, y + ry/scale, 0.01);
+  var pD = ckP(x - ux/scale, y - uy/scale, 0.01);
+  if(!p0 || !pR || !pD) return;
+  if(p0.z < 0.35) return;
   c.save();
-  c.transform(pV.x - p0.x, pV.y - p0.y, p0.x - pU.x, p0.y - pU.y, p0.x, p0.y);
-  c.font = '700 ' + (size * scale) + 'px "Barlow Condensed", sans-serif';
+  c.transform(pR.x - p0.x, pR.y - p0.y, pD.x - p0.x, pD.y - p0.y, p0.x, p0.y);
+  var fpx = size * scale;
+  c.font = fontCss || ('700 ' + fpx + 'px "Barlow Condensed", sans-serif');
   c.textAlign = 'center'; c.textBaseline = 'middle';
+  if(strokeCol){
+    c.lineJoin = 'round'; c.lineWidth = (strokeW || 0.12) * fpx; c.strokeStyle = strokeCol;
+    c.strokeText(txt, 0, fpx * 0.02);
+  }
   c.fillStyle = color;
-  c.fillText(txt, 0, size * scale * 0.04);
+  c.fillText(txt, 0, fpx * 0.02);
   c.restore();
 }
 function ckDashedRect(c, x, y, w, h, dash, gap, lw, color){
@@ -8793,16 +9124,39 @@ function ckDrawSlot3D(c, now){
     ckGroundBar(c, A.x, A.y, B.x, B.y, 0.24, col, 1);
     ckGroundBar(c, A.x, A.y, C.x, C.y, 0.24, col, 1);
   }
-  /* 진입 방향 화살표 — 어느 방향으로(전면 + / 후면 −) 들어가야 하는지 칸 안에 크게 그린다 */
-  (function(){
-    var pts = slotArrowShape(s.l/2, s.w/2), d = slotEntryDir(G.stage) < 0 ? -1 : 1, wp = [];
-    for(var ai = 0; ai < pts.length; ai++){
-      var f = pts[ai][0]*d, sd = pts[ai][1];
-      wp.push({x: s.x + ch*f + sh*sd, y: s.y + sh*f - ch*sd, z: 0});
-    }
-    ckFillPoly(c, wp, ready ? 'rgba(120,255,180,.18)' : 'rgba(255,210,63,.18)', ready ? 'rgba(185,255,214,.6)' : 'rgba(255,210,63,.68)', 1.6);
-  })();
-  ckGroundText(c, s.x, s.y, ch, sh, 'P', s.w*0.6, ready ? 'rgba(200,255,225,.95)' : 'rgba(255,210,63,.85)');
+  /* 진입 방향 화살표 대신 바닥 글씨 — 카메라가 바라보는 지면 방향을 글씨 위로 두고 슬롯 안에 맞춰 그린다 */
+  var ux = CK.ch, uy = CK.sh;
+  var flip = (CK.mx || 1) < 0;
+  var rx = flip ? uy : -uy, ry = flip ? -ux : ux;
+  var fx = -sh, fy = ch;                      /* 슬롯 로컬 +y의 월드 방향 */
+  var ca = ch*rx + sh*ry, cb = ch*ux + sh*uy;
+  var cc2 = fx*rx + fy*ry, cd = fx*ux + fy*uy;
+  var F = slotLabelFrame(s), lcol = slotLabelColors(ready);
+  if(F.par){
+    /* 평행주차: 차 머리 방향(슬롯 +x = 정답 판정 방향)을 향하는 쐐기 화살표 + '전방' 글씨 */
+    var arr = slotNoseArrow(hl, hw);
+    var wp = [];
+    for(var ai = 0; ai < arr.pts.length; ai++){ var q = Q(arr.pts[ai][0], arr.pts[ai][1]); wp.push({x:q.x, y:q.y, z:0}); }
+    ckFillPoly(c, wp, ready ? 'rgba(120,255,180,.86)' : 'rgba(255,221,85,.88)', ready ? 'rgba(10,24,16,.84)' : 'rgba(16,14,6,.88)', 1.8);
+  }
+  var fit = fitSlotLabel({a:ca, b:cb, c:cc2, d:cd}, F.hlUse, F.hwUse);
+  var baseX = s.x + ch*F.cf, baseY = s.y + sh*F.cf;
+  if(fit){
+    var L = fit.L, g = fit.m;
+    var totalH = (g.pCap + g.gap + g.n*g.lh) * L;
+    var place = function(up, txt, size, isP){
+      ckGroundText(c, baseX + ux*up, baseY + uy*up, ux, uy, txt, size, lcol.fill, lcol.stroke, isP ? 0.14 : 0.13, flip,
+        isP ? null : slotLabelFont(size * 8));
+    };
+    place(totalH/2 - g.pCap*L/2, 'P', g.pFont * L, true);
+    var ly0 = totalH/2 - (g.pCap + g.gap) * L;
+    for(var li = 0; li < fit.lines.length; li++) place(ly0 - (li + 0.5)*g.lh*L, fit.lines[li], L, false);
+  }
+  if(F.par){
+    var arr2 = slotNoseArrow(hl, hw);
+    ckGroundText(c, s.x + ch*arr2.labelX, s.y + sh*arr2.labelX, ux, uy, slotNoseText(), arr2.labelSize,
+      lcol.fill, lcol.stroke, 0.13, flip, slotLabelFont(arr2.labelSize * 8));
+  }
 }
 function ckDrawShadows(c){
   var st = G.stage, i;
@@ -10456,6 +10810,17 @@ $('#svmPosReset').addEventListener('click', function(){
   tone(420, .06, .035, 'sine', 0);
   showPageTip(t('set.svmPosResetTip'));
 });
+$('#gearPosReset').addEventListener('click', function(){
+  settings.gearPosPort = null;
+  settings.gearPosLand = null;
+  saveSettings();
+  layoutGearPanel();
+  if(typeof fitWheel === 'function') fitWheel();
+  if(G.active && !G.settingsReturn && typeof relayoutGameOverlays === 'function') relayoutGameOverlays();
+  ensureAudio();
+  tone(420, .06, .035, 'sine', 0);
+  showPageTip(t('set.gearPosResetTip'));
+});
 $('#btnFree').addEventListener('click', function(){ showScreen('free'); });
 $('#freeBack').addEventListener('click', function(){ showScreen('menu'); });
 $('#btnSettings').addEventListener('click', function(){ showScreen('settings'); });
@@ -10637,6 +11002,7 @@ $('#btnBack').addEventListener('click', function(){
 
 bindWheel();
 bindGearSlider();
+bindGearPanelDrag();
 bindPedal($('#pedalBrake'), 'brakeInput');
 bindPedal($('#pedalAccel'), 'accelInput');
 
@@ -11053,6 +11419,7 @@ function returnToGameFromSettings(){
   renderSwitches();
   syncSvmScaleUI();
   syncFovUI();
+  syncGearScaleUI();
   syncWheelScaleUI();
   renderFormula();
   relayoutGameOverlays();
@@ -11512,8 +11879,6 @@ function renderFormula(){
     btn.setAttribute('aria-label', t('formula.collapse'));
     btn.setAttribute('aria-expanded', FM.collapsed ? 'false' : 'true');
   }
-  var off = document.getElementById('fmOff');
-  if(off){ off.style.display = FM.collapsed ? 'none' : ''; off.textContent = t('formula.off'); }
 }
 function layoutFormula(){
   var el = document.getElementById('formula');
@@ -11678,15 +12043,6 @@ function onFormulaSettingChange(){
   if(!el) return;
   el.addEventListener('click', function(e){
     var btn = e.target.closest ? e.target.closest('button') : null;
-    if(btn && btn.id === 'fmOff'){
-      settings.formulaTip = false;
-      saveSettings();
-      renderSwitches();
-      renderFormula();
-      relayoutGameOverlays();
-      ensureAudio();
-      return;
-    }
     if(btn && btn.id === 'fmBulb'){
       FM.collapsed = false;
       renderFormula();

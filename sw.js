@@ -1,5 +1,5 @@
 /* 오늘도 무사고 주차연습 — 오프라인 캐시 서비스 워커 */
-var CACHE = 'parking-master-v14';
+var CACHE = 'parking-master-v15';
 var ASSETS = [
   './',
   './index.html',
