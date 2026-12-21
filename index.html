@@ -4125,19 +4125,83 @@ var PROP_COLORS = {
   wall: { top:'#575E68', front:'#4B525C', rear:'#363C44', side:'#434A54', side2:'#3B414A' },
   bld:  { top:'#4E555F', front:'#444B55', rear:'#333941', side:'#3E444D', side2:'#383E46' }
 };
+/* ── 블록 장애물 노란 안전선 (WebGL 3D) ──
+   2D의 hazardFrame2D와 같은 노랑·검정 사선 빗금 띠를 장애물 상단 테두리와 측면 상단(벽은 바닥에도)에 둘러
+   1인칭·거울에서도 "닿으면 안 되는 블록"이 한눈에 구분되게 한다. */
+function clipPolyHalfPlane(poly, fn){
+  var out = [], i, n = poly.length;
+  for(i=0;i<n;i++){
+    var a = poly[i], b = poly[(i+1)%n];
+    var fa = fn(a), fb = fn(b);
+    if(fa >= 0) out.push(a);
+    if((fa >= 0) !== (fb >= 0)){
+      var t = fa / (fa - fb);
+      out.push([a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t]);
+    }
+  }
+  return out;
+}
+/* O: 시작점, U: 길이 방향, V: 밴드 폭 방향(단위벡터), L·W: 길이·폭(m), hint: 바깥 법선
+   노랑·검정 사선 빗금 다각형으로 사각형을 빈틈·겹침 없이 타일링한다(같은 평면 중첩 = z-fighting을 피한다). */
+function hazardRectMB(mb, O, U, V, L, W, hint){
+  if(!(L > 0.02) || !(W > 0.02)) return;
+  var Y = hexToRgb('#FFD23F'), K = hexToRgb('#17191D');   /* main 스크립트의 HAZ_YELLOW·HAZ_DARK와 같은 색 (Car3D는 별도 IIFE) */
+  function pt(u, v){
+    return [O[0] + U[0]*u + V[0]*v, O[1] + U[1]*u + V[1]*v, O[2] + U[2]*u + V[2]*v];
+  }
+  function emit(a, b, col){
+    var poly = [[0,0],[L,0],[L,W],[0,W]];
+    poly = clipPolyHalfPlane(poly, function(p){ return (p[0]+p[1]) - a; });
+    if(poly.length < 3) return;
+    poly = clipPolyHalfPlane(poly, function(p){ return b - (p[0]+p[1]); });
+    if(poly.length < 3) return;
+    var pts = [];
+    for(var q=0;q<poly.length;q++) pts.push(pt(poly[q][0], poly[q][1]));
+    polyFace(mb, pts, 90, hint, col);
+  }
+  var sw = W * 0.80, step = W * 2.30, s;
+  for(s = -W; s < L + W; s += step){
+    emit(s, s + sw, K);
+    emit(s + sw, s + step, Y);
+  }
+}
+/* 수직 면 하나: 바닥 안전띠(hBot) + 가운데 원래 색 + 윗모서리 안전띠(hSide). 모두 맞붙게 놓아 겹치지 않는다 */
+function hazardWallFaceMB(mb, ox, oy, ux, uy, L, z1, hSide, hBot, colFace, hint){
+  var zMid0 = hBot, zMid1 = z1 - hSide;
+  if(hBot > 0.02) hazardRectMB(mb, [ox, oy, 0], [ux, uy, 0], [0,0,1], L, hBot, hint);
+  if(zMid1 - zMid0 > 0.02){
+    mb.flatQuad([ox, oy, zMid0], [ox+ux*L, oy+uy*L, zMid0], [ox+ux*L, oy+uy*L, zMid1], [ox, oy, zMid1], 90, colFace);
+  }
+  if(hSide > 0.02) hazardRectMB(mb, [ox, oy, zMid1], [ux, uy, 0], [0,0,1], L, hSide, hint);
+}
+function addHazardBoxMB(mb, o, cols){
+  var x = o.x, y = o.y, hx = o.w/2, hy = o.h/2, z1 = o.z1;
+  var isCurb = (o.kind === 'curb');
+  var hBand = isCurb ? Math.min(0.11, hy*0.45) : Math.min(0.19, hy*0.45, hx*0.45);
+  var hSide = isCurb ? Math.min(0.09, z1*0.42) : Math.min(0.16, z1*0.30);
+  var hBot = isCurb ? 0 : Math.min(0.10, z1*0.2);
+  var ct = hexToRgb(cols.top), cf = hexToRgb(cols.front), cr = hexToRgb(cols.rear), cs = hexToRgb(cols.side), cs2 = hexToRgb(cols.side2);
+  /* 윗면: 가운데 원래 색 + 테두리 노란 안전띠 */
+  if(2*hBand < Math.min(2*hx, 2*hy) - 0.02){
+    mb.flatQuad([x-hx+hBand, y-hy+hBand, z1], [x+hx-hBand, y-hy+hBand, z1], [x+hx-hBand, y+hy-hBand, z1], [x-hx+hBand, y+hy-hBand, z1], 90, ct);
+  }
+  hazardRectMB(mb, [x-hx, y-hy, z1], [1,0,0], [0,1,0], 2*hx, hBand, [0,0,1]);
+  hazardRectMB(mb, [x-hx, y+hy-hBand, z1], [1,0,0], [0,1,0], 2*hx, hBand, [0,0,1]);
+  hazardRectMB(mb, [x-hx, y-hy+hBand, z1], [0,1,0], [1,0,0], 2*hy-2*hBand, hBand, [0,0,1]);
+  hazardRectMB(mb, [x+hx-hBand, y-hy+hBand, z1], [0,1,0], [1,0,0], 2*hy-2*hBand, hBand, [0,0,1]);
+  /* 옆면 4개: 위·아래 노란 안전띠 + 가운데 원래 색 */
+  hazardWallFaceMB(mb, x-hx, y-hy, 1, 0, 2*hx, z1, hSide, hBot, cs2, [0,-1,0]);
+  hazardWallFaceMB(mb, x+hx, y-hy, 0, 1, 2*hy, z1, hSide, hBot, cf,  [1,0,0]);
+  hazardWallFaceMB(mb, x+hx, y+hy, -1, 0, 2*hx, z1, hSide, hBot, cs,  [0,1,0]);
+  hazardWallFaceMB(mb, x-hx, y+hy, 0, -1, 2*hy, z1, hSide, hBot, cr,  [-1,0,0]);
+}
 function buildPropsMB(props){
   var mb = new MB();
   for(var i=0;i<props.length;i++){
     var o = props[i];
     if(o.t === 'box'){
       var cols = PROP_COLORS[o.kind] || PROP_COLORS.bld;
-      var x = o.x, y = o.y, hx = o.w/2, hy = o.h/2, z0 = 0, z1 = o.z1;
-      var ct = hexToRgb(cols.top), cf = hexToRgb(cols.front), cr = hexToRgb(cols.rear), cs = hexToRgb(cols.side), cs2 = hexToRgb(cols.side2);
-      mb.flatQuad([x-hx,y-hy,z1],[x+hx,y-hy,z1],[x+hx,y+hy,z1],[x-hx,y+hy,z1], 90, ct);
-      mb.flatQuad([x+hx,y-hy,z0],[x+hx,y+hy,z0],[x+hx,y+hy,z1],[x+hx,y-hy,z1], 90, cf);
-      mb.flatQuad([x-hx,y+hy,z0],[x-hx,y-hy,z0],[x-hx,y-hy,z1],[x-hx,y+hy,z1], 90, cr);
-      mb.flatQuad([x-hx,y+hy,z0],[x+hx,y+hy,z0],[x+hx,y+hy,z1],[x-hx,y+hy,z1], 90, cs);
-      mb.flatQuad([x+hx,y-hy,z0],[x-hx,y-hy,z0],[x-hx,y-hy,z1],[x+hx,y-hy,z1], 90, cs2);
+      addHazardBoxMB(mb, o, cols);
     } else if(o.t === 'pillar'){
       var N = 12, r = o.r, x2 = o.x, y2 = o.y, hgt = o.hgt;
       var cy = hexToRgb('#E9B824'), ck = hexToRgb('#1B1D22');
@@ -8431,6 +8495,56 @@ function drawSlotLine(c, s, color, alpha, width, fillAlpha){
   c.strokeStyle = color; c.globalAlpha = alpha; c.lineWidth = width; c.stroke();
   c.restore();
 }
+/* ───────────────────────── 장애물 노란 안전선 (2D 바닥) ─────────────────────────
+   연석·블록·벽(wall/bld) 같은 사각 블록 장애물의 상단 테두리에 노란 안전띠 + 검정 사선 빗금을 둘러
+   "닿으면 안 되는 블록"임을 한눈에 구분한다(기둥의 노란·검정 안전 띠와 같은 언어).
+   주차칸의 노란 실선과 구분되도록 사선 빗금을 함께 넣는다. */
+var HAZ_YELLOW = '#FFD23F', HAZ_DARK = '#17191D';
+/* 볼록 다각형을 반직선 fn(p)>=0 안쪽으로 자르는 헬퍼 (2D/3D 빗금 공용) */
+function clipPolyHalfPlane(poly, fn){
+  var out = [], i, n = poly.length;
+  for(i=0;i<n;i++){
+    var a = poly[i], b = poly[(i+1)%n];
+    var fa = fn(a), fb = fn(b);
+    if(fa >= 0) out.push(a);
+    if((fa >= 0) !== (fb >= 0)){
+      var t = fa / (fa - fb);
+      out.push([a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t]);
+    }
+  }
+  return out;
+}
+function addRoundRectPath(c, x, y, w, h, r){
+  r = Math.max(0, Math.min(r, w/2, h/2));
+  c.moveTo(x+r, y);
+  c.lineTo(x+w-r, y); c.quadraticCurveTo(x+w, y, x+w, y+r);
+  c.lineTo(x+w, y+h-r); c.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  c.lineTo(x+r, y+h); c.quadraticCurveTo(x, y+h, x, y+h-r);
+  c.lineTo(x, y+r); c.quadraticCurveTo(x, y, x+r, y);
+  c.closePath();
+}
+function hazardFrame2D(c, x, y, w, h, r, band){
+  band = Math.min(band, w*0.32, h*0.32);
+  if(!(band > 0.015) || w < 0.2 || h < 0.2) return;
+  c.save();
+  /* 노란 띠 */
+  roundRectPath(c, x + band/2, y + band/2, w - band, h - band, Math.max(0.01, r - band/2));
+  c.strokeStyle = HAZ_YELLOW; c.lineWidth = band; c.lineJoin = 'round'; c.stroke();
+  /* 띠 안쪽만 잘라 검정 사선 빗금 */
+  c.beginPath();
+  addRoundRectPath(c, x, y, w, h, r);
+  addRoundRectPath(c, x + band, y + band, w - 2*band, h - 2*band, Math.max(0.01, r - band));
+  c.clip('evenodd');
+  c.fillStyle = HAZ_DARK;
+  var sw = band * 0.78, step = band * 2.3, kk;
+  for(kk = -step; kk < w + h + step; kk += step){
+    c.beginPath();
+    c.moveTo(x + kk, y); c.lineTo(x + kk + sw, y);
+    c.lineTo(x + kk + sw - h, y + h); c.lineTo(x + kk - h, y + h);
+    c.closePath(); c.fill();
+  }
+  c.restore();
+}
 function drawObstacle(c, o){
   /* 기둥은 바닥에 굽지 않는다 — 게임 화면에서는 바닥에서 솟은 반투명 입체 기둥(drawPillarsOrtho /
      ckDrawPillars3D)으로 매 프레임 따로 그린다. */
@@ -8448,6 +8562,9 @@ function drawObstacle(c, o){
     var j;
     if(w > h){ for(j = x+1.5; j < x+w-0.3; j += 1.5){ c.beginPath(); c.moveTo(j, y); c.lineTo(j, y+h); c.stroke(); } }
     else { for(j = y+1.5; j < y+h-0.3; j += 1.5){ c.beginPath(); c.moveTo(x, j); c.lineTo(x+w, j); c.stroke(); } }
+    /* 연석 상단 테두리 노란 안전띠 */
+    hazardFrame2D(c, x + 0.04, y + 0.04, w - 0.08, h - 0.08, 0.08, Math.min(0.11, h*0.24, w*0.24));
+    roundRectPath(c, x, y, w, h, 0.09); c.strokeStyle = 'rgba(14,16,20,.85)'; c.lineWidth = 0.055; c.stroke();
     c.restore();
   } else {
     c.save();
@@ -8459,6 +8576,8 @@ function drawObstacle(c, o){
     c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 0.05;
     for(var kk = -h; kk < w+h; kk += 0.9){ c.beginPath(); c.moveTo(x+kk, y); c.lineTo(x+kk-h, y+h); c.stroke(); }
     c.restore();
+    /* 블록 상단 테두리 노란 안전띠 */
+    hazardFrame2D(c, x + 0.05, y + 0.05, w - 0.1, h - 0.1, 0.10, Math.min(0.19, h*0.26, w*0.26));
     roundRectPath(c, x+0.05, y+0.05, w-0.1, h-0.1, 0.1); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 0.06; c.stroke();
     roundRectPath(c, x, y, w, h, 0.12); c.strokeStyle = '#20242A'; c.lineWidth = 0.08; c.stroke();
     c.restore();
@@ -8563,11 +8682,13 @@ function slotMeasure(str, font){
 }
 /* 글씨 블록의 반폭/반높이를 라벨 글자 크기 1단위에 대한 비율로 계산한다 */
 function slotBlockMetrics(lines){
-  var ref = 100, pFont = 0.92;
+  /* 글씨 크기(L)에 대한 비율. 줄 간격(lh)·P와 첫 줄 사이(gap)를 넉넉히 두어 한글·중국어·일본어
+     2줄 라벨이 외곽선(stroke)까지 겹치지 않게 한다 — 한자권 글자 잉크 높이 ≈ 0.94em + 외곽선 0.13em. */
+  var ref = 100, pFont = 0.88;
   var pW = slotMeasure('P', '700 ' + (ref * pFont) + 'px "Barlow Condensed", sans-serif') / ref;
   var lineW = 0, i;
   for(i=0;i<lines.length;i++) lineW = Math.max(lineW, slotMeasure(lines[i], slotLabelFont(ref)) / ref);
-  var pCap = 0.78 * pFont, gap = 0.16, lh = 1.04;
+  var pCap = 0.78 * pFont, gap = 0.30, lh = 1.36;
   var bw = Math.max(pW, lineW), bh = pCap + gap + lines.length * lh;
   return {xr: bw/2, yr: bh/2, pFont:pFont, pCap:pCap, gap:gap, lh:lh, n:lines.length};
 }
@@ -8584,7 +8705,7 @@ function fitSlotLabel(coef, hl, hw){
     var ax = Math.abs(coef.a)*m.xr + Math.abs(coef.b)*m.yr;
     var ay = Math.abs(coef.c)*m.xr + Math.abs(coef.d)*m.yr;
     if(!(ax > 1e-9) || !(ay > 1e-9)) continue;
-    var L = Math.min(hl / ax, hw / ay);
+    var L = Math.min(hl / ax, hw / ay) * SLOT_LABEL_FILL;
     if(!best || L > best.L) best = {L:L, lines:cands[i].lines, m:m};
   }
   return best;
@@ -8597,8 +8718,10 @@ function slotLabelColors(ready){
    칸 앞쪽 끝의 쐐기 화살표 + '전방' 글씨로 함께 표시한다. */
 function slotHasNoseMarker(s){ return missionTypeOf(G.stage) === 'parallel'; }
 function slotNoseText(){ return t('slot.nose'); }
+/* 칸 안쪽 여백 — 노란 주차선·코너 브래킷과 글씨 사이에 공기가 생기도록 넉넉히 둔다 */
+var SLOT_LABEL_FILL = 0.92;
 function slotLabelFrame(s){
-  var margin = Math.min(0.22, s.w*0.08);
+  var margin = Math.min(0.42, Math.max(0.26, s.w * 0.13));
   var hl = s.l/2, hw = s.w/2;
   var par = slotHasNoseMarker(s);
   var dirZone = par ? Math.min(2.95, Math.max(2.75, s.l * 0.42)) : 0;
@@ -8607,17 +8730,29 @@ function slotLabelFrame(s){
   return { margin:margin, hl:hl, hw:hw, par:par, dirZone:dirZone, leftB:leftB, rightB:rightB, cf:cf,
            hlUse: Math.max(0.2, (rightB - leftB) / 2), hwUse: Math.max(0.2, hw - margin) };
 }
-/* 슬롯 로컬 좌표(+x = 차 머리 방향)의 앞방향 쐐기 화살표 */
-function slotNoseArrow(hl, hw){
+/* 슬롯 로컬 좌표(+x = 차 머리 방향)의 앞방향 쐐기 화살표
+   rightB(본문 글씨 오른쪽 경계)를 주면 '전방/FRONT' 글씨가 본문과 화살표 사이에
+   겹치지 않도록 크기·위치를 맞춘다(글씨 폭은 칸 폭 방향, 높이는 칸 길이 방향). */
+function slotNoseArrow(hl, hw, rightB){
   var tip = hl - 0.24;
   var headLen = Math.min(0.92, hl * 0.34);
   var tailLen = Math.min(0.5, hl * 0.2);
   var bx = tip - headLen, tx = bx - tailLen;
+  var labelX = tx - 0.62, labelSize = clamp(hw * 0.30, 0.34, 0.44);
+  if(rightB != null){
+    var txt = slotNoseText();
+    var tw = slotMeasure(txt, slotLabelFont(100)) / 100;   /* 글씨 폭(em) — 칸 폭 방향 */
+    var avail = (tx - rightB) - 0.26;                      /* 본문과 화살표 꼬리 사이 — 글씨 높이 방향 */
+    if(tw > 0.01) labelSize = Math.min(labelSize, (hw - 0.16) / (tw/2 + 0.065));
+    if(avail > 0.05) labelSize = Math.min(labelSize, avail / 1.06);
+    labelSize = Math.max(0.14, Math.min(labelSize, 0.44));
+    labelX = (rightB + tx) / 2;
+  }
   return {
     pts: [[tip,0],[bx,hw*0.86],[bx,hw*0.30],[tx,hw*0.30],[tx,-hw*0.30],[bx,-hw*0.30],[bx,-hw*0.86]],
     tx: tx,
-    labelX: tx - 0.62,
-    labelSize: clamp(hw * 0.34, 0.40, 0.50)
+    labelX: labelX,
+    labelSize: labelSize
   };
 }
 /* 글씨 (오른쪽 dx, 아래 dy) → 슬롯 로컬(lx,ly): lx = -dy, ly = dx.
@@ -8625,28 +8760,34 @@ function slotNoseArrow(hl, hw){
 var SLOT_LABEL_COEF = { a:0, b:-1, c:1, d:0 };
 /* 2D 지면(추적·탑뷰·SVM) — 글씨를 화면이 아니라 슬롯(바닥) 좌표에 고정해 그린다.
    차가 칸에 맞춰 서면 운전석에서 정방향으로 읽히고, 카메라/차량이 돌면 글씨도 바닥 도색처럼 주차칸과 함께 돈다. */
+/* 바닥 글씨는 월드 단위(m) 폰트를 그대로 쓰면 브라우저가 1px 안팎의 폰트로 글자를 배열해
+   한자권 글자의 자간이 반올림으로 벌어지는 경우가 있다(특히 힌팅·비트맵 폴백 글꼴).
+   그래서 폰트를 100px 기준으로 그린 뒤 CTM을 L/100로 줄여 크기를 맞춘다. */
+var SLOT_LABEL_PX = 100;
 function drawSlotLabel2D(c, s, ready){
   var ch = Math.cos(s.h), sh = Math.sin(s.h);
   var F = slotLabelFrame(s);
   var col = slotLabelColors(ready);
   var fit = fitSlotLabel(SLOT_LABEL_COEF, F.hlUse, F.hwUse);
+  var PX = SLOT_LABEL_PX;
   if(fit){
     var L = fit.L, g = fit.m;
-    var totalH = (g.pCap + g.gap + g.n*g.lh) * L;
+    var totalH = (g.pCap + g.gap + g.n*g.lh) * PX;
     var top = -totalH/2;
     c.save();
     c.translate(s.x + ch*F.cf, s.y + sh*F.cf);
     c.rotate(s.h + Math.PI/2);   /* 글씨 위쪽이 슬롯 +x를 향하게 — 슬롯과 함께 도는 바닥 글씨 */
+    c.scale(L / PX, L / PX);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    var pfont = g.pFont * L, py = top + g.pCap*L/2;
+    var pfont = g.pFont * PX, py = top + g.pCap*PX/2;
     c.font = '700 ' + pfont + 'px "Barlow Condensed", sans-serif';
     c.lineWidth = pfont * 0.14; c.strokeStyle = col.stroke; c.fillStyle = col.fill;
     c.strokeText('P', 0, py + pfont*0.02); c.fillText('P', 0, py + pfont*0.02);
-    c.font = slotLabelFont(L);
-    c.lineWidth = L * 0.13;
-    var y0 = top + (g.pCap + g.gap) * L;
+    c.font = slotLabelFont(PX);
+    c.lineWidth = PX * 0.13;
+    var y0 = top + (g.pCap + g.gap) * PX;
     for(var i=0;i<fit.lines.length;i++){
-      var ly = y0 + (i + 0.5)*g.lh*L;
+      var ly = y0 + (i + 0.5)*g.lh*PX;
       c.strokeText(fit.lines[i], 0, ly);
       c.fillText(fit.lines[i], 0, ly);
     }
@@ -8654,14 +8795,14 @@ function drawSlotLabel2D(c, s, ready){
   }
   if(F.par){
     /* 앞방향 표식 글씨(전방/FRONT/前方/车头) — 화살표 바로 뒤, 주차칸 글씨와 같은 바닥 방향 고정 */
-    var arr = slotNoseArrow(F.hl, F.hw);
+    var arr = slotNoseArrow(F.hl, F.hw, F.rightB);
     c.save();
     c.translate(s.x + ch*arr.labelX, s.y + sh*arr.labelX);
     c.rotate(s.h + Math.PI/2);
-    var Ldir = arr.labelSize;
+    c.scale(arr.labelSize / PX, arr.labelSize / PX);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    c.font = slotLabelFont(Ldir);
-    c.lineWidth = Ldir * 0.13; c.strokeStyle = col.stroke; c.fillStyle = col.fill;
+    c.font = slotLabelFont(PX);
+    c.lineWidth = PX * 0.13; c.strokeStyle = col.stroke; c.fillStyle = col.fill;
     c.strokeText(slotNoseText(), 0, 0); c.fillText(slotNoseText(), 0, 0);
     c.restore();
   }
@@ -9012,8 +9153,9 @@ function ckGroundEllipse(c, x, y, rx, ry, ang, color){
 }
 /* 지면 글씨 — (ux,uy)가 글씨의 위쪽(월드 방향). flip=true면 거울상 화면(사이드·룸미러)에서도
    글씨가 정방향으로 읽히도록 오른쪽 방향을 뒤집는다. 외곽선을 함께 그려 선명하게 한다. */
+var CK_TEXT_SCALE = 100;   /* 바닥 글씨도 100단위 기준 폰트로 그린 뒤 줄여 — 작은 폰트 자간 반올림 방지 */
 function ckGroundText(c, x, y, ux, uy, txt, size, color, strokeCol, strokeW, flip, fontCss){
-  var rx = flip ? uy : -uy, ry = flip ? -ux : ux, scale = 8;
+  var rx = flip ? uy : -uy, ry = flip ? -ux : ux, scale = CK_TEXT_SCALE;
   var p0 = ckP(x, y, 0.01);
   var pR = ckP(x + rx/scale, y + ry/scale, 0.01);
   var pD = ckP(x - ux/scale, y - uy/scale, 0.01);
@@ -9227,16 +9369,16 @@ function ckDrawSlot3D(c, now){
     var totalH = (g.pCap + g.gap + g.n*g.lh) * L;
     var place = function(up, txt, size, isP){
       ckGroundText(c, baseX + ux*up, baseY + uy*up, ux, uy, txt, size, lcol.fill, lcol.stroke, isP ? 0.14 : 0.13, flip,
-        isP ? null : slotLabelFont(size * 8));
+        isP ? null : slotLabelFont(size * CK_TEXT_SCALE));
     };
     place(totalH/2 - g.pCap*L/2, 'P', g.pFont * L, true);
     var ly0 = totalH/2 - (g.pCap + g.gap) * L;
     for(var li = 0; li < fit.lines.length; li++) place(ly0 - (li + 0.5)*g.lh*L, fit.lines[li], L, false);
   }
   if(F.par){
-    var arr2 = slotNoseArrow(hl, hw);
+    var arr2 = slotNoseArrow(hl, hw, F.rightB);
     ckGroundText(c, s.x + ch*arr2.labelX, s.y + sh*arr2.labelX, ux, uy, slotNoseText(), arr2.labelSize,
-      lcol.fill, lcol.stroke, 0.13, flip, slotLabelFont(arr2.labelSize * 8));
+      lcol.fill, lcol.stroke, 0.13, flip, slotLabelFont(arr2.labelSize * CK_TEXT_SCALE));
   }
 }
 function ckDrawShadows(c){
@@ -9300,6 +9442,74 @@ function ckBox3D(c, cx, cy, ang, l, w, z0, z1, cols, offF, offS){
     ckFillPoly(c, F.pts, F.col, 'rgba(0,0,0,.26)', 1);
   }
 }
+/* 노란 안전띠 + 검정 사선 빗금 (Canvas 3D 원근 · 1인칭/거울 소프트 폴백)
+   pA→pB가 길이 방향, pA→pD가 밴드 폭 방향. 클리핑한 띠 안에 사선 빗금을 긋는다. */
+function ckHazardBand3D(c, pA, pB, pC, pD){
+  if(!ckPathWorld(c, [pA, pB, pC, pD])) return;
+  var ux = pB.x-pA.x, uy = pB.y-pA.y, uz = pB.z-pA.z, L = Math.sqrt(ux*ux+uy*uy+uz*uz);
+  var vx = pD.x-pA.x, vy = pD.y-pA.y, vz = pD.z-pA.z, W = Math.sqrt(vx*vx+vy*vy+vz*vz);
+  if(!(L > 0.02) || !(W > 0.02)) return;
+  c.save();
+  c.clip();
+  c.fillStyle = HAZ_YELLOW; c.fillRect(-1e5, -1e5, 2e5, 2e5);
+  c.fillStyle = HAZ_DARK;
+  var sw = W * 0.80, step = W * 2.30, s;
+  function P(u, v){
+    var a = u / L, b = v / W;
+    return { x: pA.x + ux*a + vx*b, y: pA.y + uy*a + vy*b, z: pA.z + uz*a + vz*b };
+  }
+  for(s = -W; s < L + W; s += step){
+    var poly = [[0,0],[L,0],[L,W],[0,W]];
+    var aa = s, bb = s + sw;
+    poly = clipPolyHalfPlane(poly, function(p){ return (p[0]+p[1]) - aa; });
+    if(poly.length < 3) continue;
+    poly = clipPolyHalfPlane(poly, function(p){ return bb - (p[0]+p[1]); });
+    if(poly.length < 3) continue;
+    var pts = [];
+    for(var q=0;q<poly.length;q++) pts.push(P(poly[q][0], poly[q][1]));
+    ckFillPoly(c, pts, HAZ_DARK, null);
+  }
+  c.restore();
+}
+function ckBoxHazard3D(c, cx, cy, l, w, z1, isCurb){
+  var hx = l/2, hy = w/2, i;
+  var hBand = isCurb ? Math.min(0.11, hy*0.45) : Math.min(0.19, hy*0.45, hx*0.45);
+  /* 상단 테두리 노란 안전띠 — 카메라가 윗면보다 높을 때만 보인다 */
+  if(CK.ez > z1 + 0.01){
+    var zt = z1 + 0.006;
+    function T(x, y){ return {x:x, y:y, z:zt}; }
+    ckHazardBand3D(c, T(cx-hx,cy-hy), T(cx+hx,cy-hy), T(cx+hx,cy-hy+hBand), T(cx-hx,cy-hy+hBand));
+    ckHazardBand3D(c, T(cx-hx,cy+hy-hBand), T(cx+hx,cy+hy-hBand), T(cx+hx,cy+hy), T(cx-hx,cy+hy));
+    ckHazardBand3D(c, T(cx-hx,cy-hy+hBand), T(cx-hx,cy+hy-hBand), T(cx-hx+hBand,cy+hy-hBand), T(cx-hx+hBand,cy-hy+hBand));
+    ckHazardBand3D(c, T(cx+hx-hBand,cy-hy+hBand), T(cx+hx-hBand,cy+hy-hBand), T(cx+hx,cy+hy-hBand), T(cx+hx,cy-hy+hBand));
+  }
+  var hSide = isCurb ? Math.min(0.09, z1*0.42) : Math.min(0.16, z1*0.30);
+  var zb = z1 - hSide, off = 0.006;
+  /* +x 면 (정면) */
+  if(CK.ex > cx + hx){
+    var fx = cx + hx + off;
+    ckHazardBand3D(c, {x:fx,y:cy-hy,z:zb}, {x:fx,y:cy+hy,z:zb}, {x:fx,y:cy+hy,z:z1}, {x:fx,y:cy-hy,z:z1});
+    if(!isCurb){ var hb0 = Math.min(0.10, z1*0.2); ckHazardBand3D(c, {x:fx,y:cy-hy,z:0.008}, {x:fx,y:cy+hy,z:0.008}, {x:fx,y:cy+hy,z:hb0}, {x:fx,y:cy-hy,z:hb0}); }
+  }
+  /* -x 면 */
+  if(CK.ex < cx - hx){
+    var fx2 = cx - hx - off;
+    ckHazardBand3D(c, {x:fx2,y:cy-hy,z:zb}, {x:fx2,y:cy+hy,z:zb}, {x:fx2,y:cy+hy,z:z1}, {x:fx2,y:cy-hy,z:z1});
+    if(!isCurb){ var hb1 = Math.min(0.10, z1*0.2); ckHazardBand3D(c, {x:fx2,y:cy-hy,z:0.008}, {x:fx2,y:cy+hy,z:0.008}, {x:fx2,y:cy+hy,z:hb1}, {x:fx2,y:cy-hy,z:hb1}); }
+  }
+  /* -y 면 */
+  if(CK.ey < cy - hy){
+    var fy = cy - hy - off;
+    ckHazardBand3D(c, {x:cx-hx,y:fy,z:zb}, {x:cx+hx,y:fy,z:zb}, {x:cx+hx,y:fy,z:z1}, {x:cx-hx,y:fy,z:z1});
+    if(!isCurb){ var hb2 = Math.min(0.10, z1*0.2); ckHazardBand3D(c, {x:cx-hx,y:fy,z:0.008}, {x:cx+hx,y:fy,z:0.008}, {x:cx+hx,y:fy,z:hb2}, {x:cx-hx,y:fy,z:hb2}); }
+  }
+  /* +y 면 */
+  if(CK.ey > cy + hy){
+    var fy2 = cy + hy + off;
+    ckHazardBand3D(c, {x:cx-hx,y:fy2,z:zb}, {x:cx+hx,y:fy2,z:zb}, {x:cx+hx,y:fy2,z:z1}, {x:cx-hx,y:fy2,z:z1});
+    if(!isCurb){ var hb3 = Math.min(0.10, z1*0.2); ckHazardBand3D(c, {x:cx-hx,y:fy2,z:0.008}, {x:cx+hx,y:fy2,z:0.008}, {x:cx+hx,y:fy2,z:hb3}, {x:cx-hx,y:fy2,z:hb3}); }
+  }
+}
 function ckDrawObstacle3D(c, o){
   /* 기둥은 차량·장애물 위에 반투명으로 합성하는 ckDrawPillars3D에서 따로 그린다 */
   if(o.r || o.kind === 'pillar') return;
@@ -9315,6 +9525,7 @@ function ckDrawObstacle3D(c, o){
     cols = {top:'#4E555F', front:'#444B55', rear:'#333941', side:'#3E444D', side2:'#383E46'};
   }
   ckBox3D(c, o.x, o.y, 0, o.w, o.h, 0, z1, cols, 0, 0);
+  ckBoxHazard3D(c, o.x, o.y, o.w, o.h, z1, o.kind === 'curb');
 }
 /* ───────────────────────── 반투명 입체 기둥 공통 ─────────────────────────
    기둥(pillar)을 바닥에 깔린 원이 아니라 바닥에서 위로 솟은 원기둥(노랑·검정 안전 띠 + 상단 캡)으로 그린다.
@@ -12239,6 +12450,7 @@ try{ applyViewport(true); }catch(e){}
 })();
 
 </script>
+
 <script>
 /* ── PWA: 서비스 워커 등록 (GitHub Pages) ─────────────────────── */
 (function(){
