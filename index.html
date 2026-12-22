@@ -4634,7 +4634,8 @@ function renderPersp(view, cars, props, opts){
     var R = [-sh*mx, ch*mx, 0];
     var Uu = [ch*sp, sh*sp, cp];
     var E = [view.ex, view.ey, view.ez];
-    var vp = perspVP(E, R, Uu, F, view.focal/(view.W/2), view.focal/(view.H/2), view.near || 0.14, 42);
+    /* v27: 원경 주변차(trafficFar LOD, 360m)까지 GL 레이어에서도 보이도록 far 클리핑을 넓힘 */
+    var vp = perspVP(E, R, Uu, F, view.focal/(view.W/2), view.focal/(view.H/2), view.near || 0.14, 360);
     setVP(vp, E, opts.theme);
     /* 이 카메라(오른손 아님: x=오른쪽, y=위, z=앞)에서는 정면이 창 좌표에서 CCW, 거울상(mx=-1)에서는 CW가 된다 */
     gl.frontFace(mx < 0 ? gl.CW : gl.CCW);
@@ -11190,7 +11191,7 @@ function drawChaseCars3D(c){
   }
   if(typeof window.Car3D.renderPerspSoft === 'function'){
     try{
-      return window.Car3D.renderPerspSoft(c, view, cars, { lod: 'lo', bufName: 'chase_main', scale: 1, maxPx: 420000, maxDist: 240 });
+      return window.Car3D.renderPerspSoft(c, view, cars, { lod: 'lo', bufName: 'chase_main', scale: 1, maxPx: 420000, maxDist: 360 });
     }catch(e){}
   }
   return false;
@@ -12503,7 +12504,7 @@ function roadTrafficCarsFor3D(){
     var tr = ROAD.traffic[i];
     if(tr.gone) continue;
     var dx = tr.x - ex, dy = tr.y - ey, d = Math.hypot(dx, dy);
-    if(d > 280) continue;
+    if(d > 420) continue;
     var along = dx * ch + dy * sh;
     if(along < -26 && d > 26) continue;    /* 후방 먼 차량은 거울 전용으로 제외 */
     out.push({ x: tr.x, y: tr.y, h: tr.h, l: tr.l, w: tr.w, type: roadTrafficBodyType(tr), color: tr.col,
@@ -12573,7 +12574,7 @@ function softDrawCockpitObjects(c, cssW, cssH, title){
   return window.Car3D.renderPerspSoft(c, view, cars, {
     lod: (isMain || !isRoom) ? 'mini' : 'lo', bufName: isMain ? 'ck_main' : ('ck_' + title),
     scale: isMain ? 0.92 : (isRoom ? 1.25 : 1), maxPx: isMain ? 300000 : (isRoom ? 160000 : 70000),
-    maxDist: isMain ? (ROAD.on ? 240 : 38) : 30,
+    maxDist: isMain ? (ROAD.on ? 360 : 38) : 30,
     budget: undefined
   });
 }
@@ -14834,8 +14835,8 @@ var ROAD_ARROW_SHAPE = [[1.3,0],[0.05,0.78],[0.05,0.28],[-0.95,0.28],[-0.95,-0.2
 function ckDrawRoute3D(c, B){
   var co = ROAD.course; if(!co) return;
   var rt = co.route, ex = CK.ex, ey = CK.ey, i, k;
-  var farR = (CK.mx === -1) ? 150 : ((CK.W && CK.W < 430) ? 250 : 400);
-  var arrowR = (CK.mx === -1) ? 90 : ((CK.W && CK.W < 430) ? 150 : 250);
+  var farR = (CK.mx === -1) ? 195 : ((CK.W && CK.W < 430) ? 375 : 600);
+  var arrowR = (CK.mx === -1) ? 117 : ((CK.W && CK.W < 430) ? 225 : 375);
   for(i = 0; i < rt.length - 1; i++){
     var x1 = rt[i][0], y1 = rt[i][1], x2 = rt[i+1][0], y2 = rt[i+1][1];
     var mx = (x1+x2)/2, my = (y1+y2)/2;
@@ -15000,19 +15001,19 @@ function ckDrawRoadSide(c, now){
   for(i = 0; i < A.sigJ.length; i++){
     var sj = A.sigJ[i];
     var dsj = Math.hypot(sj.x - ex, sj.y - ey);
-    if(dsj > (small ? 150 : 225)) continue;
+    if(dsj > (small ? 225 : 338)) continue;
     if((sj.x - ex)*CK.ch + (sj.y - ey)*CK.sh < -10) continue;
     for(k = 0; k < sj.heads.length; k++){
       var hd = sj.heads[k];
       var dhd = Math.hypot(hd[0] - ex, hd[1] - ey);
-      if(dhd > (small ? 142 : 215)) continue;
+      if(dhd > (small ? 213 : 323)) continue;
       items.push({ t:0, x:hd[0], y:hd[1], ax:hd[2], d:dhd, sj:sj });
     }
   }
   for(i = 0; i < A.signs.length; i++){
     var sg = A.signs[i];
     var dsg = Math.hypot(sg.x - ex, sg.y - ey);
-    if(dsg > (small ? 125 : 205)) continue;
+    if(dsg > (small ? 188 : 308)) continue;
     if((sg.x - ex)*CK.ch + (sg.y - ey)*CK.sh < -8) continue;
     items.push({ t:1, x:sg.x, y:sg.y, a:sg.a, sp:sg.sp, d:dsg });
   }
@@ -15253,7 +15254,7 @@ function ckDrawTree3D(c, t){
   function rn(k){ var v = Math.sin(sd*1.37 + k*2.41) * 43758.5453; return v - Math.floor(v); }
   var day = worldDay();
   /* v25 원경 LOD — 줄기·수관 3덩어리만: 가지·잎결·하이라이트·그림자 생략 */
-  if((t._d != null ? t._d : top.z) > (CK.W < 430 ? 95 : 130)){
+  if((t._d != null ? t._d : top.z) > (CK.W < 430 ? 143 : 195)){
     var tonesF = day ? [['#2B6E3A','#3F8E4A','#5DAA5F'], ['#2A6B44','#3D8A58','#59A469'], ['#2E7036','#448C42','#63A655']][t.c % 3]
                      : [['#123020','#1D4A30','#2E6A41'], ['#143427','#235139','#35764D'], ['#173720','#25522E','#3A763F']][t.c % 3];
     var twF = Math.max(1.2, 0.105 * CK.focal / Math.max(1, base.z));
@@ -15342,7 +15343,7 @@ function ckDrawLamp3D(c, l){
   var sc = CK.focal / tip.z;
   if(sc < 1.4) return;
   var day = worldDay();
-  var farL = (l._d != null ? l._d : tip.z) > (CK.W < 430 ? 115 : 155);
+  var farL = (l._d != null ? l._d : tip.z) > (CK.W < 430 ? 173 : 233);
   c.strokeStyle = day ? '#6D7885' : '#1D2530'; c.lineWidth = Math.max(1, 0.12 * CK.focal / b0.z); c.lineCap = 'round';
   c.beginPath(); c.moveTo(b0.x, b0.y); c.lineTo(top.x, top.y); c.stroke();
   c.strokeStyle = day ? 'rgba(255,255,255,.45)' : 'rgba(150,170,196,.40)'; c.lineWidth = Math.max(0.7, 0.035 * CK.focal / b0.z);
@@ -15378,8 +15379,8 @@ function ckDrawRoadScenery3D(c, now){
   var W = CK.W, small = W < 430;
   /* v25: 건물·가로수·가로등 가시 거리를 넓히고 원경은 단순 실루엣 LOD로 그린다 */
   var mirror = (CK.mx === -1);
-  var RB = mirror ? (small ? 180 : 250) : (small ? 340 : 520);
-  var RT = mirror ? (small ? 70 : 95) : (small ? 140 : 195);
+  var RB = mirror ? (small ? 234 : 325) : (small ? 510 : 780);
+  var RT = mirror ? (small ? 91 : 124) : (small ? 210 : 293);
   var stamp = ++ROADSC.qc;
   var all = roadSceneryNear(S, ex, ey, RB, stamp);
   var list = [], i, it;
@@ -15401,7 +15402,7 @@ function ckDrawRoadScenery3D(c, now){
     list.push(it);
   }
   list.sort(function(a, b){ return b._d - a._d; });
-  var nearB = small ? 75 : 112;
+  var nearB = small ? 113 : 168;
   for(i = 0; i < list.length; i++){
     it = list[i];
     if(it.t === 3) ckDrawBld3D(c, it, it._d, nearB, now);
@@ -15417,7 +15418,7 @@ function ckDrawRoadScenery3D(c, now){
    · 시작점·진행 방향 기준 앞쪽 16~115m에만 생성하고 145m 밖은 버린다.
    · 3D(1인칭)는 원거리 컬링 + 헤드·테일라이트 빛 번짐, 2D(추적·탑뷰)는 탑뷰 차체·불빛. */
 var ROAD_TRAFFIC_MAX = 8;
-var ROAD_TRAFFIC_FAR = 230;
+var ROAD_TRAFFIC_FAR = 345;
 function roadTrafficReset(){
   ROAD.traffic = [];
   ROAD.trafficT = 0.05;
@@ -15624,13 +15625,13 @@ function roadTrafficTick(dt, car){
     if(!ROAD.trafficInit){
       ROAD.trafficInit = true;
       roadTrafficSpawnLead(car, A);
-      var bands = [[12, 26], [16, 36], [26, 54], [40, 84], [64, 124], [104, 186]];
+      var bands = [[18, 39], [24, 54], [39, 81], [60, 126], [96, 186], [156, 279]];
       var prefs = ['suv', 'bus', 'truck', 'car', 'car', 'car'];
       for(var bi = 0; bi < bands.length; bi++){
         for(var at = 0; at < 4; at++){ if(roadTrafficSpawn(car, A, bands[bi][0], bands[bi][1], prefs[bi])) break; }
       }
     } else if(list.length < ROAD_TRAFFIC_MAX){
-      roadTrafficSpawn(car, A, 26, 170);
+      roadTrafficSpawn(car, A, 39, 255);
     }
   }
 }
@@ -15815,7 +15816,7 @@ function ckDrawRoadTraffic3D(c, now){
   var list = ROAD.traffic; if(!list || !list.length) return;
   var ex = CK.ex, ey = CK.ey, i;
   var small = CK.W < 430;
-  var maxD = small ? 170 : 250;
+  var maxD = small ? 255 : 375;
   var vis = [];
   for(i = 0; i < list.length; i++){
     var tr = list[i];
@@ -15832,10 +15833,10 @@ function ckDrawRoadTraffic3D(c, now){
   var day = worldDay();
   for(i = 0; i < vis.length; i++){
     var tr2 = vis[i];
-    if(tr2._d < 110) ckTrafficGroundGlow3D(c, tr2, now);
+    if(tr2._d < 165) ckTrafficGroundGlow3D(c, tr2, now);
     if(use3d){
       /* 3D 레이어(Car3D 메시)가 차체를 그린다 — 소프트 래스터는 그림자가 없으므로 캔버스 접지 그림자만 추가 */
-      if(!gl3d && tr2._d < 95){
+      if(!gl3d && tr2._d < 143){
         var shx = day ? 0.30 : 0.08, shy2 = day ? 0.32 : 0.08;
         ckGroundEllipse(c, tr2.x + shx, tr2.y + shy2, tr2.l*0.52 + 0.26, tr2.w*0.54 + 0.22, tr2.h, day ? 'rgba(6,12,22,.22)' : 'rgba(0,0,0,.32)');
         ckGroundEllipse(c, tr2.x + shx*0.45, tr2.y + shy2*0.45, tr2.l*0.50 + 0.08, tr2.w*0.52 + 0.06, tr2.h, 'rgba(0,0,0,.34)');
@@ -15958,8 +15959,8 @@ function ckDrawRoadRails3D(c, now){
   var A = ROAD.area; if(!A) return;
   var ex = CK.ex, ey = CK.ey, i, k;
   var mirrorR = (CK.mx === -1);
-  var maxD = mirrorR ? 130 : ((CK.W < 430) ? 165 : 230);
-  var postMax = mirrorR ? 70 : ((CK.W < 430) ? 105 : 150);
+  var maxD = mirrorR ? 169 : ((CK.W < 430) ? 248 : 345);
+  var postMax = mirrorR ? 91 : ((CK.W < 430) ? 158 : 225);
   var vis = roadVisWays(A, ex, ey, maxD);
   var day = worldDay();
   var railCol = day ? '#DAE1E8' : 'rgba(214,226,240,.9)';
@@ -16163,7 +16164,7 @@ function ckDrawRoadGantries3D(c, now){
     var g = list[i];
     if(g.course && g.course !== ROAD.courseId) continue;
     var dx = g.x - ex, dy = g.y - ey, d = Math.hypot(dx, dy);
-    if(d > 330 || d < 6) continue;
+    if(d > 495 || d < 6) continue;
     var fdot = dx * Math.cos(g.ang) + dy * Math.sin(g.ang);
     if(fdot < -2) continue;                   /* 앞쪽에서 보면 표지판 뒷면이라 그리지 않는다 */
     if((dx * CK.ch + dy * CK.sh) < -4) continue;
@@ -16174,7 +16175,7 @@ function ckDrawRoadGantries3D(c, now){
   if(!vis.length) return;
   vis.sort(function(a, b){ return b._d - a._d; });
   for(i = 0; i < vis.length; i++){
-    if(vis[i]._d > 300) continue;
+    if(vis[i]._d > 450) continue;
     ckDrawGantry3D(c, vis[i]);
   }
 }
@@ -16186,11 +16187,12 @@ function ckDrawRoadGround(c, now){
   var day = worldDay();
   /* v25: 주행 중 앞길이 멀리 보이도록 도로·표시 가시 거리를 넓히고, 거리별 LOD로 원경은 단순화한다.
      mirror = 룸미러·사이드미러(거울상 CK.mx=-1) — 작은 화면이라 축소 LOD */
+  /* v27: v25/v26 대비 가시 거리·LOD 반경을 1.5배로 넓힌다 (거울상은 1.3배) */
   var mirror = (CK.mx === -1);
-  var R3 = mirror ? (small ? 210 : 290) : (small ? 450 : 660);   /* 도로 표면 가시 거리 */
-  var RN = mirror ? (small ? 105 : 130) : (small ? 145 : 180);   /* 근거리 상세 한계 */
-  var MD = mirror ? (small ? 120 : 160) : (small ? 210 : 300);   /* 차선·노면표시 가시 거리 */
-  var SIDE_FAR = RN + 110;                                        /* 인도·연석 띠 생략 거리(원경은 아스팔트만) */
+  var R3 = mirror ? (small ? 275 : 380) : (small ? 675 : 990);   /* 도로 표면 가시 거리 */
+  var RN = mirror ? (small ? 136 : 170) : (small ? 218 : 270);   /* 근거리 상세 한계 */
+  var MD = mirror ? (small ? 156 : 208) : (small ? 315 : 450);   /* 차선·노면표시 가시 거리 */
+  var SIDE_FAR = mirror ? (RN + 140) : (RN + 165);                /* 인도·연석 띠 생략 거리(원경은 아스팔트만) */
   var gy = Math.max(0, Math.min(H, hz));
   c.save();
   var g = c.createLinearGradient(0, hz, 0, H);
@@ -16198,7 +16200,7 @@ function ckDrawRoadGround(c, now){
   else { g.addColorStop(0, '#2C3540'); g.addColorStop(0.35, '#222932'); g.addColorStop(1, '#171C23'); }
   c.fillStyle = g; c.fillRect(0, gy, W, H - gy);
   c.restore();
-  var landR = R3 + 150;
+  var landR = R3 + 225;
   ckFillPoly(c, ckRect3(ex - landR, ey - landR, ex + landR, ey + landR), RC.land, null);
   /* 지평선 안개 띠 — 하늘 빛과 이어지는 대기 원근 */
   var pal = roadSkyPalette();
@@ -16302,7 +16304,7 @@ function ckDrawRoadGround(c, now){
   // 교차로 바닥 패치 + 신호 교차로 박스(노란 격자)
   for(i = 0; i < A.junctions.length; i++){
     var j = A.junctions[i];
-    if(Math.hypot(j.x - ex, j.y - ey) > (small ? 160 : 260)) continue;
+    if(Math.hypot(j.x - ex, j.y - ey) > (small ? 240 : 390)) continue;
     if((j.x - ex)*CK.ch + (j.y - ey)*CK.sh < -j.r1 - 4) continue;
     var r0 = j.r1 - 2.6; if(r0 < 3) continue;
     var poly = [], N = 10;
@@ -16311,7 +16313,7 @@ function ckDrawRoadGround(c, now){
       poly.push({ x: j.x + Math.cos(aa)*r0, y: j.y + Math.sin(aa)*r0, z: 0 });
     }
     B.patch.push(poly);
-    if(j.sj >= 0 && r0 >= 5 && Math.hypot(j.x - ex, j.y - ey) < (small ? 150 : 210)){
+    if(j.sj >= 0 && r0 >= 5 && Math.hypot(j.x - ex, j.y - ey) < (small ? 225 : 315)){
       var cr3 = r0 * 0.80;
       for(var jd2 = 0; jd2 < 2; jd2++){
         var ja2 = jd2 ? Math.PI/4 : -Math.PI/4, jux2 = Math.cos(ja2), juy2 = Math.sin(ja2), jnx2 = -juy2, jny2 = jux2;
@@ -16324,12 +16326,12 @@ function ckDrawRoadGround(c, now){
     }
   }
   // 차선
-  var LD = mirror ? (small ? 105 : 130) : (small ? 150 : 185);
+  var LD = mirror ? (small ? 136 : 170) : (small ? 225 : 278);
   for(i = 0; i < vis.length; i++) ckDrawLines3D(c, vis[i], B, LD, MD);
   // 횡단보도
   for(i = 0; i < A.crossings.length; i++){
     var cr = A.crossings[i];
-    if(Math.hypot(cr[0] - ex, cr[1] - ey) > (small ? 140 : 210)) continue;
+    if(Math.hypot(cr[0] - ex, cr[1] - ey) > (small ? 210 : 315)) continue;
     if((cr[0] - ex)*CK.ch + (cr[1] - ey)*CK.sh < -9) continue;
     var ca = cr[2], cdx = Math.cos(ca), cdy = Math.sin(ca), pxn = -cdy, pyn = cdx;
     var cw = cr[3];
@@ -16341,7 +16343,7 @@ function ckDrawRoadGround(c, now){
   for(i = 0; i < A.stops.length; i++){
     var st = A.stops[i];
     var smx = (st[0]+st[2])/2 - ex, smy = (st[1]+st[3])/2 - ey;
-    if(smx*smx + smy*smy > (small ? 150 : 230)*(small ? 150 : 230)) continue;
+    if(smx*smx + smy*smy > (small ? 225 : 345)*(small ? 225 : 345)) continue;
     if(smx*CK.ch + smy*CK.sh < -9) continue;
     ckQuadPush(B.stop, st[0], st[1], st[2], st[3], 0.58);
   }
@@ -16352,7 +16354,7 @@ function ckDrawRoadGround(c, now){
   /* 수면 하이라이트 · 물결 띠 (노을 반사 + 시간에 따라 흐르는 잔물결) */
   for(i = 0; i < A.water.length; i++){
     var wa2 = A.water[i], wb2 = wa2.bb;
-    if(wb2[2] < ex - 170 || wb2[0] > ex + 170 || wb2[3] < ey - 170 || wb2[1] > ey + 170) continue;
+    if(wb2[2] < ex - 255 || wb2[0] > ex + 255 || wb2[3] < ey - 255 || wb2[1] > ey + 255) continue;
     var wp2 = [];
     for(k = 0; k < wa2.p.length; k++) wp2.push({ x: wa2.p[k][0], y: wa2.p[k][1], z: 0.006 });
     if(!ckPathWorld(c, wp2)) continue;
@@ -17921,7 +17923,7 @@ window.__v25diag = function(){
       });
       out.traffic3d = (typeof roadTraffic3DRender === 'function') ? roadTraffic3DRender() : null;
       out.traffic3dList = (typeof roadTrafficCarsFor3D === 'function') ? roadTrafficCarsFor3D().length : 0;
-      out.lod = { R3: (CK.W < 430 ? 450 : 660), RN: (CK.W < 430 ? 145 : 180), lineFar: (CK.W < 430 ? 210 : 300), bld: (CK.W < 430 ? 340 : 520), tree: (CK.W < 430 ? 140 : 195) };
+      out.lod = { R3: (CK.W < 430 ? 675 : 990), RN: (CK.W < 430 ? 218 : 270), lineFar: (CK.W < 430 ? 315 : 450), bld: (CK.W < 430 ? 510 : 780), tree: (CK.W < 430 ? 210 : 293), trafficKeep: 345, traffic3d: (CK.W < 430 ? 255 : 375) };
     }
     return out;
   }catch(e){ return { error: String(e) }; }
