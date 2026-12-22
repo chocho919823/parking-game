@@ -3156,6 +3156,260 @@ function addWheel(mb, sp, xw, side, hi, mini){
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   주변 AI 차량용 경량 입체 메시 ('traffic' LOD) — v25
+   · Car3D 캐논 스펙(WP·TP·cab·램프/번호판 좌표)을 그대로 재사용해
+     보닛·루프·트렁크 경사, 경사진 앞·뒷유리, 측면 창문, 숄더·크라운,
+     휠하우스·바퀴(addWheel 미니), 사이드미러, 헤드/테일램프, 번호판,
+     그릴·인테이크까지 약 700~800 삼각형으로 줄인 메시를 만든다.
+   · 렌더는 기존 Car3D 셰이더(GL) · 소프트 래스터라이저(softMesh)를 그대로 쓴다.
+   · 버스·트럭은 전용 박스 기반 저폴리곤 메시를 만든다.
+   ═══════════════════════════════════════════════════════════════ */
+CAR_SPECS.bus = { id:'bus', l:10.4, w:2.48, hw:1.24, hl:5.2, wb:6.0, R:0.50, tireW:0.28, rimR:0.27, roofTop:3.12, archRa:0.55, archZc:0.50 };
+CAR_SPECS.truck = { id:'truck', l:7.4, w:2.34, hw:1.17, hl:3.7, wb:4.2, R:0.44, tireW:0.25, rimR:0.25, roofTop:3.10, archRa:0.49, archZc:0.44 };
+
+/* 원경용 간단 바퀴 — 타이어 원판 + 알로이 원판 + 허브 (6각) */
+function addWheelFar(mb, sp, xw, side){
+  var yT = side * (sp.hw - 0.002);
+  addDisc(mb, xw, yT, sp.R, sp.R, 2, side, 6);
+  addDisc(mb, xw, yT + side * 0.004, sp.R, sp.rimR * 0.98, 4, side, 6);
+  addDisc(mb, xw, yT + side * 0.006, sp.R, sp.rimR * 0.34, 8, side, 5);
+}
+function buildTrafficMesh(type, far){
+  if(type === 'bus') return buildTrafficBusMesh(far);
+  if(type === 'truck') return buildTrafficTruckMesh(far);
+  var sp = CAR_SPECS[type] || CAR_SPECS.sedan;
+  var mb = new MB();
+  var hl = sp.hl, hw = sp.hw, i, k, s;
+  var cS = sp.cSh || 0.05, cV = sp.cSv || 0.045, cb = sp.cab;
+  var rY = cb.roofY, bY = cb.baseY, rZ = cb.roofZ, rCh = cb.roofCham || 0.05, rCz = cb.roofChamZ || 0.022;
+  var rYt = rY - rCh, rZt = rZ - rCz;
+  var zDeckC = zTop(sp, cb.deck) - 0.012, zCowlC = zTop(sp, cb.cowl) - 0.012;
+  var crown = (LINE_V3[sp.id] || LINE_V3.sedan).crown || 0.01;
+
+  /* ── 1. 단면 스테이션: 양 끝 + 휠하우스 경계 ── */
+  var xs = [];
+  function addX(x){
+    var xx = clamp(x, -hl + 0.001, hl - 0.001);
+    for(var q = 0; q < xs.length; q++) if(Math.abs(xs[q] - xx) < 0.04) return;
+    xs.push(xx);
+  }
+  addX(-hl); addX(-hl + 0.22); addX(-hl * 0.52); addX(0); addX(hl * 0.52); addX(hl - 0.22); addX(hl);
+  for(k = 0; k < 2; k++){
+    var xw = sp.wheels[k], rr = sp.archRa;
+    addX(xw - rr); addX(xw - rr * 0.58); addX(xw); addX(xw + rr * 0.58); addX(xw + rr);
+  }
+  xs.sort(function(a, b){ return a - b; });
+
+  /* ── 2. 옆면 · 숄더 · 상면 데크 ── */
+  for(s = -1; s <= 1; s += 2){
+    for(i = 0; i < xs.length - 1; i++){
+      var x0 = xs[i], x1 = xs[i + 1];
+      var y0 = ySide(sp, x0), y1 = ySide(sp, x1);
+      var t0 = zTop(sp, x0), t1 = zTop(sp, x1);
+      var b0 = bottomAt(sp, x0), b1 = bottomAt(sp, x1);
+      polyFace(mb, [[x0, s * y0, b0], [x1, s * y1, b1], [x1, s * y1, t1 - cV], [x0, s * y0, t0 - cV]], 0, [0, s, 0.04]);
+      polyFace(mb, [[x0, s * y0, t0 - cV], [x1, s * y1, t1 - cV], [x1, s * (y1 - cS), t1], [x0, s * (y0 - cS), t0]], 0, [0, s * 0.72, 0.70]);
+    }
+  }
+  for(i = 0; i < xs.length - 1; i++){
+    var a0 = xs[i], a1 = xs[i + 1];
+    var ya0 = ySide(sp, a0) - cS, ya1 = ySide(sp, a1) - cS, za0 = zTop(sp, a0), za1 = zTop(sp, a1);
+    polyFace(mb, [[a0, -ya0, za0], [a0, 0, za0 + crown], [a1, 0, za1 + crown], [a1, -ya1, za1]], 0, [0, -0.16, 1]);
+    polyFace(mb, [[a0, 0, za0 + crown], [a0, ya0, za0], [a1, ya1, za1], [a1, 0, za1 + crown]], 0, [0, 0.16, 1]);
+  }
+
+  /* ── 3. 앞·뒤 캡 + 그릴·램프·번호판 ── */
+  function cap(dir){
+    var x = dir > 0 ? hl : -hl, y = ySide(sp, x), zt = zTop(sp, x), zb = sp.B0, zc = zt - cV, yt = y - cS;
+    polyFace(mb, [[x, -y, zb], [x, y, zb], [x, yt, zc], [x, yt * 0.45, zt], [x, -yt * 0.45, zt], [x, -yt, zc]], 0, [dir, 0, 0]);
+  }
+  cap(1); cap(-1);
+  function capQuad(dir, y0, y1, z0, z1, mat, off){
+    var x = dir * (hl + off);
+    polyFace(mb, [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], mat, [dir, 0, 0]);
+  }
+  function capHalf(dir, pts, mat, off){
+    for(var ss = -1; ss <= 1; ss += 2){
+      var arr = [], x = dir * (hl + off);
+      for(var pi = 0; pi < pts.length; pi++) arr.push([x, ss * pts[pi][0], pts[pi][1]]);
+      polyFace(mb, arr, mat, [dir, 0, 0]);
+    }
+  }
+  /* 앞모습: 그릴 · 크롬바 · 인테이크 · 헤드램프 · 번호판 */
+  var gr = sp.grille;
+  if(gr){
+    polyFace(mb, [[hl + 0.012, gr.top, gr.z1], [hl + 0.012, -gr.top, gr.z1], [hl + 0.012, -gr.bot, gr.z0], [hl + 0.012, gr.bot, gr.z0]], 11, [1, 0, 0]);
+    if(gr.bars >= 2) polyFace(mb, [[hl + 0.016, gr.top * 0.93, gr.z1 - 0.035], [hl + 0.016, -gr.top * 0.93, gr.z1 - 0.035], [hl + 0.016, -gr.bot * 0.93, gr.z1 - 0.06], [hl + 0.016, gr.bot * 0.93, gr.z1 - 0.06]], 4, [1, 0, 0]);
+  }
+  var ik = sp.intake;
+  if(ik) polyFace(mb, [[hl + 0.012, ik.top, ik.z1], [hl + 0.012, -ik.top, ik.z1], [hl + 0.012, -ik.bot, ik.z0], [hl + 0.012, ik.bot, ik.z0]], 11, [1, 0, 0]);
+  if(sp.head) capHalf(1, sp.head.house, 5, 0.016);
+  var pf = sp.plateF;
+  if(pf) capQuad(1, -pf.hw, pf.hw, pf.z0, pf.z1, 7, 0.020);
+  /* 뒷모습: 테일램프 · 라이트 바 · 번호판 · 디퓨저 */
+  if(sp.taill) capHalf(-1, sp.taill.house, 6, 0.016);
+  if(sp.tailBar) capQuad(-1, -sp.tailBar.hw, sp.tailBar.hw, sp.tailBar.z0, sp.tailBar.z1, 6, 0.020);
+  var pr = sp.plateR;
+  if(pr) capQuad(-1, -pr.hw, pr.hw, pr.z0, pr.z1, 7, 0.022);
+  var df = sp.diff;
+  if(df) capQuad(-1, -hw * 0.70, hw * 0.70, df.z0, df.z1, 12, 0.014);
+
+  /* ── 4. 캐빈: 옆벽 · 측면 유리 · 앞/뒷유리 · 루프 ── */
+  var wallDz = rZt - (zDeckC + zCowlC) / 2, wallDy = bY - rY, wallDl = Math.sqrt(wallDz * wallDz + wallDy * wallDy) || 1;
+  function wbase(s, a, b){
+    var bx = lerp(cb.deck, cb.cowl, a), bz = lerp(zDeckC, zCowlC, a), tx = lerp(cb.roofR, cb.roofF, a);
+    return [lerp(bx, tx, b), s * lerp(bY, rY, b), lerp(bz, rZt, b)];
+  }
+  function woff(s, p, off){ return [p[0], p[1] + s * (wallDz / wallDl) * off, p[2] + (wallDy / wallDl) * off]; }
+  function aAtX(x, b){ var xr = lerp(cb.deck, cb.roofR, b), xf = lerp(cb.cowl, cb.roofF, b); return (x - xr) / ((xf - xr) || 1e-6); }
+  function wallPt(s, x, b, off){ return woff(s, wbase(s, aAtX(x, b), b), off || 0); }
+  for(s = -1; s <= 1; s += 2){
+    /* 캐빈 옆벽(차체색) — 창문 뒤로 필러·창틀이 드러난다 */
+    polyFace(mb, [wbase(s, 0, 0), wbase(s, 1, 0), wbase(s, 1, 1), wbase(s, 0, 1)], 0, [0, s, 0.18]);
+    /* 측면 창문 — B필러 기준으로 앞·뒤 유리로 분할 */
+    var w0 = cb.wb0, w1 = cb.wb1, H = rZt - (zDeckC + zCowlC) / 2;
+    var bA = w0 + cb.trimB / H, bB = w1 - cb.trimT / H;
+    var bxF = function(b){ var tt = (b - w0) / (w1 - w0); return lerp(cb.xFrontB, cb.xFrontT, tt); };
+    var bxR = function(b){ var tt = (b - w0) / (w1 - w0); return lerp(cb.xRearB, cb.xRearT, tt); };
+    var pils = (cb.pillars || []).slice().sort(function(p, q){ return q - p; });
+    var pw = (cb.pillarW || 0.06) / 2, tr = cb.trim;
+    for(k = 0; k <= pils.length; k++){
+      var xlo = (k === pils.length) ? (function(){ return function(b){ return bxR(b) + tr; }; })() : (function(pk){ return function(b){ return pk + pw; }; })(pils[k]);
+      var xhi = (k === 0) ? (function(){ return function(b){ return bxF(b) - tr; }; })() : (function(pk){ return function(b){ return pk - pw; }; })(pils[k - 1]);
+      var c0 = [xlo(bA), bA * H], c1 = [xhi(bA), bA * H], c2 = [xhi(bB), bB * H], c3 = [xlo(bB), bB * H];
+      if(c1[0] - c0[0] < 0.03 || c2[0] - c3[0] < 0.03) continue;
+      polyFace(mb, [wallPt(s, c0[0], c0[1] / H, 0.006), wallPt(s, c1[0], c1[1] / H, 0.006), wallPt(s, c2[0], c2[1] / H, 0.006), wallPt(s, c3[0], c3[1] / H, 0.006)], 1, [0, s, 0.16]);
+    }
+  }
+  /* 앞유리 */
+  var wsB = cb.wsBase, wsT = Math.min(cb.wsTop, rYt - 0.008);
+  var xwsB = cb.cowl - 0.03, zwsB = zTop(sp, xwsB) + 0.003;
+  var xwsT = cb.roofF - 0.03, zwT = rZ - 0.022;
+  polyFace(mb, [[xwsB, -wsB, zwsB], [xwsB, wsB, zwsB], [xwsT, wsT, zwT], [xwsT, -wsT, zwT]], 1, [0.45, 0, 0.9]);
+  /* 뒷유리 */
+  var rwB = cb.rwBase, rwT = Math.min(cb.rwTop, rYt - 0.008);
+  var xrwB = cb.deck + 0.03, zrwB = zTop(sp, xrwB) + 0.003;
+  var xrwT = cb.roofR + 0.03, zrT = rZ - 0.022;
+  polyFace(mb, [[xrwB, -rwB, zrwB], [xrwB, rwB, zrwB], [xrwT, rwT, zrT], [xrwT, -rwT, zrT]], 1, [-0.45, 0, 0.9]);
+  /* 루프 — 좌우 2판 크라운 + 루프 엣지 챔퍼 */
+  var rzC = rZ + crown * 0.55;
+  polyFace(mb, [[cb.roofR, -rYt, rZ], [cb.roofR, 0, rzC], [cb.roofF, 0, rzC], [cb.roofF, -rYt, rZ]], 0, [0, -0.14, 1]);
+  polyFace(mb, [[cb.roofR, 0, rzC], [cb.roofR, rYt, rZ], [cb.roofF, rYt, rZ], [cb.roofF, 0, rzC]], 0, [0, 0.14, 1]);
+  for(s = -1; s <= 1; s += 2){
+    polyFace(mb, [[cb.roofR, s * rYt, rZ], [cb.roofF, s * rYt, rZ], [cb.roofF, s * rY, rZt], [cb.roofR, s * rY, rZt]], 0, [0, s * 0.7, 0.7]);
+  }
+  /* 선루프 · 루프 스포일러 · SUV 루프 레일 · 안테나 */
+  if(sp.sunroof && !far){
+    var sr = sp.sunroof;
+    polyFace(mb, [[sr.x0, -sr.hw, rzC + 0.006], [sr.x1, -sr.hw, rzC + 0.006], [sr.x1, sr.hw, rzC + 0.006], [sr.x0, sr.hw, rzC + 0.006]], 16, [0, 0, 1]);
+  }
+  if(sp.spoiler && !far) mb.box(cb.roofR - 0.030, 0, rZ - 0.014, 0.15, rYt * 2 + 0.04, 0.045, 0);
+  if(sp.roofRails && !far){
+    for(s = -1; s <= 1; s += 2) mb.box((cb.roofR + cb.roofF) / 2, s * (rYt - 0.045), rZ + 0.042, cb.roofF - cb.roofR - 0.28, 0.045, 0.036, 4);
+  }
+  if(sp.shark && !far) mb.box(sp.shark[0], 0, rZ + 0.034, 0.11, 0.036, 0.06, 0);
+
+  /* ── 5. 사이드미러(원경 LOD 생략) ── */
+  var mr = sp.mirrors;
+  if(!far) for(s = -1; s <= 1; s += 2){
+    var mBase = ySide(sp, mr.x) - cS - 0.006;
+    var mY = s * (mBase + mr.out + mr.thick / 2);
+    mb.box(mr.x, mY, mr.z, mr.len, mr.thick, mr.hgt, 0);
+    var gx = mr.x - mr.len / 2 - 0.003;
+    polyFace(mb, [[gx, mY - mr.thick / 2 + 0.012, mr.z - mr.hgt / 2 + 0.012], [gx, mY + mr.thick / 2 - 0.012, mr.z - mr.hgt / 2 + 0.012],
+                  [gx, mY + mr.thick / 2 - 0.012, mr.z + mr.hgt / 2 - 0.012], [gx, mY - mr.thick / 2 + 0.012, mr.z + mr.hgt / 2 - 0.012]], 16, [-1, 0, 0]);
+  }
+
+  /* ── 6. 바퀴 4개 — 근거리: 미니 알로이 / 원경(far): 원판 ── */
+  if(far){
+    for(k = 0; k < 2; k++) for(s = -1; s <= 1; s += 2) addWheelFar(mb, sp, sp.wheels[k], s);
+  } else {
+    for(k = 0; k < 2; k++){
+      var wFirst = mb.pos.length / 3;
+      for(s = -1; s <= 1; s += 2) addWheel(mb, sp, sp.wheels[k], s, false, true);
+      if(k === 0){
+        var wLast = mb.pos.length / 3;
+        for(var wv = wFirst; wv < wLast; wv++) mb.col[wv * 3] = 2;
+      }
+    }
+  }
+  warpEnds(mb, sp);
+  return mb;
+}
+
+function buildTrafficBusMesh(far){
+  var mb = new MB(), L = 10.4, W = 2.48, hl = 5.2, hw = 1.24, i, s;
+  var sp = CAR_SPECS.bus;
+  /* 차체를 아래층·루프층으로 나눠 그 사이 밴드를 유리로 채운다(창문 개구부) — 상단 루프·하단 차체는 차체색 */
+  mb.box(0, 0, 1.00, L, W, 1.12, 0);          /* z 0.44 ~ 1.56 */
+  mb.box(0, 0, 2.76, L, W, 0.56, 0);          /* z 2.48 ~ 3.04 */
+  mb.box(0, 0, 2.02, L * 0.985, W - 0.01, 0.92, 1);   /* 창문 유리 밴드 z 1.56 ~ 2.48 (살짝 안쪽) */
+  mb.box(0, 0, 0.32, L * 0.996, W * 1.006, 0.20, 12); /* 하단 스커트 */
+  /* 앞·뒤 코너 기둥 + 옆면 창문 기둥(차체색) */
+  for(s = -1; s <= 1; s += 2){
+    mb.box(hl - 0.20, s * (hw - 0.02), 2.02, 0.42, 0.06, 0.92, 0);
+    mb.box(-hl + 0.20, s * (hw - 0.02), 2.02, 0.42, 0.06, 0.92, 0);
+    mb.box(0, s * (hw - 0.02), 2.48, L, 0.06, 0.07, 0);  /* 창대(하단 프레임) */
+    mb.box(0, s * (hw - 0.02), 1.56, L, 0.06, 0.07, 0);  /* 창틀 상단 프레임 */
+    for(i = 1; i < 6 && !far; i++){
+      var px = -hl * 0.42 + (L * 0.84) * i / 6;
+      polyFace(mb, [[px - 0.075, s * (hw + 0.004), 1.59], [px + 0.075, s * (hw + 0.004), 1.59], [px + 0.075, s * (hw + 0.004), 2.45], [px - 0.075, s * (hw + 0.004), 2.45]], 0, [0, s, 0]);
+    }
+    /* 하단 어두운 띠 */
+    polyFace(mb, [[-hl * 0.48, s * (hw + 0.006), 0.46], [hl * 0.48, s * (hw + 0.006), 0.46], [hl * 0.48, s * (hw + 0.006), 0.58], [-hl * 0.48, s * (hw + 0.006), 0.58]], 12, [0, s, 0]);
+  }
+  /* 전면 행선판 · 앞뒤 범퍼 · 루프 AC · 헤드/테일램프 */
+  polyFace(mb, [[hl + 0.012, -0.62, 2.60], [hl + 0.012, 0.62, 2.60], [hl + 0.012, 0.62, 2.86], [hl + 0.012, -0.62, 2.86]], 14, [1, 0, 0]);
+  mb.box(hl - 0.02, 0, 0.55, 0.12, W * 0.98, 0.34, 12);
+  mb.box(-hl + 0.02, 0, 0.55, 0.12, W * 0.98, 0.34, 12);
+  mb.box(-0.5, 0, 3.11, 3.2, 1.6, 0.18, 3);
+  polyFace(mb, [[hl + 0.012, -0.60, 1.02], [hl + 0.012, 0.60, 1.02], [hl + 0.012, 0.60, 1.34], [hl + 0.012, -0.60, 1.34]], 11, [1, 0, 0]);
+  for(s = -1; s <= 1; s += 2){
+    capQ(mb, hl + 0.014, s * 0.88, 0.20, 0.70, 0.92, 5, 1);
+    capQ(mb, -hl - 0.014, s * 0.90, 0.20, 0.78, 1.02, 6, -1);
+  }
+  /* 바퀴 */
+  for(i = 0; i < 2; i++){
+    var xwb = i ? -2.95 : 3.05;
+    for(s = -1; s <= 1; s += 2){ if(far) addWheelFar(mb, sp, xwb, s); else addWheel(mb, sp, xwb, s, false, true); }
+  }
+  return mb;
+}
+function buildTrafficTruckMesh(far){
+  var mb = new MB(), L = 7.4, W = 2.34, hl = 3.7, hw = 1.17, i, s;
+  var sp = CAR_SPECS.truck;
+  /* 섀시 · 적재함(흰색 도장) · 운전석 캐빈 */
+  mb.box(0, 0, 0.62, L * 0.96, W * 0.86, 0.42, 12);
+  var cargoL = 5.0, cargoCx = -hl + cargoL / 2;
+  mb.box(cargoCx, 0, 1.98, cargoL, W, 2.24, 0);
+  mb.box(2.55, 0, 1.52, 2.06, W * 0.94, 1.80, 0);
+  /* 적재함 패널 이음선 */
+  for(s = -1; s <= 1; s += 2){
+    for(i = 1; i < 4; i++){
+      var px = cargoCx - cargoL / 2 + cargoL * i / 4;
+      polyFace(mb, [[px - 0.03, s * (hw + 0.006), 0.90], [px + 0.03, s * (hw + 0.006), 0.90], [px + 0.03, s * (hw + 0.006), 3.06], [px - 0.03, s * (hw + 0.006), 3.06]], 12, [0, s, 0]);
+    }
+    /* 캐빈 옆유리 */
+    polyFace(mb, [[2.78, s * (hw * 0.95 + 0.008), 1.54], [3.46, s * (hw * 0.95 + 0.008), 1.54], [3.40, s * (hw * 0.95 + 0.008), 2.24], [2.86, s * (hw * 0.95 + 0.008), 2.24]], 1, [0, s, 0.1]);
+    capQ(mb, -hl - 0.012, s * 0.86, 0.22, 0.86, 1.10, 6, -1);
+    capQ(mb, hl + 0.012, s * 0.82, 0.22, 0.72, 0.94, 5, 1);
+  }
+  /* 앞유리 · 그릴 · 범퍼 */
+  polyFace(mb, [[3.60, -0.84, 1.50], [3.60, 0.84, 1.50], [3.50, 0.78, 2.30], [3.50, -0.78, 2.30]], 1, [0.45, 0, 0.9]);
+  polyFace(mb, [[3.72, -0.62, 0.78], [3.72, 0.62, 0.78], [3.72, 0.66, 1.24], [3.72, -0.66, 1.24]], 11, [1, 0, 0]);
+  mb.box(3.66, 0, 0.50, 0.12, W * 0.96, 0.30, 12);
+  /* 바퀴 */
+  for(i = 0; i < 2; i++){
+    var xwt = i ? -2.20 : 2.50;
+    for(s = -1; s <= 1; s += 2){ if(far) addWheelFar(mb, sp, xwt, s); else addWheel(mb, sp, xwt, s, false, true); }
+  }
+  return mb;
+}
+function capQ(mb, x, y, dy, z0, z1, mat, dir){
+  polyFace(mb, [[x, y - dy, z0], [x, y + dy, z0], [x, y + dy, z1], [x, y - dy, z1]], mat, [dir, 0, 0]);
+}
+
 /* 사이드 미러 등에 쓰던 초타원체 (호환 유지) */
 function addBlob(mb, cx, cy, cz, ax, ay, az, p, mat, nu, nv){
   var e = 2/p;
@@ -3699,7 +3953,11 @@ function getMesh(key, builder){
 }
 function carMesh(type, lod){
   var t = CAR_SPECS[type] ? type : 'sedan';
-  return getMesh('car:' + t + ':' + lod, function(){ return buildCarMesh(t, lod); });
+  return getMesh('car:' + t + ':' + lod, function(){
+    if(lod === 'traffic') return buildTrafficMesh(t, false);
+    if(lod === 'trafficFar') return buildTrafficMesh(t, true);
+    return buildCarMesh(t, lod);
+  });
 }
 
 /* 쇼룸 고정 메시 */
@@ -3891,10 +4149,10 @@ var SC_R = 0, SC_G = 0, SC_B = 0;
 
 function softMesh(type, lod){
   var t = CAR_SPECS[type] ? type : 'sedan';
-  var lk = (lod === 'lo') ? 'lo' : (lod === 'mini' ? 'mini' : 'hi');
+  var lk = (lod === 'lo') ? 'lo' : (lod === 'mini' ? 'mini' : (lod === 'traffic' ? 'traffic' : (lod === 'trafficFar' ? 'trafficFar' : 'hi')));
   var mkey = t + ':' + lk;
   if(softMeshCache[mkey]) return softMeshCache[mkey];
-  var mb = buildCarMesh(t, lk);
+  var mb = (lk === 'traffic') ? buildTrafficMesh(t, false) : (lk === 'trafficFar' ? buildTrafficMesh(t, true) : buildCarMesh(t, lk));
   var vc = mb.pos.length / 3;
   var sm = {
     vcount: vc, nTris: (mb.idx.length / 3) | 0,
@@ -4396,7 +4654,9 @@ function renderPersp(view, cars, props, opts){
     for(i=0;i<cars.length;i++){
       c = cars[i];
       spc = specOfType(c.type);
-      var m = carMesh(spc.id, opts.lod || 'lo');
+      var dlod = c.lod || opts.lod || 'lo';
+      if(dlod === 'traffic'){ var dfx = c.x - E[0], dfy = c.y - E[1]; if(dfx*F[0] + dfy*F[1] > 64) dlod = 'trafficFar'; }
+      var m = carMesh(spc.id, dlod);
       var fw = [Math.cos(c.h), Math.sin(c.h), 0], lf = [Math.sin(c.h), -Math.cos(c.h), 0];
       drawInstance(m, [c.x, c.y, 0], fw, lf, [c.l / spc.l, c.w / spc.w, 1], paintOf(c.color), spc,
                    { steer: c.steer || 0, brake: !!c.brake, reverse: !!c.reverse, roll: c.roll || 0 });
@@ -4439,6 +4699,8 @@ function renderPersp(view, cars, props, opts){
 function specOfType(t){
   if(t === 'compact' || t === 'light') return CAR_SPECS.light;
   if(t === 'suv') return CAR_SPECS.suv;
+  if(t === 'bus') return CAR_SPECS.bus;
+  if(t === 'truck') return CAR_SPECS.truck;
   return CAR_SPECS.sedan;
 }
 
@@ -4742,7 +5004,9 @@ function softRenderPerspLayer(targetCtx, view, cars, opts){
         if(Math.abs(latX) - radC > halfWv + 0.5) continue;
         if(Math.abs(latY) - radC * 1.15 > halfHv + 1.0) continue;
       }
-      var sm = softMesh(spc.id, lod);
+      var mc = c.lod || lod;
+      if(mc === 'traffic' && depC > 64) mc = 'trafficFar';   /* v25: 원경 주변차는 경량 메시 */
+      var sm = softMesh(spc.id, mc);
       var paint = paintOfCached(c.color);
       var chh = Math.cos(c.h), shh = Math.sin(c.h);
       var scx = (c.l || spc.l) / spc.l, scy = (c.w || spc.w) / spc.w;
@@ -10911,6 +11175,8 @@ function chaseSceneCars(){
 function drawChaseCars3D(c){
   if(!c3dOk() || !G.stage || !G.car) return false;
   var cars = chaseSceneCars();
+  var tcs = roadTrafficCarsFor3D(), ti;
+  for(ti = 0; ti < tcs.length; ti++) cars.push(tcs[ti]);
   var view = { W: G.cssW, H: G.cssH, dpr: Math.min(resDpr(), 2.5),
                ex: CK.ex, ey: CK.ey, ez: CK.ez, ch: CK.ch, sh: CK.sh, cp: CK.cp, sp: CK.sp, mx: 1,
                focal: CK.focal, near: CK.near };
@@ -10924,7 +11190,7 @@ function drawChaseCars3D(c){
   }
   if(typeof window.Car3D.renderPerspSoft === 'function'){
     try{
-      return window.Car3D.renderPerspSoft(c, view, cars, { lod: 'lo', bufName: 'chase_main', scale: 1, maxPx: 420000, maxDist: 44 });
+      return window.Car3D.renderPerspSoft(c, view, cars, { lod: 'lo', bufName: 'chase_main', scale: 1, maxPx: 420000, maxDist: 240 });
     }catch(e){}
   }
   return false;
@@ -12223,6 +12489,31 @@ function c3dStageCars(){
   }
   return out;
 }
+/* v25: 주변 AI 차량을 Car3D 메시('traffic' 경량 LOD)로 그리기 위한 스펙 변환 */
+function roadTrafficBodyType(tr){
+  if(tr.kind === 'bus') return 'bus';
+  if(tr.kind === 'truck') return 'truck';
+  if(tr.kind === 'suv') return 'suv';
+  return (tr.l < 4.0) ? 'light' : 'sedan';
+}
+function roadTrafficCarsFor3D(){
+  if(!ROAD.on || !ROAD.traffic || !ROAD.traffic.length) return [];
+  var out = [], ex = CK.ex, ey = CK.ey, ch = CK.ch, sh = CK.sh, i;
+  for(i = 0; i < ROAD.traffic.length; i++){
+    var tr = ROAD.traffic[i];
+    if(tr.gone) continue;
+    var dx = tr.x - ex, dy = tr.y - ey, d = Math.hypot(dx, dy);
+    if(d > 280) continue;
+    var along = dx * ch + dy * sh;
+    if(along < -26 && d > 26) continue;    /* 후방 먼 차량은 거울 전용으로 제외 */
+    out.push({ x: tr.x, y: tr.y, h: tr.h, l: tr.l, w: tr.w, type: roadTrafficBodyType(tr), color: tr.col,
+               steer: 0, roll: 0, brake: !!tr.braking, reverse: false, lod: 'traffic', traffic: true });
+  }
+  return out;
+}
+function roadTraffic3DRender(){
+  return !!(typeof c3dOk === 'function' && c3dOk() && window.Car3D && typeof window.Car3D.renderPerspSoft === 'function');
+}
 function c3dProps(){
   var st = G.stage, out = [], i;
   if(!st) return out;
@@ -12240,7 +12531,8 @@ function c3dProps(){
 function glDrawCockpitObjects(c, cssW, cssH, title){
   if(!c3dOk() || !G.stage || !G.car) return false;
   if(!c3dIsGL()) return false;   /* WebGL 불가 기기는 소프트 3D 레이어(renderPerspSoft)로 폴백 */
-  var cars = c3dStageCars();
+  var cars = c3dStageCars(), tcs = (title !== 'side') ? roadTrafficCarsFor3D() : [], ti;
+  for(ti = 0; ti < tcs.length; ti++) cars.push(tcs[ti]);
   if(title === 'side'){
     var v = VEHICLES[vehicleId], gc = G.car;
     cars.push({ x:gc.x, y:gc.y, h:gc.h, l:v.l, w:v.w, type:vehicleId, color:v.color,
@@ -12261,7 +12553,8 @@ function glDrawCockpitObjects(c, cssW, cssH, title){
 /* 안드로이드 WebView(WebGL 불가)용: 같은 Car3D 메시를 JS 소프트 래스터라이저로 그린 레이어를 합성 */
 function softDrawCockpitObjects(c, cssW, cssH, title){
   if(!c3dOk() || !G.stage || !G.car || !window.Car3D || typeof window.Car3D.renderPerspSoft !== 'function') return false;
-  var cars = c3dStageCars();
+  var cars = c3dStageCars(), tcs = (title !== 'side') ? roadTrafficCarsFor3D() : [], ti;
+  for(ti = 0; ti < tcs.length; ti++) cars.push(tcs[ti]);
   if(title === 'side'){
     var v = VEHICLES[vehicleId], gc = G.car;
     cars.push({ x:gc.x, y:gc.y, h:gc.h, l:v.l, w:v.w, type:vehicleId, color:v.color,
@@ -12280,7 +12573,7 @@ function softDrawCockpitObjects(c, cssW, cssH, title){
   return window.Car3D.renderPerspSoft(c, view, cars, {
     lod: (isMain || !isRoom) ? 'mini' : 'lo', bufName: isMain ? 'ck_main' : ('ck_' + title),
     scale: isMain ? 0.92 : (isRoom ? 1.25 : 1), maxPx: isMain ? 300000 : (isRoom ? 160000 : 70000),
-    maxDist: isMain ? 38 : 30,
+    maxDist: isMain ? (ROAD.on ? 240 : 38) : 30,
     budget: undefined
   });
 }
@@ -14464,7 +14757,7 @@ function ckRoadFlush(c, B){
   ckFillQuadBatch(c, B.routeLine, RC.route);
   ckFillQuadBatch(c, B.routeArrow, day ? 'rgba(24,110,226,0.96)' : 'rgba(214,240,255,0.98)');
 }
-function ckDrawLines3D(c, w, B, maxD){
+function ckDrawLines3D(c, w, B, nearD, farD){
   var parts = w.tp; if(!parts || !parts.length) return;
   var ex = CK.ex, ey = CK.ey, hw = w.hw, k, pi;
   var med = (w.ow === 0 && w.pd >= 2 && w.w >= 12.2);
@@ -14474,12 +14767,37 @@ function ckDrawLines3D(c, w, B, maxD){
       var x1 = pts[k][0], y1 = pts[k][1], x2 = pts[k+1][0], y2 = pts[k+1][1];
       var mx = (x1+x2)/2, my = (y1+y2)/2;
       var dm = Math.hypot(mx - ex, my - ey);
-      if(dm > maxD) continue;
+      if(dm > farD) continue;
       var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
       if(L < 0.05) continue;
+      if((mx - ex)*CK.ch + (my - ey)*CK.sh < -L*0.5 - 4) continue;   /* 뒤쪽 세그먼트 스킵 */
       var ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
-      var fw = dm > maxD * 0.5 ? 1.55 : 1;   /* 먼 거리 차선은 살짝 두껍게 — 원거리에서도 흐름이 뚜렷하게 */
-      var dsh = dm > maxD * 0.5 ? 3.2 : 2.4, gapD = dm > maxD * 0.5 ? 3.0 : 2.6;
+      var eo = hw - 0.30;
+      if(dm > nearD){
+        /* v25 원경 LOD — 점선 반복·중앙분리대 디테일을 걷어내고 실선 쿼드만: 쿼드 수를 크게 줄이며 끊김 없이 이어진다 */
+        if(med) ckQuadPush(B.median, x1, y1, x2, y2, 1.56);
+        else if(w.ow === 0 && w.w >= 6.0) ckQuadPush(w.c <= 2 ? B.yellow : B.yellowD, x1, y1, x2, y2, 0.18);
+        if(w.ow !== 0 && w.ln >= 2){
+          var lwF = (w.w - 0.5) / w.ln;
+          for(var qf = 1; qf < w.ln; qf++){
+            var offF1 = -hw + 0.25 + qf*lwF;
+            ckQuadPush(B.lane, x1 + nx*offF1, y1 + ny*offF1, x2 + nx*offF1, y2 + ny*offF1, 0.22);
+          }
+        } else if(w.ow === 0 && w.pd >= 2){
+          var mwF = med ? 0.78 : 0;
+          var lwF2 = (hw - 0.24 - mwF) / w.pd;
+          for(var qf2 = 1; qf2 < w.pd; qf2++){
+            var offF2 = mwF + qf2*lwF2;
+            ckQuadPush(B.lane, x1 + nx*offF2, y1 + ny*offF2, x2 + nx*offF2, y2 + ny*offF2, 0.22);
+            ckQuadPush(B.lane, x1 - nx*offF2, y1 - ny*offF2, x2 - nx*offF2, y2 - ny*offF2, 0.22);
+          }
+        }
+        ckQuadPush(B.edge, x1 + nx*eo, y1 + ny*eo, x2 + nx*eo, y2 + ny*eo, 0.20);
+        ckQuadPush(B.edge, x1 - nx*eo, y1 - ny*eo, x2 - nx*eo, y2 - ny*eo, 0.20);
+        continue;
+      }
+      var fw = dm > nearD * 0.5 ? 1.55 : 1;   /* 먼 거리 차선은 살짝 두껍게 — 원거리에서도 흐름이 뚜렷하게 */
+      var dsh = dm > nearD * 0.5 ? 3.2 : 2.4, gapD = dm > nearD * 0.5 ? 3.0 : 2.6;
       if(med){
         /* 4차선 이상 간선도로 중앙분리대 — 화단 띠 + 양쪽 연석 + 가드레일 */
         ckQuadPush(B.median, x1, y1, x2, y2, 1.56);
@@ -14507,7 +14825,6 @@ function ckDrawLines3D(c, w, B, maxD){
           ckDashPush(B.lane, x1, y1, ux, uy, L, -(mwL + q2*lw2), nx, ny, 0.14*fw, dsh, gapD);
         }
       }
-      var eo = hw - 0.30;
       ckQuadPush(B.edge, x1 + nx*eo, y1 + ny*eo, x2 + nx*eo, y2 + ny*eo, 0.15*fw);
       ckQuadPush(B.edge, x1 - nx*eo, y1 - ny*eo, x2 - nx*eo, y2 - ny*eo, 0.15*fw);
     }
@@ -14517,18 +14834,20 @@ var ROAD_ARROW_SHAPE = [[1.3,0],[0.05,0.78],[0.05,0.28],[-0.95,0.28],[-0.95,-0.2
 function ckDrawRoute3D(c, B){
   var co = ROAD.course; if(!co) return;
   var rt = co.route, ex = CK.ex, ey = CK.ey, i, k;
-  var farR = (CK.W && CK.W < 430) ? 115 : 165;
+  var farR = (CK.mx === -1) ? 150 : ((CK.W && CK.W < 430) ? 250 : 400);
+  var arrowR = (CK.mx === -1) ? 90 : ((CK.W && CK.W < 430) ? 150 : 250);
   for(i = 0; i < rt.length - 1; i++){
     var x1 = rt[i][0], y1 = rt[i][1], x2 = rt[i+1][0], y2 = rt[i+1][1];
     var mx = (x1+x2)/2, my = (y1+y2)/2;
     if(Math.hypot(mx - ex, my - ey) > farR) continue;
+    if((mx - ex)*CK.ch + (my - ey)*CK.sh < -10) continue;
     ckQuadPush(B.routeBand, x1, y1, x2, y2, 1.5);
     ckQuadPush(B.routeLine, x1, y1, x2, y2, 0.34);
   }
   var ar = co._arrows;
   for(i = 0; i < ar.length; i++){
     var p = ar[i];
-    if(Math.hypot(p.x - ex, p.y - ey) > farR - 8) continue;
+    if(Math.hypot(p.x - ex, p.y - ey) > arrowR) continue;
     var cs = Math.cos(p.a), sn = Math.sin(p.a), scA = 1.22;
     var pts = [];
     for(k = 0; k < ROAD_ARROW_SHAPE.length; k++){
@@ -14541,7 +14860,7 @@ function ckDrawRoute3D(c, B){
   var sa = co._stepArrows || [];
   for(i = 0; i < sa.length; i++){
     var q = sa[i];
-    if(Math.hypot(q.x - ex, q.y - ey) > farR - 8) continue;
+    if(Math.hypot(q.x - ex, q.y - ey) > arrowR) continue;
     var qa = q.a + (q.turn === 1 ? 0.82 : -0.82), cs2 = Math.cos(qa), sn2 = Math.sin(qa), scB = 1.5;
     var qpts = [];
     for(k = 0; k < ROAD_ARROW_SHAPE.length; k++){
@@ -14594,7 +14913,7 @@ function ckDrawSignal3D(c, it, now){
   var stt = roadSignalState(it.sj, now, it.ax);
   var lit = stt === 'r' ? 0 : (stt === 'y' ? 1 : 2);
   var bw = 0.64 * scT, bh = 1.72 * scT;
-  if(bw < 2.2) return;
+  if(bw < 0.75) return;
   var bx = pTop.x - bw/2, by = pTop.y - bh*0.94;
   /* 3D 두께 (오른쪽 측면) */
   c.fillStyle = 'rgba(12,16,22,.96)';
@@ -14647,7 +14966,7 @@ function ckDrawSign3D(c, it){
   if(p2.x < -60 || p2.x > CK.W + 60) return;
   var sc = CK.focal / p2.z;
   var r = 0.58 * sc;
-  if(r < 1.8 || r > 140) return;
+  if(r < 0.8 || r > 140) return;
   var wBase = Math.max(1.2, 0.09 * CK.focal / p0.z), wTop = Math.max(1.0, 0.075 * sc);
   c.fillStyle = '#485563';
   c.beginPath(); c.moveTo(p0.x - wBase*0.5, p0.y); c.lineTo(p0.x + wBase*0.5, p0.y);
@@ -14658,10 +14977,12 @@ function ckDrawSign3D(c, it){
   c.beginPath(); c.arc(p2.x + r*0.07, p2.y + r*0.02, r, 0, TAU); c.fillStyle = 'rgba(8,12,18,.78)'; c.fill();
   c.beginPath(); c.arc(p2.x, p2.y, r, 0, TAU); c.fillStyle = '#F5F7FA'; c.fill();
   c.lineWidth = Math.max(1.4, r*0.22); c.strokeStyle = '#E7373B'; c.stroke();
-  c.fillStyle = '#15181D';
-  c.font = '800 ' + Math.max(5, r*1.12).toFixed(1) + 'px "Barlow Condensed", Pretendard, sans-serif';
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(String(it.sp), p2.x, p2.y + r*0.06);
+  if(r >= 4.2){
+    c.fillStyle = '#15181D';
+    c.font = '800 ' + Math.max(5, r*1.12).toFixed(1) + 'px "Barlow Condensed", Pretendard, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(String(it.sp), p2.x, p2.y + r*0.06);
+  }
   if(r > 11){
     var pw2 = r*1.45, ph2 = r*0.48, py2 = p2.y + r*1.46;
     c.fillStyle = 'rgba(8,12,18,.78)'; roundRectPath(c, p2.x - pw2/2 + 1, py2 + 1, pw2, ph2, r*0.12); c.fill();
@@ -14679,18 +15000,20 @@ function ckDrawRoadSide(c, now){
   for(i = 0; i < A.sigJ.length; i++){
     var sj = A.sigJ[i];
     var dsj = Math.hypot(sj.x - ex, sj.y - ey);
-    if(dsj > (small ? 88 : 130)) continue;
+    if(dsj > (small ? 150 : 225)) continue;
+    if((sj.x - ex)*CK.ch + (sj.y - ey)*CK.sh < -10) continue;
     for(k = 0; k < sj.heads.length; k++){
       var hd = sj.heads[k];
       var dhd = Math.hypot(hd[0] - ex, hd[1] - ey);
-      if(dhd > (small ? 82 : 122)) continue;
+      if(dhd > (small ? 142 : 215)) continue;
       items.push({ t:0, x:hd[0], y:hd[1], ax:hd[2], d:dhd, sj:sj });
     }
   }
   for(i = 0; i < A.signs.length; i++){
     var sg = A.signs[i];
     var dsg = Math.hypot(sg.x - ex, sg.y - ey);
-    if(dsg > (small ? 72 : 118)) continue;
+    if(dsg > (small ? 125 : 205)) continue;
+    if((sg.x - ex)*CK.ch + (sg.y - ey)*CK.sh < -8) continue;
     items.push({ t:1, x:sg.x, y:sg.y, a:sg.a, sp:sg.sp, d:dsg });
   }
   items.sort(function(a, b){ return b.d - a.d; });
@@ -14749,12 +15072,14 @@ function ckDrawBld3D(c, b, d, nearD, now){
         c.restore();
       }
     }
-    c.strokeStyle = 'rgba(8,12,20,.38)'; c.lineWidth = 1; c.stroke();
-    c.strokeStyle = 'rgba(212,230,250,.34)'; c.lineWidth = 1.1;
-    c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
-    if(d < nearD + 70){
-      c.strokeStyle = 'rgba(8,12,20,.22)'; c.lineWidth = 0.8;
-      c.beginPath(); c.moveTo(s3.x, s3.y); c.lineTo(s2.x, s2.y); c.stroke();
+    if(d < nearD + 55){
+      c.strokeStyle = 'rgba(8,12,20,.38)'; c.lineWidth = 1; c.stroke();
+      c.strokeStyle = 'rgba(212,230,250,.34)'; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(s0.x, s0.y); c.lineTo(s1.x, s1.y); c.stroke();
+      if(d < nearD + 20){
+        c.strokeStyle = 'rgba(8,12,20,.22)'; c.lineWidth = 0.8;
+        c.beginPath(); c.moveTo(s3.x, s3.y); c.lineTo(s2.x, s2.y); c.stroke();
+      }
     }
   }
   /* 1층 쇼윈도·간판 띠 (상가·빌딩) — 가까운 건물만 */
@@ -14927,6 +15252,20 @@ function ckDrawTree3D(c, t){
   if(sd < 0) sd = -sd;
   function rn(k){ var v = Math.sin(sd*1.37 + k*2.41) * 43758.5453; return v - Math.floor(v); }
   var day = worldDay();
+  /* v25 원경 LOD — 줄기·수관 3덩어리만: 가지·잎결·하이라이트·그림자 생략 */
+  if((t._d != null ? t._d : top.z) > (CK.W < 430 ? 95 : 130)){
+    var tonesF = day ? [['#2B6E3A','#3F8E4A','#5DAA5F'], ['#2A6B44','#3D8A58','#59A469'], ['#2E7036','#448C42','#63A655']][t.c % 3]
+                     : [['#123020','#1D4A30','#2E6A41'], ['#143427','#235139','#35764D'], ['#173720','#25522E','#3A763F']][t.c % 3];
+    var twF = Math.max(1.2, 0.105 * CK.focal / Math.max(1, base.z));
+    c.fillStyle = day ? '#63492F' : '#2B2118';
+    c.fillRect(base.x - twF * 0.9, mid.y, twF * 1.8, Math.max(1, base.y - mid.y));
+    var fxT = mid.x, fyT = mid.y - rad * 0.95;
+    c.fillStyle = tonesF[1]; c.beginPath(); c.arc(fxT, fyT, rad * 0.92, 0, TAU); c.fill();
+    c.fillStyle = tonesF[0]; c.beginPath(); c.arc(fxT - rad * 0.42, fyT + rad * 0.18, rad * 0.62, 0, TAU); c.fill();
+    c.fillStyle = tonesF[1]; c.beginPath(); c.arc(fxT + rad * 0.46, fyT + rad * 0.22, rad * 0.56, 0, TAU); c.fill();
+    c.fillStyle = tonesF[2]; c.beginPath(); c.arc(fxT - rad * 0.18, fyT - rad * 0.34, rad * 0.5, 0, TAU); c.fill();
+    return;
+  }
   /* 접지 그림자 — 맑은 낮에는 햇빛 반대쪽으로 치우쳐 짙게 */
   if(top.z < 90){
     c.fillStyle = day ? 'rgba(6,14,10,.36)' : 'rgba(0,0,0,.26)';
@@ -15003,6 +15342,7 @@ function ckDrawLamp3D(c, l){
   var sc = CK.focal / tip.z;
   if(sc < 1.4) return;
   var day = worldDay();
+  var farL = (l._d != null ? l._d : tip.z) > (CK.W < 430 ? 115 : 155);
   c.strokeStyle = day ? '#6D7885' : '#1D2530'; c.lineWidth = Math.max(1, 0.12 * CK.focal / b0.z); c.lineCap = 'round';
   c.beginPath(); c.moveTo(b0.x, b0.y); c.lineTo(top.x, top.y); c.stroke();
   c.strokeStyle = day ? 'rgba(255,255,255,.45)' : 'rgba(150,170,196,.40)'; c.lineWidth = Math.max(0.7, 0.035 * CK.focal / b0.z);
@@ -15016,7 +15356,7 @@ function ckDrawLamp3D(c, l){
   var hy = tip.y + hh2*0.35;
   c.fillStyle = day ? 'rgba(214,222,230,.92)' : 'rgba(255,242,206,.96)';
   c.beginPath(); c.arc(tip.x, hy, hw2*0.30, 0, TAU); c.fill();
-  if(!day){
+  if(!day && !farL){
     var gr = Math.max(7, 2.4*sc);
     var gg = c.createRadialGradient(tip.x, hy, 0, tip.x, hy, gr);
     gg.addColorStop(0, 'rgba(255,228,164,.58)'); gg.addColorStop(0.35, 'rgba(255,214,140,.22)'); gg.addColorStop(1, 'rgba(255,214,140,0)');
@@ -15036,7 +15376,10 @@ function ckDrawRoadScenery3D(c, now){
   var A = ROAD.area, S = A && A.scenery; if(!S) return;
   var ex = CK.ex, ey = CK.ey;
   var W = CK.W, small = W < 430;
-  var RB = small ? 150 : 230, RT = small ? 62 : 95;
+  /* v25: 건물·가로수·가로등 가시 거리를 넓히고 원경은 단순 실루엣 LOD로 그린다 */
+  var mirror = (CK.mx === -1);
+  var RB = mirror ? (small ? 180 : 250) : (small ? 340 : 520);
+  var RT = mirror ? (small ? 70 : 95) : (small ? 140 : 195);
   var stamp = ++ROADSC.qc;
   var all = roadSceneryNear(S, ex, ey, RB, stamp);
   var list = [], i, it;
@@ -15073,8 +15416,8 @@ function ckDrawRoadScenery3D(c, now){
      플레이어·앞차와의 안전거리를 지켜 가까우면 스스로 감속·정지한다.
    · 시작점·진행 방향 기준 앞쪽 16~115m에만 생성하고 145m 밖은 버린다.
    · 3D(1인칭)는 원거리 컬링 + 헤드·테일라이트 빛 번짐, 2D(추적·탑뷰)는 탑뷰 차체·불빛. */
-var ROAD_TRAFFIC_MAX = 7;
-var ROAD_TRAFFIC_FAR = 145;
+var ROAD_TRAFFIC_MAX = 8;
+var ROAD_TRAFFIC_FAR = 230;
 function roadTrafficReset(){
   ROAD.traffic = [];
   ROAD.trafficT = 0.05;
@@ -15281,13 +15624,13 @@ function roadTrafficTick(dt, car){
     if(!ROAD.trafficInit){
       ROAD.trafficInit = true;
       roadTrafficSpawnLead(car, A);
-      var bands = [[12, 26], [16, 34], [24, 46], [34, 66], [48, 98]];
-      var prefs = ['suv', 'bus', 'truck', 'car', 'car'];
+      var bands = [[12, 26], [16, 36], [26, 54], [40, 84], [64, 124], [104, 186]];
+      var prefs = ['suv', 'bus', 'truck', 'car', 'car', 'car'];
       for(var bi = 0; bi < bands.length; bi++){
         for(var at = 0; at < 4; at++){ if(roadTrafficSpawn(car, A, bands[bi][0], bands[bi][1], prefs[bi])) break; }
       }
     } else if(list.length < ROAD_TRAFFIC_MAX){
-      roadTrafficSpawn(car, A, 24, 118);
+      roadTrafficSpawn(car, A, 26, 170);
     }
   }
 }
@@ -15472,7 +15815,7 @@ function ckDrawRoadTraffic3D(c, now){
   var list = ROAD.traffic; if(!list || !list.length) return;
   var ex = CK.ex, ey = CK.ey, i;
   var small = CK.W < 430;
-  var maxD = small ? 102 : 148;
+  var maxD = small ? 170 : 250;
   var vis = [];
   for(i = 0; i < list.length; i++){
     var tr = list[i];
@@ -15484,8 +15827,23 @@ function ckDrawRoadTraffic3D(c, now){
   }
   if(!vis.length) return;
   vis.sort(function(a, b){ return b._d - a._d; });
-  for(i = 0; i < vis.length; i++){ if(vis[i]._d < 82) ckTrafficGroundGlow3D(c, vis[i], now); }
-  for(i = 0; i < vis.length; i++) ckTrafficCar3D(c, vis[i], now);
+  var use3d = roadTraffic3DRender();
+  var gl3d = use3d && c3dIsGL();
+  var day = worldDay();
+  for(i = 0; i < vis.length; i++){
+    var tr2 = vis[i];
+    if(tr2._d < 110) ckTrafficGroundGlow3D(c, tr2, now);
+    if(use3d){
+      /* 3D 레이어(Car3D 메시)가 차체를 그린다 — 소프트 래스터는 그림자가 없으므로 캔버스 접지 그림자만 추가 */
+      if(!gl3d && tr2._d < 95){
+        var shx = day ? 0.30 : 0.08, shy2 = day ? 0.32 : 0.08;
+        ckGroundEllipse(c, tr2.x + shx, tr2.y + shy2, tr2.l*0.52 + 0.26, tr2.w*0.54 + 0.22, tr2.h, day ? 'rgba(6,12,22,.22)' : 'rgba(0,0,0,.32)');
+        ckGroundEllipse(c, tr2.x + shx*0.45, tr2.y + shy2*0.45, tr2.l*0.50 + 0.08, tr2.w*0.52 + 0.06, tr2.h, 'rgba(0,0,0,.34)');
+      }
+    } else {
+      ckTrafficCar3D(c, tr2, now);
+    }
+  }
 }
 /* 2D 추적·탑뷰 — 탑뷰 차체 + 헤드·테일라이트 빛 번짐 */
 function roadDrawTraffic2D(c, camx, camy, R, now){
@@ -15599,7 +15957,9 @@ function roadDrawTraffic2D(c, camx, camy, R, now){
 function ckDrawRoadRails3D(c, now){
   var A = ROAD.area; if(!A) return;
   var ex = CK.ex, ey = CK.ey, i, k;
-  var maxD = (CK.W < 430) ? 72 : 104;
+  var mirrorR = (CK.mx === -1);
+  var maxD = mirrorR ? 130 : ((CK.W < 430) ? 165 : 230);
+  var postMax = mirrorR ? 70 : ((CK.W < 430) ? 105 : 150);
   var vis = roadVisWays(A, ex, ey, maxD);
   var day = worldDay();
   var railCol = day ? '#DAE1E8' : 'rgba(214,226,240,.9)';
@@ -15642,7 +16002,7 @@ function ckDrawRoadRails3D(c, now){
         var postStep = 4.2, postN = Math.max(1, Math.round(L / postStep));
         for(var pi = 0; pi <= postN; pi++){
           var tt = pi / postN, px = x0 + (x1 - x0)*tt, py = y0 + (y1 - y0)*tt;
-          if(Math.hypot(px - ex, py - ey) > maxD) continue;
+          if(Math.hypot(px - ex, py - ey) > postMax) continue;
           var pb0 = ckP(px - ux*0.07, py - uy*0.07, 0), pb1 = ckP(px + ux*0.07, py + uy*0.07, 0);
           var pt0 = ckP(px - ux*0.07, py - uy*0.07, 0.92), pt1 = ckP(px + ux*0.07, py + uy*0.07, 0.92);
           if(!pb0 || !pb1 || !pt0 || !pt1) continue;
@@ -15803,7 +16163,7 @@ function ckDrawRoadGantries3D(c, now){
     var g = list[i];
     if(g.course && g.course !== ROAD.courseId) continue;
     var dx = g.x - ex, dy = g.y - ey, d = Math.hypot(dx, dy);
-    if(d > 138 || d < 6) continue;
+    if(d > 330 || d < 6) continue;
     var fdot = dx * Math.cos(g.ang) + dy * Math.sin(g.ang);
     if(fdot < -2) continue;                   /* 앞쪽에서 보면 표지판 뒷면이라 그리지 않는다 */
     if((dx * CK.ch + dy * CK.sh) < -4) continue;
@@ -15814,7 +16174,7 @@ function ckDrawRoadGantries3D(c, now){
   if(!vis.length) return;
   vis.sort(function(a, b){ return b._d - a._d; });
   for(i = 0; i < vis.length; i++){
-    if(vis[i]._d > 118) continue;
+    if(vis[i]._d > 300) continue;
     ckDrawGantry3D(c, vis[i]);
   }
 }
@@ -15824,7 +16184,13 @@ function ckDrawRoadGround(c, now){
   var W = CK.W, H = CK.H, hz = CK.horizon, ex = CK.ex, ey = CK.ey, i, k, w;
   var small = W < 430;
   var day = worldDay();
-  var R3 = small ? 125 : 180, MD = small ? 105 : 150;
+  /* v25: 주행 중 앞길이 멀리 보이도록 도로·표시 가시 거리를 넓히고, 거리별 LOD로 원경은 단순화한다.
+     mirror = 룸미러·사이드미러(거울상 CK.mx=-1) — 작은 화면이라 축소 LOD */
+  var mirror = (CK.mx === -1);
+  var R3 = mirror ? (small ? 210 : 290) : (small ? 450 : 660);   /* 도로 표면 가시 거리 */
+  var RN = mirror ? (small ? 105 : 130) : (small ? 145 : 180);   /* 근거리 상세 한계 */
+  var MD = mirror ? (small ? 120 : 160) : (small ? 210 : 300);   /* 차선·노면표시 가시 거리 */
+  var SIDE_FAR = RN + 110;                                        /* 인도·연석 띠 생략 거리(원경은 아스팔트만) */
   var gy = Math.max(0, Math.min(H, hz));
   c.save();
   var g = c.createLinearGradient(0, hz, 0, H);
@@ -15832,7 +16198,8 @@ function ckDrawRoadGround(c, now){
   else { g.addColorStop(0, '#2C3540'); g.addColorStop(0.35, '#222932'); g.addColorStop(1, '#171C23'); }
   c.fillStyle = g; c.fillRect(0, gy, W, H - gy);
   c.restore();
-  ckFillPoly(c, ckRect3(ex - 520, ey - 520, ex + 520, ey + 520), RC.land, null);
+  var landR = R3 + 150;
+  ckFillPoly(c, ckRect3(ex - landR, ey - landR, ex + landR, ey + landR), RC.land, null);
   /* 지평선 안개 띠 — 하늘 빛과 이어지는 대기 원근 */
   var pal = roadSkyPalette();
   var fh = Math.max(20, (H - hz) * 0.12);
@@ -15850,7 +16217,7 @@ function ckDrawRoadGround(c, now){
   // 물
   for(i = 0; i < A.water.length; i++){
     var wa = A.water[i], wb = wa.bb;
-    if(wb[2] < ex - 210 || wb[0] > ex + 210 || wb[3] < ey - 210 || wb[1] > ey + 210) continue;
+    if(wb[2] < ex - landR || wb[0] > ex + landR || wb[3] < ey - landR || wb[1] > ey + landR) continue;
     var wp = [];
     for(k = 0; k < wa.p.length; k++) wp.push({ x: wa.p[k][0], y: wa.p[k][1], z: 0 });
     B.water.push(wp);
@@ -15864,9 +16231,13 @@ function ckDrawRoadGround(c, now){
       w = vis[i];
       var wd = w.w + bandW[pass];
       var arr = bandB[pass];
+      var limPass = (pass < 2) ? SIDE_FAR : (R3 + 12);
       for(k = 0; k < w.p.length - 1; k++){
         var x1 = w.p[k][0], y1 = w.p[k][1], x2 = w.p[k+1][0], y2 = w.p[k+1][1];
-        if(Math.hypot((x1+x2)/2 - ex, (y1+y2)/2 - ey) > R3 + 12) continue;
+        var bmx = (x1+x2)/2 - ex, bmy = (y1+y2)/2 - ey;
+        if(bmx*bmx + bmy*bmy > limPass*limPass) continue;
+        /* v25: 카메라 뒤쪽뿐인 세그먼트는 스킵(뒤쪽 원경 쿼드 생성·근평면 클리핑 제거) */
+        if(bmx*CK.ch + bmy*CK.sh < -Math.hypot(x2-x1, y2-y1)*0.5 - 6) continue;
         ckQuadPush(arr, x1, y1, x2, y2, wd);
       }
     }
@@ -15885,7 +16256,9 @@ function ckDrawRoadGround(c, now){
     for(var li2 = 0; li2 < lanes2.length; li2++){
       for(k = 0; k < w.p.length - 1; k++){
         var tx1 = w.p[k][0], ty1 = w.p[k][1], tx2 = w.p[k+1][0], ty2 = w.p[k+1][1];
-        if(Math.hypot((tx1+tx2)/2 - ex, (ty1+ty2)/2 - ey) > R3 + 6) continue;
+        var tmx = (tx1+tx2)/2 - ex, tmy = (ty1+ty2)/2 - ey;
+        if(tmx*tmx + tmy*tmy > (RN + 10)*(RN + 10)) continue;
+        if(tmx*CK.ch + tmy*CK.sh < -Math.hypot(tx2-tx1, ty2-ty1)*0.5 - 6) continue;
         var tdx = tx2-tx1, tdy = ty2-ty1, tL = Math.hypot(tdx, tdy) || 1;
         var tnx2 = -tdy/tL, tny2 = tdx/tL;
         ckQuadPush(B.track, tx1 + tnx2*lanes2[li2], ty1 + tny2*lanes2[li2], tx2 + tnx2*lanes2[li2], ty2 + tny2*lanes2[li2], lwT2*0.40);
@@ -15929,7 +16302,8 @@ function ckDrawRoadGround(c, now){
   // 교차로 바닥 패치 + 신호 교차로 박스(노란 격자)
   for(i = 0; i < A.junctions.length; i++){
     var j = A.junctions[i];
-    if(Math.hypot(j.x - ex, j.y - ey) > (small ? 95 : 165)) continue;
+    if(Math.hypot(j.x - ex, j.y - ey) > (small ? 160 : 260)) continue;
+    if((j.x - ex)*CK.ch + (j.y - ey)*CK.sh < -j.r1 - 4) continue;
     var r0 = j.r1 - 2.6; if(r0 < 3) continue;
     var poly = [], N = 10;
     for(k = 0; k < N; k++){
@@ -15937,7 +16311,7 @@ function ckDrawRoadGround(c, now){
       poly.push({ x: j.x + Math.cos(aa)*r0, y: j.y + Math.sin(aa)*r0, z: 0 });
     }
     B.patch.push(poly);
-    if(j.sj >= 0 && r0 >= 5 && Math.hypot(j.x - ex, j.y - ey) < MD + 20){
+    if(j.sj >= 0 && r0 >= 5 && Math.hypot(j.x - ex, j.y - ey) < (small ? 150 : 210)){
       var cr3 = r0 * 0.80;
       for(var jd2 = 0; jd2 < 2; jd2++){
         var ja2 = jd2 ? Math.PI/4 : -Math.PI/4, jux2 = Math.cos(ja2), juy2 = Math.sin(ja2), jnx2 = -juy2, jny2 = jux2;
@@ -15950,11 +16324,13 @@ function ckDrawRoadGround(c, now){
     }
   }
   // 차선
-  for(i = 0; i < vis.length; i++) ckDrawLines3D(c, vis[i], B, MD);
+  var LD = mirror ? (small ? 105 : 130) : (small ? 150 : 185);
+  for(i = 0; i < vis.length; i++) ckDrawLines3D(c, vis[i], B, LD, MD);
   // 횡단보도
   for(i = 0; i < A.crossings.length; i++){
     var cr = A.crossings[i];
-    if(Math.hypot(cr[0] - ex, cr[1] - ey) > (small ? 80 : 125)) continue;
+    if(Math.hypot(cr[0] - ex, cr[1] - ey) > (small ? 140 : 210)) continue;
+    if((cr[0] - ex)*CK.ch + (cr[1] - ey)*CK.sh < -9) continue;
     var ca = cr[2], cdx = Math.cos(ca), cdy = Math.sin(ca), pxn = -cdy, pyn = cdx;
     var cw = cr[3];
     for(var cs = -cw/2 + 0.4; cs < cw/2 - 0.2; cs += 0.95){
@@ -15964,7 +16340,9 @@ function ckDrawRoadGround(c, now){
   // 정지선
   for(i = 0; i < A.stops.length; i++){
     var st = A.stops[i];
-    if(Math.hypot((st[0]+st[2])/2 - ex, (st[1]+st[3])/2 - ey) > (small ? 85 : 130)) continue;
+    var smx = (st[0]+st[2])/2 - ex, smy = (st[1]+st[3])/2 - ey;
+    if(smx*smx + smy*smy > (small ? 150 : 230)*(small ? 150 : 230)) continue;
+    if(smx*CK.ch + smy*CK.sh < -9) continue;
     ckQuadPush(B.stop, st[0], st[1], st[2], st[3], 0.58);
   }
   // 목적지 주차장 · 경로
@@ -17529,6 +17907,25 @@ window.__v23diag = function(){
   }catch(e){ return { error: String(e) }; }
 };
 
+/* ── v25 검증용 진단 훅 (읽기 전용) ── */
+window.__v25diag = function(){
+  try{
+    var out = { camMode: G.camMode, vw: window.innerWidth, vh: window.innerHeight,
+      ck: { W:CK.W, H:CK.H, focal:Math.round(CK.focal), horizon:Math.round(CK.horizon), mx:CK.mx },
+      road: ROAD.on ? { area: ROAD.areaId, course: ROAD.courseId, small: CK.W < 430 } : null };
+    if(ROAD.on && ROAD.area){
+      out.traffic = (ROAD.traffic || []).map(function(t){
+        return { kind: t.kind || 'car', body: (typeof roadTrafficBodyType === 'function') ? roadTrafficBodyType(t) : null,
+                 l: Math.round(t.l*10)/10, w: Math.round(t.w*10)/10,
+                 d: Math.round(Math.hypot(t.x - CK.ex, t.y - CK.ey)) };
+      });
+      out.traffic3d = (typeof roadTraffic3DRender === 'function') ? roadTraffic3DRender() : null;
+      out.traffic3dList = (typeof roadTrafficCarsFor3D === 'function') ? roadTrafficCarsFor3D().length : 0;
+      out.lod = { R3: (CK.W < 430 ? 450 : 660), RN: (CK.W < 430 ? 145 : 180), lineFar: (CK.W < 430 ? 210 : 300), bld: (CK.W < 430 ? 340 : 520), tree: (CK.W < 430 ? 140 : 195) };
+    }
+    return out;
+  }catch(e){ return { error: String(e) }; }
+};
 /* ── v24 검증용 진단 훅 (읽기 전용) ── */
 window.__v24diag = function(){
   try{
